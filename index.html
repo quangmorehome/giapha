@@ -4369,7 +4369,7 @@ html.dp .pg-hero{box-shadow:0 6px 18px rgba(60,20,10,.22),inset 0 0 0 2px rgba(2
   C.listProposals = function () { return fresh().then(function () { return req("GET", "/rest/v1/gp_de_xuat?select=*&order=created_at.desc&limit=200"); }).then(function (r) { return Array.isArray(r) ? r : []; }); };
   C.listBanTin = function () { return fresh().then(function () { return req("GET", "/rest/v1/gp_ban_tin?select=*&order=ghim.desc,created_at.desc&limit=60"); }).then(function (r) { return Array.isArray(r) ? r : []; }); };
   C.postBanTin = function (o) { return fresh().then(function () { return req("POST", "/rest/v1/gp_ban_tin", { tac_gia: C.st.ten || C.st.user || null, loai: o.loai, tieu_de: o.tieu_de, noi_dung: o.noi_dung || null, ghim: !!o.ghim }, { prefer: "return=minimal" }); }); };
-  C.delBanTin = function (id) { return fresh().then(function () { return req("DELETE", "/rest/v1/gp_ban_tin?id=eq." + encodeURIComponent(id), null, { prefer: "return=minimal" }); }); };
+  C.delBanTin = function (id) { return fresh().then(function () { return req("DELETE", "/rest/v1/gp_ban_tin?id=eq." + encodeURIComponent(id), undefined, { prefer: "return=minimal" }); }); };
   C.pinBanTin = function (id, on) { return fresh().then(function () { return req("PATCH", "/rest/v1/gp_ban_tin?id=eq." + encodeURIComponent(id), { ghim: !!on }, { prefer: "return=minimal" }); }); };
   C.resolveProposal = function (id, status, note) { return fresh().then(function () { return req("PATCH", "/rest/v1/gp_de_xuat?id=eq." + encodeURIComponent(id), { trang_thai: status, ghi_chu: note || null, resolved_at: new Date().toISOString() }, { prefer: "return=minimal" }); }); };
   /** Quản trị / Biên tập: tự gắn tài khoản của mình với một hồ sơ cá nhân */
