@@ -2,7 +2,7 @@
 ;(function (G) {
   "use strict";
   var GP = G.GP, U = GP.ui, P = U.pages, t = U.t, esc = U.esc;
-  var ST = { root: "", mode: "all", sel: "", me: "", auto: true, full: false, sp: true, noGL: false };
+  var ST = { root: "", mode: "all", sel: "", me: "", auto: true, full: false, sp: true, noGL: false, tod: null, todPlay: false };
   var RM = G.matchMedia && G.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function hash(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); }
@@ -28,7 +28,7 @@
       n.az = (a0 + a1) / 2; var tot = 0; n.ch.forEach(function (c) { tot += c.leaves + 0.35; }); var a = a0;
       n.ch.forEach(function (c) { var w = (a1 - a0) * (c.leaves + 0.35) / tot; az(c, a, a + w); a += w; });
     })(root, -Math.PI / 2, Math.PI * 1.5);
-    var gy = -2.8;
+    var gy = -8;
     nodes.forEach(function (n) {
       var h = hash(n.id), r = rad[n.d];
       n.x = r * Math.cos(n.az); n.z = r * Math.sin(n.az); n.y = n.d * dy + ((h % 17) - 8) * 0.012 * n.d;
@@ -255,6 +255,8 @@
   }
   function dn(id) { return (function c(i, s) { if (s[i]) return 0; s[i] = 1; return 1 + kids(i).reduce(function (a, k) { return a + c(k.id, s); }, 0); })(id, {}); }
 
+  function todNow() { if (ST.tod == null) { var d = new Date(); ST.tod = d.getHours() + d.getMinutes() / 60; } return ST.tod; }
+  function todFmt(h) { h = ((h % 24) + 24) % 24; var hh = Math.floor(h), mm = Math.floor((h - hh) * 60); return (hh < 10 ? "0" : "") + hh + ":" + (mm < 10 ? "0" : "") + mm; }
   P["cay-3d"] = function () {
     var V = U.view(), roots = U.rootsOf().filter(function (p) { return kids(p.id).length; }); if (!roots.length) roots = U.rootsOf();
     if (!roots.length) return { title: "Cây 3D", html: "<h1>🌌 Cây 3D</h1><p class='muted'>" + esc(t("lich.khong_co")) + "</p>" };
@@ -267,6 +269,7 @@
         '<div class="c3-wrap" id="c3-wrap"><canvas id="c3-gl"></canvas><canvas id="c3-cv" tabindex="0" aria-label="Cây gia phả 3D"></canvas>' +
         '<div class="c3-bar"><div class="c3-seg"><button type="button" data-act="c3-mode" data-k="all" class="on">Toàn cảnh</button><button type="button" data-act="c3-mode" data-k="me">Tôi là ai</button></div>' + opts + "</div>" +
         '<div class="c3-tools"><button type="button" data-act="c3-z" data-v="0.8" aria-label="Phóng to">＋</button><button type="button" data-act="c3-z" data-v="1.25" aria-label="Thu nhỏ">−</button><button type="button" data-act="c3-reset" aria-label="Về toàn cảnh">⟲</button><button type="button" data-act="c3-sp" id="c3-sp" aria-label="Hiện vợ/chồng" class="on">♥</button><button type="button" data-act="c3-auto" id="c3-auto" aria-label="Tự xoay">⏸</button><button type="button" data-act="c3-full" aria-label="Toàn màn hình">⛶</button></div>' +
+        '<div class="c3-tod" id="c3-tod-w"><button type="button" class="c3-todp" id="c3-todp" data-act="c3-todp" aria-label="Chạy ngày đêm">▶</button><div class="c3-todr"><input type="range" id="c3-tod" min="0" max="24" step="0.02" value="' + todNow() + '" aria-label="Thời gian trong ngày"><div class="c3-todi"><span>🌙</span><span>🌅</span><span>☀️</span><span>🌇</span><span>🌙</span></div></div><b id="c3-tod-t">' + todFmt(todNow()) + '</b></div>' +
         '<div class="c3-me" id="c3-me"></div><div class="c3-card" id="c3-card"></div></div>' +
         '<p class="muted c3-leg"><span class="lg m"></span>Nam <span class="lg f"></span>Nữ <span class="lg d"></span>Đã mất · <a href="#cay-song">Xem cây phẳng</a></p>'
     };
@@ -286,6 +289,8 @@
     if (!ST.noGL && gcv) { try { gl = gcv.getContext("webgl2", { antialias: true, alpha: false, powerPreference: "high-performance" }); if (gl) sc = SceneGL(cv, gcv, wrap, BD, gl); } catch (e) { if (G.console) console.warn("GL lỗi, dùng bản 2D", e); sc = null; } }
     if (!sc) { if (gcv) gcv.style.display = "none"; wrap.classList.add("c3-2d"); sc = Scene2D(cv, wrap, BD); }
     SC = sc; SC.start(); segSync();
+    var tsl = document.getElementById("c3-tod"), tlb = document.getElementById("c3-tod-t"), tbt = document.getElementById("c3-todp");
+    if (tsl) { tsl.value = todNow(); if (tbt) tbt.textContent = ST.todPlay ? "⏸" : "▶"; tsl.addEventListener("input", function () { ST.todPlay = false; ST.tod = parseFloat(tsl.value); if (tlb) tlb.textContent = todFmt(ST.tod); if (tbt) tbt.textContent = "▶"; }); }
     var sb = document.getElementById("c3-sp"); if (sb) sb.classList.toggle("on", ST.sp);
     if (ST.sel && !BD.byKey[ST.sel]) ST.sel = "";
     meUi();
@@ -308,6 +313,7 @@
   U.acts["c3-x"] = function () { if (SC) { SC.select(""); if (ST.mode === "all") SC.reset(); } };
   U.acts["c3-me"] = function (el) { ST.me = el.getAttribute("data-id"); ST.mode = "me"; segSync(); meUi(); SC.select(ST.me); var pk = document.getElementById("c3-pick"); if (pk) pk.value = ST.me; };
   U.acts["c3-sp"] = function () { ST.sp = !ST.sp; ST.sel = ""; U.rerender(); };
+  U.acts["c3-todp"] = function (el) { ST.todPlay = !ST.todPlay; el.textContent = ST.todPlay ? "⏸" : "▶"; };
   U.acts["c3-auto"] = function (el) { ST.auto = !ST.auto; el.textContent = ST.auto ? "⏸" : "▶"; };
   U.acts["c3-full"] = function () { setFull(!ST.full); };
 })(typeof window !== "undefined" ? window : globalThis);

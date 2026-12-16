@@ -28,6 +28,17 @@ css='''
 html.c3-lock,html.c3-lock body{overflow:hidden}
 .c3-leg{margin-top:8px}
 @media(max-width:560px){.c3-wrap{height:calc(100vh - 260px);height:calc(100dvh - 260px);min-height:430px}.c3-intro{display:none}.c3-seg button{padding:0 11px;font-size:.82rem}}
+.c3-tod{position:absolute;left:10px;right:10px;bottom:10px;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:16px;background:rgba(16,10,24,.62);border:1px solid rgba(255,214,120,.32);color:#fbeed0;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);z-index:3}
+.c3-todp{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,214,120,.45);background:rgba(20,10,22,.7);color:#f5e3b8;font-size:1rem;cursor:pointer}
+.c3-todr{flex:1;min-width:0;position:relative}
+.c3-todi{display:flex;justify-content:space-between;font-size:.8rem;margin-top:2px;opacity:.9;line-height:1}
+#c3-tod{-webkit-appearance:none;appearance:none;width:100%;height:12px;border-radius:8px;border:1px solid rgba(255,255,255,.25);outline:none;margin:0;background:linear-gradient(90deg,#070a22 0%,#0b1233 14%,#e89452 25%,#7cc6ff 37%,#9fd8ff 50%,#9fd0f0 62%,#f0a05a 72%,#b6475a 78%,#0b1233 87%,#070a22 100%)}
+#c3-tod::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7d8,#f3c35a 60%,#b9801a);border:2px solid #fff3c4;box-shadow:0 2px 8px rgba(0,0,0,.55);cursor:grab}
+#c3-tod::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7d8,#f3c35a 60%,#b9801a);border:2px solid #fff3c4;cursor:grab}
+.c3-tod b{flex:none;font-variant-numeric:tabular-nums;min-width:3.2em;text-align:right;color:#ffe39a}
+.c3-card{bottom:74px!important}
+.c3-wrap.c3-2d .c3-tod{display:none}
+@media(max-width:560px){.c3-tod{left:6px;right:6px;bottom:6px;padding:6px 10px;gap:8px}.c3-card{bottom:66px!important}}
 @media(prefers-reduced-motion:reduce){.c3-card,.c3-me{transition:none}}
 '''
 a=s.index('.c3-wrap{position:relative'); e=s.index('@media(prefers-reduced-motion:reduce){.c3-card,.c3-me{transition:none}}')+len('@media(prefers-reduced-motion:reduce){.c3-card,.c3-me{transition:none}}')
