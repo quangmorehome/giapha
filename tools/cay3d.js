@@ -2,7 +2,7 @@
 ;(function (G) {
   "use strict";
   var GP = G.GP, U = GP.ui, P = U.pages, t = U.t, esc = U.esc;
-  var ST = { root: "", mode: "all", sel: "", me: "", auto: true, full: false };
+  var ST = { root: "", mode: "all", sel: "", me: "", auto: true, full: false, sp: true, noGL: false };
   var RM = G.matchMedia && G.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function hash(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); }
@@ -23,12 +23,12 @@
     var root = mk(V.by[rootId], null, 0), maxD = 0, cnt = {};
     nodes.forEach(function (n) { if (n.d > maxD) maxD = n.d; cnt[n.d] = (cnt[n.d] || 0) + 1; });
     var dy = 1.3, gap = 1.15, rad = [0];
-    for (var d = 1; d <= maxD; d++) rad[d] = Math.max(rad[d - 1] + 1.45, cnt[d] * gap / (Math.PI * 2));
+    for (var d = 1; d <= maxD; d++) rad[d] = Math.max(rad[d - 1] + 1.7, cnt[d] * gap / (Math.PI * 2));
     (function az(n, a0, a1) {
       n.az = (a0 + a1) / 2; var tot = 0; n.ch.forEach(function (c) { tot += c.leaves + 0.35; }); var a = a0;
       n.ch.forEach(function (c) { var w = (a1 - a0) * (c.leaves + 0.35) / tot; az(c, a, a + w); a += w; });
     })(root, -Math.PI / 2, Math.PI * 1.5);
-    var gy = -1.9;
+    var gy = -2.8;
     nodes.forEach(function (n) {
       var h = hash(n.id), r = rad[n.d];
       n.x = r * Math.cos(n.az); n.z = r * Math.sin(n.az); n.y = n.d * dy + ((h % 17) - 8) * 0.012 * n.d;
@@ -46,10 +46,26 @@
       }
       n.br = pts; n.bw = 0.05 + 0.11 * Math.sqrt(n.desc / root.desc);
     });
-    return { nodes: nodes, by: by, root: root, maxD: maxD, dy: dy, gy: gy, R: rad[maxD] || 1, cy: (maxD * dy) / 2 + gy / 2 };
+    (function rd(n) { var a = 0; n.ch.forEach(function (c) { rd(c); a += c.rad * c.rad; }); n.rad = Math.max(.07, Math.sqrt(a)); })(root);
+    var items = [], byKey = {};
+    nodes.forEach(function (n) { n.key = n.id; n.name = U.nameOf(n.id); n.isSp = false; n.host = n; });
+    items = nodes.slice();
+    if (ST.sp) nodes.forEach(function (n) {
+      var rdx = Math.cos(n.az), rdz = Math.sin(n.az), k = 0;
+      (U.spousesOf(n.id) || []).forEach(function (sp) {
+        var sid = sp.spouse_person_id; if (sid && by[sid]) return;
+        var q = sid && V.by[sid], side = (k % 2 ? -1 : 1) * (.68 + Math.floor(k / 2) * .62);
+        var key = sid ? sid : "s:" + n.id + ":" + k, g = q ? (q.gioi_tinh === "nu" ? "f" : q.gioi_tinh === "nam" ? "m" : "n") : (n.g === "m" ? "f" : n.g === "f" ? "m" : "n");
+        items.push({ key: key, id: key, name: U.spouseName(sp), isSp: true, host: n, hasId: !!sid, p: q || null, g: g, dead: q ? q.con_song === false : n.dead,
+          x: n.x - rdz * side + rdx * .12, y: n.y - .32 - Math.floor(k / 2) * .1, z: n.z + rdx * side + rdz * .12, ph: n.ph + k });
+        k++;
+      });
+    });
+    items.forEach(function (it, ix) { it.ix = ix; byKey[it.key] = it; });
+    return { nodes: nodes, items: items, byKey: byKey, by: by, root: root, maxD: maxD, dy: dy, gy: gy, R: (rad[maxD] || 1) + (ST.sp ? .8 : 0), cy: (maxD * dy) / 2 + gy / 2 };
   }
 
-  function Scene(cv, wrap, B) {
+  function Scene2D(cv, wrap, B) {
     var ctx = cv.getContext("2d"), W = 0, H = 0, DPR = 1, F = 600, T = { x: 0, y: B.cy, z: 0 };
     var cam = { yaw: .6, pitch: .32, dist: 12, vy: 0, vp: 0 }, tw = null, last = 0, idle = 0, alive = true, slow = 0;
     var hit = [], hover = "", fire = [], font = (G.getComputedStyle(document.body).fontFamily || "sans-serif");
@@ -225,15 +241,17 @@
     size(); return api;
   }
 
+/*__GL__*/
   var SC = null, BD = null;
   function cardShow(id) {
     var c = document.getElementById("c3-card"); if (!c) return;
-    if (!id || !BD || !BD.by[id]) { c.className = "c3-card"; c.innerHTML = ""; return; }
-    var n = BD.by[id], p = n.p, ys = yrs(p), g = U.gen(p), line = [];
-    if (g) line.push("Đời " + g); if (ys) line.push(ys); line.push(n.dead ? "Đã mất" : "Còn sống"); if (n.ch.length) line.push(n.ch.length + " con");
+    var n = BD && id && BD.byKey[id]; if (!n) { c.className = "c3-card"; c.innerHTML = ""; return; }
+    var line = [], real = !n.isSp || n.hasId, pid = n.id;
+    if (n.isSp) { line.push((n.g === "f" ? "Vợ" : n.g === "m" ? "Chồng" : "Vợ/chồng") + " của " + U.nameOf(n.host.id)); if (n.dead) line.push("Đã mất"); }
+    else { var p = n.p, ys = yrs(p), g = U.gen(p); if (g) line.push("Đời " + g); if (ys) line.push(ys); line.push(n.dead ? "Đã mất" : "Còn sống"); if (n.ch.length) line.push(n.ch.length + " con"); }
     c.className = "c3-card on";
-    c.innerHTML = '<b class="c3-n">' + esc(U.nameOf(id)) + "</b><small>" + esc(line.join(" · ")) + "</small>" + (n.sp.length ? "<small>♥ " + esc(n.sp.join(", ")) + "</small>" : "") +
-      '<div class="c3-bt"><a class="btn" href="#nguoi-' + esc(id) + '">Xem hồ sơ</a><button type="button" class="btn" data-act="c3-me" data-id="' + esc(id) + '">Tôi là người này</button><button type="button" class="btn ghost" data-act="c3-x" aria-label="Đóng">✕</button></div>';
+    c.innerHTML = '<b class="c3-n">' + esc(n.name) + "</b><small>" + esc(line.join(" · ")) + "</small>" + (!n.isSp && n.sp.length ? "<small>♥ " + esc(n.sp.join(", ")) + "</small>" : "") +
+      '<div class="c3-bt">' + (real ? '<a class="btn" href="#nguoi-' + esc(pid) + '">Xem hồ sơ</a>' : "") + (real && !n.isSp ? '<button type="button" class="btn" data-act="c3-me" data-id="' + esc(pid) + '">Tôi là người này</button>' : "") + '<button type="button" class="btn ghost" data-act="c3-x" aria-label="Đóng">✕</button></div>';
   }
   function dn(id) { return (function c(i, s) { if (s[i]) return 0; s[i] = 1; return 1 + kids(i).reduce(function (a, k) { return a + c(k.id, s); }, 0); })(id, {}); }
 
@@ -246,9 +264,9 @@
     return {
       title: "Cây 3D", after: mount,
       html: "<h1>🌌 Cây 3D</h1><p class='muted c3-intro'>Vuốt để xoay, hai ngón để phóng to, chạm vào lá để xem người đó. Chế độ “Tôi là ai” làm sáng đường từ bạn lên thủy tổ.</p>" +
-        '<div class="c3-wrap" id="c3-wrap"><canvas id="c3-cv" tabindex="0" aria-label="Cây gia phả 3D"></canvas>' +
+        '<div class="c3-wrap" id="c3-wrap"><canvas id="c3-gl"></canvas><canvas id="c3-cv" tabindex="0" aria-label="Cây gia phả 3D"></canvas>' +
         '<div class="c3-bar"><div class="c3-seg"><button type="button" data-act="c3-mode" data-k="all" class="on">Toàn cảnh</button><button type="button" data-act="c3-mode" data-k="me">Tôi là ai</button></div>' + opts + "</div>" +
-        '<div class="c3-tools"><button type="button" data-act="c3-z" data-v="0.8" aria-label="Phóng to">＋</button><button type="button" data-act="c3-z" data-v="1.25" aria-label="Thu nhỏ">−</button><button type="button" data-act="c3-reset" aria-label="Về toàn cảnh">⟲</button><button type="button" data-act="c3-auto" id="c3-auto" aria-label="Tự xoay">⏸</button><button type="button" data-act="c3-full" aria-label="Toàn màn hình">⛶</button></div>' +
+        '<div class="c3-tools"><button type="button" data-act="c3-z" data-v="0.8" aria-label="Phóng to">＋</button><button type="button" data-act="c3-z" data-v="1.25" aria-label="Thu nhỏ">−</button><button type="button" data-act="c3-reset" aria-label="Về toàn cảnh">⟲</button><button type="button" data-act="c3-sp" id="c3-sp" aria-label="Hiện vợ/chồng" class="on">♥</button><button type="button" data-act="c3-auto" id="c3-auto" aria-label="Tự xoay">⏸</button><button type="button" data-act="c3-full" aria-label="Toàn màn hình">⛶</button></div>' +
         '<div class="c3-me" id="c3-me"></div><div class="c3-card" id="c3-card"></div></div>' +
         '<p class="muted c3-leg"><span class="lg m"></span>Nam <span class="lg f"></span>Nữ <span class="lg d"></span>Đã mất · <a href="#cay-song">Xem cây phẳng</a></p>'
     };
@@ -261,13 +279,16 @@
   }
   function segSync() { var w = document.getElementById("c3-wrap"); if (w) Array.prototype.forEach.call(w.querySelectorAll(".c3-seg button"), function (b) { b.classList.toggle("on", b.getAttribute("data-k") === ST.mode); }); }
   function mount() {
-    var cv = document.getElementById("c3-cv"), wrap = document.getElementById("c3-wrap"); if (!cv || !wrap) return;
-    if (SC) SC.stop(); BD = build(ST.root);
-    if (!cv.getContext || !cv.getContext("2d")) { wrap.innerHTML = '<p class="muted">Thiết bị không hỗ trợ vẽ 3D. <a href="#cay-song">Xem cây phẳng</a></p>'; return; }
-    SC = Scene(cv, wrap, BD); SC.start(); segSync();
-    if (ST.sel && !BD.by[ST.sel]) ST.sel = "";
+    var cv = document.getElementById("c3-cv"), wrap = document.getElementById("c3-wrap"), gcv = document.getElementById("c3-gl"); if (!cv || !wrap) return;
+    if (SC) SC.stop(); BD = build(ST.root); var gl = null, sc = null;
+    if (!cv.getContext || !cv.getContext("2d") && !gcv) { wrap.innerHTML = '<p class="muted">Thiết bị không hỗ trợ vẽ 3D. <a href="#cay-song">Xem cây phẳng</a></p>'; return; }
+    if (!ST.noGL && gcv) { try { gl = gcv.getContext("webgl2", { antialias: true, alpha: false, powerPreference: "high-performance" }); if (gl) sc = SceneGL(cv, gcv, wrap, BD, gl); } catch (e) { if (G.console) console.warn("GL lỗi, dùng bản 2D", e); sc = null; } }
+    if (!sc) { if (gcv) gcv.style.display = "none"; wrap.classList.add("c3-2d"); sc = Scene2D(cv, wrap, BD); }
+    SC = sc; SC.start(); segSync();
+    var sb = document.getElementById("c3-sp"); if (sb) sb.classList.toggle("on", ST.sp);
+    if (ST.sel && !BD.byKey[ST.sel]) ST.sel = "";
     meUi();
-    if (ST.sel) SC.select(ST.sel); else if (ST.mode === "me" && ST.me && BD.by[ST.me]) { SC.select(ST.me); var pk = document.getElementById("c3-pick"); if (pk) pk.value = ST.me; }
+    if (ST.sel) SC.select(ST.sel); else if (ST.mode === "me" && ST.me && BD.byKey[ST.me]) { SC.select(ST.me); var pk = document.getElementById("c3-pick"); if (pk) pk.value = ST.me; }
     if (G.ResizeObserver) { var ro = new ResizeObserver(function () { if (!cv.isConnected) { ro.disconnect(); return; } SC.size(); }); ro.observe(wrap); }
   }
   function setFull(on) { ST.full = on; var w = document.getElementById("c3-wrap"); if (w) w.classList.toggle("full", on); document.documentElement.classList.toggle("c3-lock", on); if (SC) setTimeout(SC.size, 60); }
@@ -285,6 +306,7 @@
   U.acts["c3-reset"] = function () { if (SC) { SC.select(""); SC.reset(); } };
   U.acts["c3-x"] = function () { if (SC) { SC.select(""); if (ST.mode === "all") SC.reset(); } };
   U.acts["c3-me"] = function (el) { ST.me = el.getAttribute("data-id"); ST.mode = "me"; segSync(); meUi(); SC.select(ST.me); var pk = document.getElementById("c3-pick"); if (pk) pk.value = ST.me; };
+  U.acts["c3-sp"] = function () { ST.sp = !ST.sp; ST.sel = ""; U.rerender(); };
   U.acts["c3-auto"] = function (el) { ST.auto = !ST.auto; el.textContent = ST.auto ? "⏸" : "▶"; };
   U.acts["c3-full"] = function () { setFull(!ST.full); };
 })(typeof window !== "undefined" ? window : globalThis);
