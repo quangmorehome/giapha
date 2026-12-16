@@ -49,7 +49,7 @@ var GLSL_COMMON = "#version 300 es\nprecision highp float;\nprecision highp samp
   " float ao=mix(.35,1.,smoothstep(0.,.65,h))*(.55+.45*smoothstep(uGy,uGy+3.,vP.y));\n" +
   " float sh=shadowAt(vP,N);vec3 col=shade(alb,N,vP,sh,ao,.16,0.);\n" +
   " float gl=clamp(vG,0.,1.);if(uDim>0.){float lu=dot(col,vec3(.3,.5,.2));col=mix(col,vec3(lu)*.55,uDim*(1.-gl));}\n" +
-  " if(gl>0.){float pu=.5+.5*sin(vUV.y*5.-uTime*3.2);col=mix(col,vec3(1.6,1.0,.25)*(.7+.5*pu),gl*.6);}\n" +
+  " if(gl>0.){float flow=.5+.5*sin(vUV.y*4.5-uTime*3.4);float vein=1.-smoothstep(.15,.6,h);vec3 em=vec3(1.9,1.05,.22)*(.35+.9*vein)*(.55+.6*flow);col=col*(1.-.1*gl)+em*gl*.5;}\n" +
   " o=vec4(fin(col,vP),1.);}";
   SRC.leafVS = "#version 300 es\nlayout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec2 aUV;layout(location=3) in vec4 aC;layout(location=4) in float aW;layout(location=5) in float aG;uniform mat4 uVP;uniform float uTime;out vec3 vP;out vec3 vN;out vec2 vUV;out vec4 vC;out float vG;\n" +
   "void main(){vec3 p=aP;float w=aW*.07;p.x+=w*(sin(uTime*1.6+aP.x*1.3+aP.z)*.6+sin(uTime*3.1+aP.y*2.1)*.4);p.y+=w*.5*sin(uTime*2.3+aP.z*1.7);p.z+=w*sin(uTime*1.9+aP.y+aP.x*.8)*.6;vP=p;vN=aN;vUV=aUV;vC=aC;vG=aG;gl_Position=uVP*vec4(p,1.);}";
@@ -78,18 +78,18 @@ SRC.grVS = "#version 300 es\nlayout(location=0) in vec3 aP;layout(location=1) in
   " alb*=.80+.35*n3*.7+.2*n2;\n" +
   " float fl=step(.982,vn(vP.xz*9.))*smoothstep(.4,.6,n)*(1.-smoothstep(30.,70.,r));\n" +
   " vec3 fc=mix(vec3(.95,.85,.25),vec3(.97,.97,1.),step(.5,vn(vP.xz*9.+3.)));alb=mix(alb,lin(fc),fl*.9);\n" +
-  " float dirtM=smoothstep(uTr*3.8,uTr*1.2,r)*(.6+.4*n);alb=mix(alb,lin(vec3(.26,.17,.10)),dirtM);\n" +
+  " float dirtM=smoothstep(uTr*2.3,uTr*1.05,r)*(.5+.4*n);alb=mix(alb,lin(vec3(.26,.17,.10)),dirtM);\n" +
   " float slope=1.-smoothstep(.42,.72,up);\n" +
-  " vec3 rock=lin(mix(vec3(.34,.30,.27),vec3(.52,.47,.42),fbm(vP.xz*.4+vP.y*.3)));\n" +
+  " vec3 rock=lin(mix(vec3(.24,.22,.19),vec3(.38,.34,.30),fbm(vP.xz*.4+vP.y*.3)));\n" +
   " alb=mix(alb,rock,slope);\n" +
   " float hh=vP.y-uGy;\n" +
-  " vec3 forest=lin(vec3(.05,.17,.05))*(.7+.6*vn(vP.xz*3.));alb=mix(alb,forest,smoothstep(2.,9.,hh)*(1.-smoothstep(22.,36.,hh))*(1.-slope*.7));alb=mix(alb,rock*(.85+.3*n),smoothstep(24.,40.,hh));\n" +
-  " float snow=smoothstep(42.,54.,hh+(fbm(vP.xz*.1)-.5)*16.)*smoothstep(.3,.7,up);alb=mix(alb,lin(vec3(.95,.97,1.)),snow);\n" +
+  " vec3 forest=lin(vec3(.05,.17,.05))*(.7+.6*vn(vP.xz*3.));alb=mix(alb,forest,smoothstep(2.,9.,hh)*(1.-smoothstep(40.,62.,hh))*(1.-slope*.7));alb=mix(alb,rock*(.85+.3*n),smoothstep(46.,70.,hh));\n" +
+  " float snow=smoothstep(66.,84.,hh+(fbm(vP.xz*.1)-.5)*16.)*smoothstep(.3,.7,up);alb=mix(alb,lin(vec3(.95,.97,1.)),snow);\n" +
   " alb=mix(alb,alb*.4+lin(vec3(.06,.05,.04)),vW*.85);\n" +
   " float sh=shadowAt(vP,N);float ao=(.6+.4*smoothstep(uTr*.9,uTr*3.5,r));\n" +
   " vec3 col=shade(alb,N,vP,sh,ao,.03,0.);\n" +
   " float d=length(uCam-vP);float hz=1.-exp(-d*uHazeD);hz*=smoothstep(25.,170.,d);\n" +
-  " col=mix(col,lin(uHazeC),clamp(hz,0.,.97));\n" +
+  " col=mix(col,lin(uHazeC),clamp(hz,0.,.72));\n" +
   " o=vec4(fin(col,vP),1.);\n" +
   "}\n";
   SRC.wtVS = "#version 300 es\nlayout(location=0) in vec3 aP;layout(location=1) in vec2 aUV;layout(location=2) in float aF;uniform mat4 uVP;out vec3 vP;out vec2 vUV;out float vF;void main(){vP=aP;vUV=aUV;vF=aF;gl_Position=uVP*vec4(aP,1.);}";
@@ -113,6 +113,56 @@ SRC.grVS = "#version 300 es\nlayout(location=0) in vec3 aP;layout(location=1) in
   " float alpha=1.-smoothstep(.86,1.,edge)*.92;\n" +
   " o=vec4(fin(wc,vP),alpha);\n" +
   "}\n";
+  SRC.gsVS = "#version 300 es\n" + "layout(location=0) in vec3 aQ;layout(location=1) in vec2 aUV;layout(location=2) in vec4 aI;layout(location=3) in vec4 aJ;\n" +
+  "uniform mat4 uVP;uniform float uTime;out vec2 vUV;out vec3 vP;out vec4 vJ;\n" +
+  "void main(){float c=cos(aJ.x),s=sin(aJ.x);vec3 q=vec3(aQ.x*c-aQ.z*s,aQ.y,aQ.x*s+aQ.z*c)*aI.w;\n" +
+  " float sw=sin(uTime*1.6+aI.x*.7+aI.z*.5+aJ.w)*.5+sin(uTime*2.7+aI.z*1.1)*.3;\n" +
+  " q.x+=sw*.14*aUV.y*aUV.y*aI.w;q.z+=sw*.09*aUV.y*aUV.y*aI.w;\n" +
+  " vec3 p=aI.xyz+q;vP=p;vUV=aUV;vJ=aJ;gl_Position=uVP*vec4(p,1.);}\n";
+  SRC.gsFS = GLSL_COMMON + "in vec2 vUV;in vec3 vP;in vec4 vJ;out vec4 o;\n" +
+  "void main(){\n" +
+  " float y=vUV.y;float x=vUV.x*2.-1.;float a=0.;vec3 col;\n" +
+  " if(vJ.y<.5){\n" +
+  "  for(int i=0;i<5;i++){float fi=float(i);float bx=(fi-2.)*.36+(h21(vec2(fi,vJ.z))-.5)*.2;float lean=(h21(vec2(fi+7.,vJ.z))-.5)*.7;float hh=.55+.45*h21(vec2(fi+3.,vJ.z));\n" +
+  "   float w=(1.-y/hh)*.15;float cx=bx+lean*y*y;if(y<hh&&abs(x-cx)<w)a=1.;}\n" +
+  "  col=mix(lin(vec3(.05,.22,.03)),lin(vec3(.42,.70,.15)),y)*(.8+.4*vJ.z);\n" +
+  " }else{\n" +
+  "  float stem=step(abs(x),.05)*step(y,.72);float hd=1.-smoothstep(.17,.23,length(vec2(x,(y-.8)*.9)));a=max(stem,hd);\n" +
+  "  vec3 pc=vJ.z<.25?vec3(1.,.96,.9):(vJ.z<.5?vec3(1.,.85,.2):(vJ.z<.75?vec3(1.,.55,.72):vec3(.72,.58,1.)));\n" +
+  "  col=mix(lin(vec3(.08,.32,.05)),lin(pc),hd);col=mix(col,lin(vec3(1.,.8,.2)),(1.-smoothstep(.04,.07,length(vec2(x,(y-.8)*.9))))*.8*hd);\n" +
+  " }\n" +
+  " if(a<.5)discard;\n" +
+  " vec3 lit=uAmbT*1.4+uSunC*.5;col*=lit*(.55+.45*y);\n" +
+  " o=vec4(fin(col,vP),1.);\n" +
+  "}\n";
+  SRC.peVS = "#version 300 es\n" + "layout(location=0) in vec3 aP;layout(location=1) in vec3 aK;uniform mat4 uVP;uniform float uTime;uniform float uPx;uniform vec3 uCam;uniform vec3 uWind;uniform float uH;out vec3 vC;out float vA;out float vR;\n" +
+  "void main(){float u=fract(uTime*.04*(.7+aK.y*.6)+aK.x);vec3 p=aP;p.y-=u*uH;\n" +
+  " p.xz+=uWind.xz*u*55.*(.6+aK.y*.8)+vec2(sin(uTime*.9+aK.x*30.+u*9.),cos(uTime*.7+aK.x*21.+u*7.))*(1.2+u*2.5);\n" +
+  " p.y+=sin(uTime*1.7+aK.x*40.)*.25;\n" +
+  " gl_Position=uVP*vec4(p,1.);float d=length(uCam-p);gl_PointSize=clamp(uPx*(.6+.5*aK.y)*8./d*9.,3.,30.);\n" +
+  " vA=smoothstep(0.,.05,u)*(1.-smoothstep(.92,1.,u));vR=aK.x*6.28+uTime*(1.+aK.y);\n" +
+  " vC=aK.z<.5?vec3(1.,.74,.82):(aK.z<.8?vec3(1.,.88,.92):vec3(1.,.62,.74));}\n";
+  SRC.peFS = "#version 300 es\n" + "precision highp float;in vec3 vC;in float vA;in float vR;out vec4 o;uniform float uLum;\n" +
+  "void main(){vec2 c=gl_PointCoord*2.-1.;float cs=cos(vR),sn=sin(vR);vec2 q=vec2(c.x*cs-c.y*sn,c.x*sn+c.y*cs);float e=length(vec2(q.x*.8,q.y*1.35));if(e>1.)discard;\n" +
+  " float g=1.-e*e*.45;vec3 col=vC*(.78+.3*g)*uLum;o=vec4(col,.92*vA);}\n";
+  SRC.bfVS = "#version 300 es\n" + "layout(location=0) in vec3 aC;layout(location=1) in vec3 aK;uniform mat4 uVP;uniform float uTime;uniform float uPx;uniform vec3 uCam;out float vPh;\n" +
+  "void main(){float t=uTime*aK.z+aK.x*20.;vec3 p=aC+vec3(cos(t)*aK.y+sin(t*2.3)*aK.y*.3,sin(t*1.7)*.9+sin(t*.6)*.6,sin(t*1.13+1.)*aK.y);\n" +
+  " gl_Position=uVP*vec4(p,1.);float d=length(uCam-p);gl_PointSize=clamp(uPx*36./d*4.,6.,60.);vPh=aK.x;}\n";
+  SRC.bfFS = "#version 300 es\n" + "precision highp float;in float vPh;out vec4 o;uniform float uTime;uniform float uDay;\n" +
+  "void main(){vec2 c=gl_PointCoord*2.-1.;float f=.2+.8*abs(sin(uTime*13.+vPh*9.));float wx=abs(c.x);\n" +
+  " float wing=length(vec2((wx-.52*f)/(.5*f+.04),c.y*1.15));float body=step(wx,.06)*step(abs(c.y),.62);\n" +
+  " if(wing>1.&&body<.5)discard;\n" +
+  " float h=fract(vPh*7.3);vec3 col=h<.25?vec3(1.,.55,.1):(h<.5?vec3(1.,.9,.25):(h<.75?vec3(.35,.62,1.):vec3(.97,.97,.95)));\n" +
+  " col=mix(col,vec3(.06,.04,.04),smoothstep(.78,1.,wing)*.8);if(body>.5)col=vec3(.1,.07,.05);\n" +
+  " o=vec4(col*(.5+.7*uDay),uDay);}\n";
+  SRC.bdVS = "#version 300 es\n" + "layout(location=0) in vec4 aL;layout(location=1) in vec4 aI0;layout(location=2) in vec4 aI1;uniform mat4 uVP;uniform float uTime;out float vS;\n" +
+  "void main(){float a=aI0.w+aI0.z*uTime;float sg=sign(aI0.z);vec3 c=vec3(cos(a)*aI0.x,aI0.y+sin(uTime*.6+aI0.w*3.)*1.5,sin(a)*aI0.x);\n" +
+  " vec3 fwd=normalize(vec3(-sin(a)*sg,0.,cos(a)*sg));vec3 rt=normalize(cross(fwd,vec3(0.,1.,0.)));\n" +
+  " float ph=fract(sin(aI1.x*12.9+aI1.y*78.2)*43758.5)*6.28;float fl=sin(uTime*aI1.z+ph)*.6;\n" +
+  " vec3 L=aL.xyz;L.y+=aL.w*fl;\n" +
+  " vec3 p=c+fwd*(L.x*aI1.w-aI1.x)+rt*(L.z*aI1.w+aI1.y)+vec3(0.,1.,0.)*L.y*aI1.w;vS=aL.w;gl_Position=uVP*vec4(p,1.);}\n";
+  SRC.bdFS = "#version 300 es\n" + "precision highp float;in float vS;out vec4 o;uniform vec3 uCol;uniform float uAl;\n" +
+  "void main(){o=vec4(uCol*(1.+vS*.25),uAl);}\n";
   SRC.anVS = "#version 300 es\n" + "layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec3 aC;uniform mat4 uVP;uniform mat4 uM;out vec3 vP;out vec3 vN;out vec3 vC;\n" +
   "void main(){vec4 w=uM*vec4(aP,1.);vP=w.xyz;vN=mat3(uM)*aN;vC=aC;gl_Position=uVP*w;}\n";
   SRC.anFS = GLSL_COMMON + "in vec3 vP;in vec3 vN;in vec3 vC;out vec4 o;uniform float uGy0;uniform float uBlob;\n" +
@@ -344,31 +394,32 @@ SRC.skyFS = "#version 300 es\nprecision highp float;\n" + SKYFN + "in vec2 vUv;o
     for (i = 0; i < LA; i++) for (j = 0; j < LO; j++) { var a = b + i * (LO + 1) + j, bb = a + LO + 1; m.i.push(a, bb, a + 1, a + 1, bb, bb + 1); }
   }
   function animalSpecs() {
-    var S = {}, m, bd, hd;
-    // hươu
-    bd = { v: [], i: [] }; hd = { v: [], i: [] }; var T = [.64, .43, .25], Tl = [.82, .68, .5], D = [.38, .26, .15];
+    var S = {};
+    function mesh() { return { v: [], i: [] }; }
+    function leg(len, th, col, hoof) { var m = mesh(); ell(m, [0, -len / 2, 0], [th, len / 2, th], col); ell(m, [th * .3, -len + th * .5, 0], [th * 1.2, th * .9, th * 1.1], hoof); return m; }
+    var bd, hd, lg;
+    bd = mesh(); hd = mesh(); var T = [.64, .43, .25], Tl = [.84, .70, .52], D = [.42, .28, .16], H = [.10, .08, .06];
     ell(bd, [0, .78, 0], [.55, .26, .22], T); ell(bd, [-.4, .8, 0], [.3, .27, .23], T); ell(bd, [.1, .64, 0], [.45, .15, .19], Tl); ell(bd, [-.72, .9, 0], [.06, .1, .05], [.95, .92, .85]);
-    [[.38, .1], [.38, -.1], [-.4, .1], [-.4, -.1]].forEach(function (l) { ell(bd, [l[0], .4, l[1]], [.045, .40, .045], D); ell(bd, [l[0], .03, l[1]], [.05, .04, .05], [.12, .09, .07]); });
-    ell(hd, [.32, 0, 0], [.36, .11, .09], T); ell(hd, [.80, -.02, 0], [.2, .1, .08], T); ell(hd, [.99, -.04, 0], [.07, .05, .05], [.1, .07, .06]); ell(hd, [.74, .1, .1], [.04, .11, .025], D); ell(hd, [.74, .1, -.1], [.04, .11, .025], D); ell(hd, [.86, .03, .07], [.02, .02, .02], [.04, .03, .03]); ell(hd, [.86, .03, -.07], [.02, .02, .02], [.04, .03, .03]);
-    S.deer = { body: bd, head: hd, pivot: [.5, .82, 0], scale: 1, phi0: .85, phi1: -.95 };
-    // nai con (đốm)
-    bd = { v: [], i: [] }; hd = { v: [], i: [] };
-    ell(bd, [0, .78, 0], [.55, .26, .22], [.70, .48, .27]); ell(bd, [-.4, .8, 0], [.3, .27, .23], [.70, .48, .27]); ell(bd, [.1, .64, 0], [.45, .15, .19], [.9, .8, .62]);
-    for (var q = 0; q < 12; q++) ell(bd, [-.55 + q * .09, 1.02 - Math.abs(q - 5) * .004 + (q % 2 ? .01 : -.005), (q % 3 - 1) * .11], [.035, .012, .035], [.96, .93, .86]);
-    [[.38, .1], [.38, -.1], [-.4, .1], [-.4, -.1]].forEach(function (l) { ell(bd, [l[0], .4, l[1]], [.05, .40, .05], [.5, .34, .2]); });
-    ell(hd, [.32, 0, 0], [.36, .12, .1], [.7, .48, .27]); ell(hd, [.80, -.02, 0], [.21, .11, .09], [.72, .5, .29]); ell(hd, [.99, -.04, 0], [.07, .05, .05], [.1, .07, .06]); ell(hd, [.74, .1, .11], [.045, .12, .03], [.5, .34, .2]); ell(hd, [.74, .1, -.11], [.045, .12, .03], [.5, .34, .2]);
-    S.fawn = { body: bd, head: hd, pivot: [.5, .82, 0], scale: .62, phi0: .8, phi1: -.95 };
-    // thỏ
-    bd = { v: [], i: [] }; hd = { v: [], i: [] };
-    ell(bd, [0, .22, 0], [.30, .19, .16], [.76, .72, .66]); ell(bd, [-.3, .24, 0], [.06, .06, .06], [.97, .96, .94]); ell(bd, [-.16, .09, .1], [.13, .08, .05], [.66, .62, .56]); ell(bd, [-.16, .09, -.1], [.13, .08, .05], [.66, .62, .56]); ell(bd, [.2, .07, .07], [.04, .07, .04], [.7, .66, .6]); ell(bd, [.2, .07, -.07], [.04, .07, .04], [.7, .66, .6]);
-    ell(hd, [.12, 0, 0], [.13, .1, .085], [.78, .74, .68]); ell(hd, [.23, -.02, 0], [.04, .03, .04], [.9, .6, .6]); ell(hd, [.04, .2, .035], [.026, .15, .02], [.8, .74, .68]); ell(hd, [.04, .2, -.035], [.026, .15, .02], [.8, .74, .68]); ell(hd, [.17, .04, .06], [.018, .018, .018], [.05, .04, .04]); ell(hd, [.17, .04, -.06], [.018, .018, .018], [.05, .04, .04]);
-    S.rabbit = { body: bd, head: hd, pivot: [.24, .3, 0], scale: 1.7, phi0: .45, phi1: -.7 };
-    // gấu con
-    bd = { v: [], i: [] }; hd = { v: [], i: [] };
-    ell(bd, [0, .4, 0], [.44, .31, .29], [.26, .17, .10]); ell(bd, [-.26, .42, 0], [.3, .3, .27], [.26, .17, .10]);
-    [[.26, .17], [.26, -.17], [-.3, .17], [-.3, -.17]].forEach(function (l) { ell(bd, [l[0], .15, l[1]], [.11, .16, .1], [.2, .13, .08]); });
-    ell(hd, [.16, 0, 0], [.2, .17, .16], [.28, .18, .11]); ell(hd, [.33, -.05, 0], [.1, .075, .08], [.62, .47, .32]); ell(hd, [.42, -.02, 0], [.03, .025, .03], [.05, .04, .04]); ell(hd, [.07, .17, .12], [.06, .06, .03], [.24, .15, .09]); ell(hd, [.07, .17, -.12], [.06, .06, .03], [.24, .15, .09]); ell(hd, [.28, .05, .07], [.018, .018, .018], [.03, .03, .03]); ell(hd, [.28, .05, -.07], [.018, .018, .018], [.03, .03, .03]);
-    S.bear = { body: bd, head: hd, pivot: [.44, .5, 0], scale: 1.3, phi0: .1, phi1: -.7 };
+    ell(hd, [.32, 0, 0], [.36, .11, .09], T); ell(hd, [.80, -.02, 0], [.2, .1, .08], T); ell(hd, [.99, -.04, 0], [.07, .05, .05], H); ell(hd, [.74, .1, .1], [.04, .11, .025], D); ell(hd, [.74, .1, -.1], [.04, .11, .025], D); ell(hd, [.86, .03, .07], [.02, .02, .02], [.04, .03, .03]); ell(hd, [.86, .03, -.07], [.02, .02, .02], [.04, .03, .03]);
+    lg = leg(.76, .05, D, H);
+    var LP = [[.38, .74, .1, 0], [.38, .74, -.1, 3.14], [-.4, .74, .1, 3.14], [-.4, .74, -.1, 0]];
+    S.deer = { body: bd, head: hd, pivot: [.5, .82, 0], scale: 1, phi0: .85, phi1: -.95, legs: LP.map(function (l) { return { m: lg, piv: [l[0], l[1], l[2]], ph: l[3] }; }), amp: .7 };
+    bd = mesh(); hd = mesh(); var F = [.72, .50, .28];
+    ell(bd, [0, .78, 0], [.55, .26, .22], F); ell(bd, [-.4, .8, 0], [.3, .27, .23], F); ell(bd, [.1, .64, 0], [.45, .15, .19], [.92, .82, .64]);
+    for (var q = 0; q < 12; q++) ell(bd, [-.55 + q * .09, 1.02, (q % 3 - 1) * .11], [.035, .012, .035], [.97, .94, .88]);
+    ell(hd, [.32, 0, 0], [.36, .12, .1], F); ell(hd, [.80, -.02, 0], [.21, .11, .09], [.74, .52, .3]); ell(hd, [.99, -.04, 0], [.07, .05, .05], H); ell(hd, [.74, .1, .11], [.045, .12, .03], D); ell(hd, [.74, .1, -.11], [.045, .12, .03], D);
+    lg = leg(.76, .055, [.55, .38, .22], H);
+    S.fawn = { body: bd, head: hd, pivot: [.5, .82, 0], scale: .66, phi0: .8, phi1: -.95, legs: LP.map(function (l) { return { m: lg, piv: [l[0], l[1], l[2]], ph: l[3] }; }), amp: .9 };
+    bd = mesh(); hd = mesh();
+    ell(bd, [0, .22, 0], [.30, .19, .16], [.78, .74, .68]); ell(bd, [-.3, .24, 0], [.07, .07, .07], [.98, .97, .95]);
+    ell(hd, [.12, 0, 0], [.13, .1, .085], [.8, .76, .7]); ell(hd, [.23, -.02, 0], [.04, .03, .04], [.92, .62, .62]); ell(hd, [.04, .2, .035], [.026, .15, .02], [.82, .76, .7]); ell(hd, [.04, .2, -.035], [.026, .15, .02], [.82, .76, .7]); ell(hd, [.17, .04, .06], [.018, .018, .018], [.05, .04, .04]); ell(hd, [.17, .04, -.06], [.018, .018, .018], [.05, .04, .04]);
+    lg = leg(.16, .055, [.72, .68, .62], [.9, .88, .85]);
+    S.rabbit = { body: bd, head: hd, pivot: [.24, .3, 0], scale: 1.0, phi0: .45, phi1: -.7, legs: [[.2, .14, .07, 0], [.2, .14, -.07, 0], [-.16, .14, .1, .5], [-.16, .14, -.1, .5]].map(function (l) { return { m: lg, piv: [l[0], l[1], l[2]], ph: l[3] }; }), amp: 1.1 };
+    bd = mesh(); hd = mesh();
+    ell(bd, [0, .4, 0], [.44, .31, .29], [.27, .18, .11]); ell(bd, [-.26, .42, 0], [.3, .3, .27], [.27, .18, .11]);
+    ell(hd, [.16, 0, 0], [.2, .17, .16], [.29, .19, .12]); ell(hd, [.33, -.05, 0], [.1, .075, .08], [.64, .48, .33]); ell(hd, [.42, -.02, 0], [.03, .025, .03], [.05, .04, .04]); ell(hd, [.07, .17, .12], [.06, .06, .03], [.25, .16, .09]); ell(hd, [.07, .17, -.12], [.06, .06, .03], [.25, .16, .09]); ell(hd, [.28, .05, .07], [.018, .018, .018], [.03, .03, .03]); ell(hd, [.28, .05, -.07], [.018, .018, .018], [.03, .03, .03]);
+    lg = leg(.32, .1, [.22, .14, .09], [.12, .08, .05]);
+    S.bear = { body: bd, head: hd, pivot: [.44, .5, 0], scale: 1.0, phi0: .1, phi1: -.7, legs: [[.26, .3, .17, 0], [.26, .3, -.17, 3.14], [-.3, .3, .17, 3.14], [-.3, .3, -.17, 0]].map(function (l) { return { m: lg, piv: [l[0], l[1], l[2]], ph: l[3] }; }), amp: .6 };
     return S;
   }
   function mT(x, y, z) { var o = new Float32Array(16); o[0] = o[5] = o[10] = o[15] = 1; o[12] = x; o[13] = y; o[14] = z; return o; }
@@ -461,7 +512,7 @@ SRC.skyFS = "#version 300 es\nprecision highp float;\n" + SKYFN + "in vec2 vUv;o
     function attr(loc, size, stride, off, div) { gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, stride * 4, off * 4); if (div) gl.vertexAttribDivisor(loc, div); }
 
     progs.bark = mkProg(SRC.barkVS, SRC.barkFS, "bark"); progs.leaf = mkProg(SRC.leafVS, SRC.leafFS, "leaf"); progs.pl = mkProg(SRC.plVS, SRC.plFS, "pl"); progs.halo = mkProg(SRC.plVS, SRC.haloFS, "halo");
-    progs.gr = mkProg(SRC.grVS, SRC.grFS, "ground"); progs.wt = mkProg(SRC.wtVS, SRC.wtFS, "water"); progs.an = mkProg(SRC.anVS, SRC.anFS, "animal"); progs.sky = mkProg(SRC.skyVS, SRC.skyFS, "sky"); progs.pt = mkProg(SRC.ptVS, SRC.ptFS, "pt"); progs.sh = mkProg(SRC.shVS, SRC.shFS, "sh"); progs.shl = mkProg(SRC.shLVS, SRC.shLFS, "shl");
+    progs.gr = mkProg(SRC.grVS, SRC.grFS, "ground"); progs.wt = mkProg(SRC.wtVS, SRC.wtFS, "water"); progs.an = mkProg(SRC.anVS, SRC.anFS, "animal"); progs.gs = mkProg(SRC.gsVS, SRC.gsFS, "grass"); progs.pe = mkProg(SRC.peVS, SRC.peFS, "petal"); progs.bf = mkProg(SRC.bfVS, SRC.bfFS, "bfly"); progs.bd = mkProg(SRC.bdVS, SRC.bdFS, "bird"); progs.sky = mkProg(SRC.skyVS, SRC.skyFS, "sky"); progs.pt = mkProg(SRC.ptVS, SRC.ptFS, "pt"); progs.sh = mkProg(SRC.shVS, SRC.shFS, "sh"); progs.shl = mkProg(SRC.shLVS, SRC.shLFS, "shl");
 
     var TR = buildTerrain(B), geo = buildGL(B, TR.hAt), M = {}, TD = null, TDh = -1, lightDirty = false, lastSh = 0;
     // bark VAO
@@ -493,24 +544,73 @@ SRC.skyFS = "#version 300 es\nprecision highp float;\n" + SKYFN + "in vec2 vUv;o
     M.gr = { vao: gl.createVertexArray() }; gl.bindVertexArray(M.gr.vao); M.gr.vb = vbo(TR.tv); attr(0, 3, 7, 0); attr(1, 3, 7, 3); attr(2, 1, 7, 6); M.gr.ib = ibo(new Uint32Array(TR.idx)); M.gr.n = TR.idx.length;
     M.wt = { vao: gl.createVertexArray() }; gl.bindVertexArray(M.wt.vao); M.wt.vb = vbo(TR.wv); attr(0, 3, 6, 0); attr(1, 2, 6, 3); attr(2, 1, 6, 5); M.wt.ib = ibo(new Uint32Array(TR.wi)); M.wt.n = TR.wi.length;
     // thú
-    var SP = animalSpecs(), AN = {};
+    var rtT = Math.max(B.root.rad * 2.5, B.R * .14, 1.0), SP = animalSpecs(), AN = {}, KA = Math.max(2.4, rtT * 1.5);
     Object.keys(SP).forEach(function (kk) {
-      var sp = SP[kk], o = { sp: sp };
-      ["body", "head"].forEach(function (g) {
-        var m = sp[g], vv = gl.createVertexArray(); gl.bindVertexArray(vv); var vb = vbo(new Float32Array(m.v)); attr(0, 3, 9, 0); attr(1, 3, 9, 3); attr(2, 3, 9, 6); var ib = ibo(new Uint32Array(m.i)); o[g] = { vao: vv, n: m.i.length };
-      });
+      var sp = SP[kk], o = { sp: sp, legs: [] };
+      function mk(m) { var vv = gl.createVertexArray(); gl.bindVertexArray(vv); vbo(new Float32Array(m.v)); attr(0, 3, 9, 0); attr(1, 3, 9, 3); attr(2, 3, 9, 6); ibo(new Uint32Array(m.i)); return { vao: vv, n: m.i.length }; }
+      o.body = mk(sp.body); o.head = mk(sp.head); sp.legs.forEach(function (lg) { var g = mk(lg.m); g.piv = lg.piv; g.ph = lg.ph; o.legs.push(g); });
       AN[kk] = o;
     });
     var bl = [], bli = [], BS = 18; bl.push(0, 0, 0, 0, 1, 0, 0, 0, 0); for (var bI = 0; bI <= BS; bI++) { var ba = bI / BS * 6.28318; bl.push(Math.cos(ba), 0, Math.sin(ba), 0, 1, 0, 1, 0, 0); if (bI) bli.push(0, bI, bI + 1); }
     M.blob = { vao: gl.createVertexArray() }; gl.bindVertexArray(M.blob.vao); vbo(new Float32Array(bl)); attr(0, 3, 9, 0); attr(1, 3, 9, 3); attr(2, 3, 9, 6); ibo(new Uint32Array(bli)); M.blob.n = bli.length;
-    var rA = Math.min(TR.Rr - 4, Math.max(B.root.rad * 2.5, B.R * .14, 1.0) * 4.6 + 2.5);
-    var ANI = [
-      { k: "deer", a: -.9, r: rA, yaw: 1.2, ph: 0, mode: "graze" }, { k: "fawn", a: -.62, r: rA - .6, yaw: 2.4, ph: 2.3, mode: "graze" }, { k: "bear", a: 2.2, r: rA - .4, yaw: -.8, ph: 1.1, mode: "graze" },
-      { k: "rabbit", a: .9, r: rA - 1, yaw: 0, ph: 0, mode: "hop", hr: 1.5, hs: .35 }, { k: "rabbit", a: 3.9, r: rA, yaw: 0, ph: 3, mode: "hop", hr: 1.2, hs: -.3 }];
-    ANI.forEach(function (an) { an.x = Math.cos(an.a) * an.r; an.z = Math.sin(an.a) * an.r; an.y = TR.hAt(an.x, an.z); });
+    var RMIN = rtT * 4.4, RMAX = Math.max(RMIN + 8, TR.Rr - 7), ra = rnd(777), lastNow = 0;
+    var ANI = [{ k: "deer", vmax: 2.6 }, { k: "fawn", vmax: 5.8, chase: 2, role: "chaser" }, { k: "bear", vmax: 4.6, chase: 1, role: "fleer" }, { k: "rabbit", vmax: 6.2, chase: 4, role: "chaser" }, { k: "rabbit", vmax: 5.6, chase: 3, role: "fleer" }];
+    ANI.forEach(function (an, i) {
+      var a = ra() * 6.283, r = RMIN + (RMAX - RMIN) * (.2 + .6 * ra()); an.x = Math.cos(a) * r; an.z = Math.sin(a) * r; an.yaw = ra() * 6.28; an.state = i === 0 ? "graze" : "move"; an.t = 1 + ra() * 3; an.spd = 0; an.phase = 0; an.g = 0; an.ph = i * 1.7; an.scale = SP[an.k].scale * KA; an.swapT = -9; an.tx = an.x; an.tz = an.z; an.y = TR.hAt(an.x, an.z); an.phi = SP[an.k].phi0; an.bob = 0;
+    });
+    function pickT(an, partner) {
+      var best = null, bd2 = -1, a0 = Math.atan2(an.z, an.x);
+      for (var tr = 0; tr < (partner ? 6 : 1); tr++) {
+        var a = a0 + (Math.random() - .5) * (partner ? 5 : 2.4), r = RMIN + (RMAX - RMIN) * (.1 + .9 * Math.random()), tx = Math.cos(a) * r, tz = Math.sin(a) * r, dd = partner ? Math.hypot(tx - partner.x, tz - partner.z) : 0;
+        if (dd > bd2) { bd2 = dd; best = [tx, tz]; }
+      }
+      an.tx = best[0]; an.tz = best[1];
+    }
+    function stepAnimal(an, dt) {
+      var pr = an.chase != null ? ANI[an.chase] : null, rb = an.k === "rabbit";
+      if (an.state === "graze") { an.t -= dt; an.spd += (0 - an.spd) * Math.min(1, dt * 5); if (an.t <= 0) { an.state = "move"; pickT(an, null); } }
+      else {
+        if (pr && an.role === "chaser") { an.tx = pr.x; an.tz = pr.z; }
+        var dx = an.tx - an.x, dz = an.tz - an.z, d = Math.hypot(dx, dz), want = Math.atan2(-dz, dx), df = want - an.yaw; df = Math.atan2(Math.sin(df), Math.cos(df));
+        an.yaw += df * Math.min(1, dt * (rb ? 7 : 3.5));
+        var vm = an.vmax * (an.role === "fleer" ? 1.1 : 1); an.spd += (vm * (Math.abs(df) < 1.2 ? 1 : .25) - an.spd) * Math.min(1, dt * 3);
+        an.x += Math.cos(an.yaw) * an.spd * dt; an.z -= Math.sin(an.yaw) * an.spd * dt;
+        var rr = Math.hypot(an.x, an.z); if (rr > RMAX) { an.x *= RMAX / rr; an.z *= RMAX / rr; } else if (rr < RMIN) { an.x *= RMIN / rr; an.z *= RMIN / rr; }
+        if (pr) {
+          if (an.role === "chaser" && d < 1.6 * an.scale && now - an.swapT > 2.5) { an.role = "fleer"; pr.role = "chaser"; an.swapT = pr.swapT = now; pickT(an, pr); }
+          else if (an.role === "fleer" && Math.hypot(an.tx - an.x, an.tz - an.z) < 1.2 * an.scale) pickT(an, pr);
+        } else if (d < .9 * an.scale) { if (Math.random() < .6) { an.state = "graze"; an.t = 3 + Math.random() * 5; } else pickT(an, null); }
+      }
+      an.phase += dt * an.spd * 9 / an.scale;
+    }
     // hạt sáng
     var pp = [], rp = rnd(99); for (var pI = 0; pI < 90; pI++) { var pa = rp() * 6.28, pr = rp() * (B.R + 4); pp.push(Math.cos(pa) * pr, B.gy + .3 + rp() * (B.maxD * B.dy + 3), Math.sin(pa) * pr, rp()); }
     M.pt = { vao: gl.createVertexArray() }; gl.bindVertexArray(M.pt.vao); M.pt.vb = vbo(new Float32Array(pp)); attr(0, 3, 4, 0); attr(1, 1, 4, 3); M.pt.n = 90;
+    // cỏ + hoa
+    var gsI = [], rg = rnd(4242), nG = 5600, nF = 560, rIn = rtT * 1.2, rOut = Math.min(TR.Rr - 4, B.R * 1.35 + 9);
+    for (var gI = 0; gI < nG + nF; gI++) {
+      var gf = gI >= nG, ga = rg() * 6.28318, gr = rIn + Math.pow(rg(), gf ? .8 : .62) * (rOut - rIn), gx = Math.cos(ga) * gr, gz = Math.sin(ga) * gr, gyv = TR.hAt(gx, gz), nearT = Math.max(0, 1 - gr / (rIn * 3.5));
+      var gsc = gf ? .8 + rg() * .5 : (.9 + rg() * .9) * (1 + nearT * .55); if (gyv < B.gy - .45) continue;
+      gsI.push(gx, gyv - .03, gz, gsc, rg() * 6.28, gf ? 1 : 0, rg(), rg() * 6.28);
+    }
+    M.gs = { vao: gl.createVertexArray(), n: gsI.length / 8 }; gl.bindVertexArray(M.gs.vao);
+    vbo(new Float32Array([-1, 0, 0, 0, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 1, -1, 1, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 1, 1, 0, 0, 1, 1, 1, 1, 0, 1, -1, 0, 1])); attr(0, 3, 5, 0); attr(1, 2, 5, 3); ibo(new Uint32Array([0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7]));
+    vbo(new Float32Array(gsI)); attr(2, 4, 8, 0, 1); attr(3, 4, 8, 4, 1);
+    // cánh hoa đào
+    var pe = [], rpe = rnd(31337), topY = B.maxD * B.dy + 3; M.peH = topY - B.gy + 2;
+    for (var pI2 = 0; pI2 < 280; pI2++) { var pa2 = rpe() * 6.283, pr2 = Math.sqrt(rpe()) * (B.R * 1.15 + 2); pe.push(Math.cos(pa2) * pr2, B.gy + (topY - B.gy) * (.5 + .5 * rpe()), Math.sin(pa2) * pr2, rpe(), rpe(), rpe()); }
+    M.pe = { vao: gl.createVertexArray(), n: 280 }; gl.bindVertexArray(M.pe.vao); vbo(new Float32Array(pe)); attr(0, 3, 6, 0); attr(1, 3, 6, 3);
+    // bướm
+    var bf = [], rbf = rnd(555); for (var bI2 = 0; bI2 < 10; bI2++) { var ba2 = rbf() * 6.283, br2 = rtT * 2 + rbf() * (B.R * .9), bx2 = Math.cos(ba2) * br2, bz2 = Math.sin(ba2) * br2; bf.push(bx2, TR.hAt(bx2, bz2) + 1.6 + rbf() * 1.5, bz2, rbf(), 2 + rbf() * 3.5, .35 + rbf() * .3); }
+    M.bf = { vao: gl.createVertexArray(), n: 10 }; gl.bindVertexArray(M.bf.vao); vbo(new Float32Array(bf)); attr(0, 3, 6, 0); attr(1, 3, 6, 3);
+    // chim
+    var bdi = [];
+    [[48, 26, .16, 0, 11, 2.4], [70, 36, -.11, 2.2, 9, 2.9], [24, 17, .26, 4, 5, 1.7], [58, 22, -.14, 5.1, 7, 2.2]].forEach(function (fk) {
+      for (var bi = 0; bi < fk[4]; bi++) { var row = Math.ceil(bi / 2), sd = bi % 2 ? 1 : -1; bdi.push(fk[0], fk[1], fk[2], fk[3], bi ? row * 1.4 * fk[5] : 0, bi ? sd * row * 1.5 * fk[5] : 0, 6 + (bi % 3), fk[5]); }
+    });
+    M.bd = { vao: gl.createVertexArray(), n: bdi.length / 8 }; gl.bindVertexArray(M.bd.vao);
+    vbo(new Float32Array([.5, 0, 0, 0, -.4, 0, .09, 0, -.4, 0, -.09, 0, .25, 0, .06, 0, -.3, 0, .06, 0, 0, 0, 1, 1, .25, 0, -.06, 0, -.3, 0, -.06, 0, 0, 0, -1, 1])); attr(0, 4, 4, 0);
+    vbo(new Float32Array(bdi)); attr(1, 4, 8, 0, 1); attr(2, 4, 8, 4, 1);
     M.sky = { vao: gl.createVertexArray() };
     // atlas
     var tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, leafAtlas()); gl.generateMipmap(gl.TEXTURE_2D);
@@ -576,29 +676,27 @@ SRC.skyFS = "#version 300 es\nprecision highp float;\n" + SKYFN + "in vec2 vUv;o
     }
     var now = 0;
     function drawAnimals() {
-      var p = progs.an, i;
+      var p = progs.an;
       gl.useProgram(p); common(p); gl.uniformMatrix4fv(u(p, "uVP"), false, VP);
-      // bóng đổ mờ
       gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.uniform1f(u(p, "uBlob"), 1); gl.bindVertexArray(M.blob.vao);
-      ANI.forEach(function (an) { var sp = AN[an.k].sp, sc = sp.scale * (an.k === "rabbit" ? .75 : an.k === "bear" ? .55 : .8), px = an.cx, pz = an.cz; gl.uniformMatrix4fv(u(p, "uM"), false, M4.mul(mT(px, an.cy + .04, pz), M4.mul(mRy(an.cyaw), M4.mul(mS(sc), (function () { var s2 = new Float32Array(16); s2[0] = 1.1; s2[5] = 1; s2[10] = .55; s2[15] = 1; return s2; })())))); gl.drawElements(gl.TRIANGLES, M.blob.n, gl.UNSIGNED_INT, 0); });
+      var sq = new Float32Array(16); sq[0] = 1.15; sq[5] = 1; sq[10] = .6; sq[15] = 1;
+      ANI.forEach(function (an) { gl.uniformMatrix4fv(u(p, "uM"), false, M4.mul(mT(an.x, an.y + .05, an.z), M4.mul(mRy(an.yaw), M4.mul(mS(an.scale * .8), sq)))); gl.drawElements(gl.TRIANGLES, M.blob.n, gl.UNSIGNED_INT, 0); });
       gl.depthMask(true); gl.disable(gl.BLEND); gl.uniform1f(u(p, "uBlob"), 0);
       ANI.forEach(function (an) {
-        var A = AN[an.k], sp = A.sp, base = M4.mul(mT(an.cx, an.cy, an.cz), M4.mul(mRy(an.cyaw), mS(sp.scale)));
-        gl.uniform1f(u(p, "uGy0"), an.cy); gl.uniformMatrix4fv(u(p, "uM"), false, base); gl.bindVertexArray(A.body.vao); gl.drawElements(gl.TRIANGLES, A.body.n, gl.UNSIGNED_INT, 0);
-        var hm = M4.mul(base, M4.mul(mT(sp.pivot[0], sp.pivot[1] + an.hy, sp.pivot[2]), mRz(an.phi)));
-        gl.uniformMatrix4fv(u(p, "uM"), false, hm); gl.bindVertexArray(A.head.vao); gl.drawElements(gl.TRIANGLES, A.head.n, gl.UNSIGNED_INT, 0);
+        var A = AN[an.k], sp = A.sp, base = M4.mul(mT(an.x, an.y + an.bob, an.z), M4.mul(mRy(an.yaw), mS(an.scale)));
+        gl.uniform1f(u(p, "uGy0"), an.y); gl.uniformMatrix4fv(u(p, "uM"), false, base); gl.bindVertexArray(A.body.vao); gl.drawElements(gl.TRIANGLES, A.body.n, gl.UNSIGNED_INT, 0);
+        var mv = Math.min(1, an.spd / 1.2), rb = an.k === "rabbit";
+        A.legs.forEach(function (lg) { var ang = Math.sin(an.phase * (rb ? .5 : 1) + lg.ph) * sp.amp * mv; gl.uniformMatrix4fv(u(p, "uM"), false, M4.mul(base, M4.mul(mT(lg.piv[0], lg.piv[1], lg.piv[2]), mRz(ang)))); gl.bindVertexArray(lg.vao); gl.drawElements(gl.TRIANGLES, lg.n, gl.UNSIGNED_INT, 0); });
+        gl.uniformMatrix4fv(u(p, "uM"), false, M4.mul(base, M4.mul(mT(sp.pivot[0], sp.pivot[1], sp.pivot[2]), mRz(an.phi)))); gl.bindVertexArray(A.head.vao); gl.drawElements(gl.TRIANGLES, A.head.n, gl.UNSIGNED_INT, 0);
       });
     }
     function animUpdate() {
+      var dt = Math.min(.05, Math.max(0, now - lastNow)); lastNow = now; if (!dt) return;
       ANI.forEach(function (an) {
-        var sp = AN[an.k].sp, t = now + an.ph * 5;
-        if (an.mode === "hop") {
-          var aa = an.a + t * an.hs * .12, c0 = an.r, hx = Math.cos(an.a) * c0, hz = Math.sin(an.a) * c0, ang = t * an.hs * .5; an.cx = hx + Math.cos(ang) * an.hr; an.cz = hz + Math.sin(ang) * an.hr; an.cyaw = Math.atan2(-Math.cos(ang) * Math.sign(an.hs), -Math.sin(ang) * Math.sign(an.hs)) + Math.PI * (an.hs < 0 ? 0 : 0);
-          var hop = Math.max(0, Math.sin(t * 5.2)); an.cy = TR.hAt(an.cx, an.cz) + hop * .22; an.phi = sp.phi0 + (sp.phi1 - sp.phi0) * (.5 + .5 * Math.sin(t * 5.2 + 1)) * .4; an.hy = 0;
-        } else {
-          an.cx = an.x; an.cz = an.z; an.cy = an.y; an.cyaw = an.yaw + Math.sin(t * .13) * .5;
-          var g = Math.pow(Math.max(0, Math.sin(t * .42)), .6), nib = .06 * Math.sin(t * 7) * g; an.phi = sp.phi0 + (sp.phi1 - sp.phi0) * g + nib; an.hy = 0;
-        }
+        var sp = SP[an.k]; stepAnimal(an, dt); an.y = TR.hAt(an.x, an.z);
+        var gT = an.state === "graze" ? 1 : 0; an.g += (gT - an.g) * Math.min(1, dt * 2.5);
+        an.phi = sp.phi0 + (sp.phi1 - sp.phi0) * an.g + (an.g > .6 ? .07 * Math.sin(now * 6 + an.ph) : .05 * Math.sin(an.phase));
+        an.bob = an.k === "rabbit" ? Math.abs(Math.sin(an.phase * .5)) * .5 * Math.min(1, an.spd / 2) * an.scale : Math.abs(Math.sin(an.phase)) * .04 * an.scale * Math.min(1, an.spd / 1.5);
       });
     }
     function render() {
@@ -607,13 +705,19 @@ SRC.skyFS = "#version 300 es\nprecision highp float;\n" + SKYFN + "in vec2 vUv;o
       var p = progs.sky; skyU(p); gl.uniform3fv(u(p, "uR"), basis.r); gl.uniform3fv(u(p, "uU"), basis.u); gl.uniform3fv(u(p, "uF"), basis.f); gl.uniform1f(u(p, "uTh"), Math.tan(FOV / 2)); gl.uniform1f(u(p, "uAsp"), W / H); gl.uniform1f(u(p, "uTime"), now);
       gl.uniform3fv(u(p, "uHaze"), TD.haze); gl.uniform3fv(u(p, "uCloudL"), TD.cL); gl.uniform3fv(u(p, "uCloudD"), TD.cD); gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
-      p = progs.gr; gl.useProgram(p); common(p); gl.uniformMatrix4fv(u(p, "uVP"), false, VP); gl.uniform1f(u(p, "uGy"), B.gy); gl.uniform1f(u(p, "uTr"), Math.max(B.root.rad * 2.5, B.R * .14, 1.0)); gl.uniform1f(u(p, "uHazeD"), .0058); gl.uniform3fv(u(p, "uHazeC"), TD.haze); gl.bindVertexArray(M.gr.vao); gl.drawElements(gl.TRIANGLES, M.gr.n, gl.UNSIGNED_INT, 0);
+      p = progs.gr; gl.useProgram(p); common(p); gl.uniformMatrix4fv(u(p, "uVP"), false, VP); gl.uniform1f(u(p, "uGy"), B.gy); gl.uniform1f(u(p, "uTr"), Math.max(B.root.rad * 2.5, B.R * .14, 1.0)); gl.uniform1f(u(p, "uHazeD"), .0030); gl.uniform3f(u(p, "uHazeC"), TD.haze[0] * .8 + TD.M[0] * .2, TD.haze[1] * .8 + TD.M[1] * .2, TD.haze[2] * .8 + TD.M[2] * .2); gl.bindVertexArray(M.gr.vao); gl.drawElements(gl.TRIANGLES, M.gr.n, gl.UNSIGNED_INT, 0);
       gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
       p = progs.wt; gl.useProgram(p); common(p); skyU(p); gl.uniformMatrix4fv(u(p, "uVP"), false, VP); gl.uniform3fv(u(p, "uWF"), TR.WF); gl.bindVertexArray(M.wt.vao); gl.drawElements(gl.TRIANGLES, M.wt.n, gl.UNSIGNED_INT, 0);
       gl.disable(gl.BLEND);
       drawAnimals();
       p = progs.bark; gl.useProgram(p); common(p); gl.uniformMatrix4fv(u(p, "uVP"), false, VP); gl.uniform1f(u(p, "uGy"), B.gy); gl.bindVertexArray(M.bark.vao); gl.drawElements(gl.TRIANGLES, M.bark.n, gl.UNSIGNED_INT, 0);
       p = progs.leaf; gl.useProgram(p); common(p); gl.uniformMatrix4fv(u(p, "uVP"), false, VP); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(u(p, "uAt"), 0); gl.bindVertexArray(M.fol.vao); gl.drawElements(gl.TRIANGLES, M.fol.n, gl.UNSIGNED_INT, 0);
+      p = progs.gs; gl.useProgram(p); common(p); gl.uniformMatrix4fv(u(p, "uVP"), false, VP); gl.bindVertexArray(M.gs.vao); gl.drawElementsInstanced(gl.TRIANGLES, 12, gl.UNSIGNED_INT, 0, M.gs.n);
+      if (TD.night < .85) { p = progs.bd; gl.useProgram(p); gl.uniformMatrix4fv(u(p, "uVP"), false, VP); gl.uniform1f(u(p, "uTime"), now); gl.uniform3f(u(p, "uCol"), .07 + TD.haze[0] * .15, .075 + TD.haze[1] * .12, .09 + TD.haze[2] * .12); gl.uniform1f(u(p, "uAl"), 1); gl.bindVertexArray(M.bd.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, 9, M.bd.n); }
+      gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+      p = progs.pe; gl.useProgram(p); gl.uniformMatrix4fv(u(p, "uVP"), false, VP); gl.uniform1f(u(p, "uTime"), now); gl.uniform1f(u(p, "uPx"), gcv.height / 700); gl.uniform3f(u(p, "uCam"), eye[0], eye[1], eye[2]); gl.uniform3f(u(p, "uWind"), .5, 0, .22); gl.uniform1f(u(p, "uH"), M.peH); gl.uniform1f(u(p, "uLum"), .3 + .7 * (1 - TD.night)); gl.bindVertexArray(M.pe.vao); gl.drawArrays(gl.POINTS, 0, M.pe.n);
+      if (TD.night < .6) { p = progs.bf; gl.useProgram(p); gl.uniformMatrix4fv(u(p, "uVP"), false, VP); gl.uniform1f(u(p, "uTime"), now); gl.uniform1f(u(p, "uPx"), gcv.height / 700); gl.uniform3f(u(p, "uCam"), eye[0], eye[1], eye[2]); gl.uniform1f(u(p, "uDay"), 1 - TD.night); gl.bindVertexArray(M.bf.vao); gl.drawArrays(gl.POINTS, 0, M.bf.n); }
+      gl.depthMask(true); gl.disable(gl.BLEND);
       var selIx = ST.sel && B.byKey[ST.sel] ? B.byKey[ST.sel].ix : -1, hovIx = hover && B.byKey[hover] ? B.byKey[hover].ix : -1;
       gl.disable(gl.DEPTH_TEST);
       p = progs.pl; gl.useProgram(p); gl.uniformMatrix4fv(u(p, "uVP"), false, VP); gl.uniform3fv(u(p, "uR"), basis.r); gl.uniform3fv(u(p, "uU"), basis.u); gl.uniform1f(u(p, "uSel"), selIx); gl.uniform1f(u(p, "uHov"), hovIx); gl.uniform1f(u(p, "uScale"), 1);

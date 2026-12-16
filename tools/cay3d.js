@@ -22,13 +22,13 @@
     }
     var root = mk(V.by[rootId], null, 0), maxD = 0, cnt = {};
     nodes.forEach(function (n) { if (n.d > maxD) maxD = n.d; cnt[n.d] = (cnt[n.d] || 0) + 1; });
-    var dy = 1.3, gap = 1.15, rad = [0];
-    for (var d = 1; d <= maxD; d++) rad[d] = Math.max(rad[d - 1] + 1.7, cnt[d] * gap / (Math.PI * 2));
+    var dy = 1.8, gap = 1.5, rad = [0];
+    for (var d = 1; d <= maxD; d++) rad[d] = Math.max(rad[d - 1] + 2.7, cnt[d] * gap / (Math.PI * 2));
     (function az(n, a0, a1) {
       n.az = (a0 + a1) / 2; var tot = 0; n.ch.forEach(function (c) { tot += c.leaves + 0.35; }); var a = a0;
       n.ch.forEach(function (c) { var w = (a1 - a0) * (c.leaves + 0.35) / tot; az(c, a, a + w); a += w; });
     })(root, -Math.PI / 2, Math.PI * 1.5);
-    var gy = -8;
+    var gy = -9;
     nodes.forEach(function (n) {
       var h = hash(n.id), r = rad[n.d];
       n.x = r * Math.cos(n.az); n.z = r * Math.sin(n.az); n.y = n.d * dy + ((h % 17) - 8) * 0.012 * n.d;
