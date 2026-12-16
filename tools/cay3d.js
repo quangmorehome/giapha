@@ -271,6 +271,7 @@
         '<p class="muted c3-leg"><span class="lg m"></span>Nam <span class="lg f"></span>Nữ <span class="lg d"></span>Đã mất · <a href="#cay-song">Xem cây phẳng</a></p>'
     };
   };
+  if (U.hubWrap) U.hubWrap("cay-3d");
   function meUi() {
     var box = document.getElementById("c3-me"); if (!box) return;
     if (ST.mode !== "me") { box.className = "c3-me"; box.innerHTML = ""; return; }
