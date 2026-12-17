@@ -150,11 +150,17 @@ SRC.grVS = "#version 300 es\nlayout(location=0) in vec3 aP;layout(location=1) in
   "void main(){float t=uTime*aK.z+aK.x*20.;vec3 p=aC+vec3(cos(t)*aK.y+sin(t*2.3)*aK.y*.3,sin(t*1.7)*.9+sin(t*.6)*.6,sin(t*1.13+1.)*aK.y);\n" +
   " gl_Position=uVP*vec4(p,1.);float d=length(uCam-p);gl_PointSize=clamp(uPx*1500./d,16.,130.);vPh=aK.x;}\n";
   SRC.bfFS = "#version 300 es\n" + "precision highp float;in float vPh;out vec4 o;uniform float uTime;uniform float uDay;\n" +
-  "void main(){vec2 c=gl_PointCoord*2.-1.;float f=.2+.8*abs(sin(uTime*13.+vPh*9.));float wx=abs(c.x);\n" +
-  " float wing=length(vec2((wx-.52*f)/(.5*f+.04),c.y*1.15));float body=step(wx,.06)*step(abs(c.y),.62);\n" +
-  " if(wing>1.&&body<.5)discard;\n" +
-  " float h=fract(vPh*7.3);vec3 col=h<.25?vec3(1.,.55,.1):(h<.5?vec3(1.,.9,.25):(h<.75?vec3(.35,.62,1.):vec3(.97,.97,.95)));\n" +
-  " col=mix(col,vec3(.06,.04,.04),smoothstep(.78,1.,wing)*.8);if(body>.5)col=vec3(.1,.07,.05);\n" +
+  "void main(){vec2 c=gl_PointCoord*2.-1.;c.y=-c.y;float f=.2+.8*abs(sin(uTime*10.+vPh*9.));float wx=abs(c.x);\n" +
+  " vec2 q1=vec2((wx-.40*f)/(.42*f+.02),(c.y-.30)/.46);vec2 q2=vec2((wx-.30*f)/(.28*f+.02),(c.y+.32)/.34);\n" +
+  " float e1=length(q1),e2=length(q2),wing=min(e1,e2);\n" +
+  " float body=step(wx,.05)*step(abs(c.y),.5);\n" +
+  " float ant=step(abs(wx-(c.y-.5)*.55),.03)*step(.5,c.y)*step(c.y,.85);\n" +
+  " if(wing>1.&&body<.5&&ant<.5)discard;\n" +
+  " float h=fract(vPh*7.3);vec3 col=h<.25?vec3(1.,.5,.08):(h<.5?vec3(1.,.88,.2):(h<.75?vec3(.3,.58,1.):vec3(.98,.98,.94)));\n" +
+  " col=mix(col,col*1.25+.12,smoothstep(.55,0.,e1)*.55);\n" +
+  " col=mix(col,vec3(.07,.05,.05),smoothstep(.72,.95,wing)*.85);\n" +
+  " float sp=smoothstep(.2,.12,length(q1-vec2(.62,.55)))+smoothstep(.2,.12,length(q2-vec2(.5,-.1)));col=mix(col,vec3(1.),sp*.8);\n" +
+  " if(body>.5||ant>.5)col=vec3(.1,.07,.05);\n" +
   " o=vec4(col*(.5+.7*uDay),uDay);}\n";
   SRC.bdVS = "#version 300 es\n" + "layout(location=0) in vec4 aL;layout(location=1) in vec4 aI0;layout(location=2) in vec4 aI1;uniform mat4 uVP;uniform float uTime;out float vS;out float vB;\n" +
   "void main(){float a=aI0.w+aI0.z*uTime;float sg=sign(aI0.z);vec3 c=vec3(cos(a)*aI0.x,aI0.y+sin(uTime*.6+aI0.w*3.)*1.5,sin(a)*aI0.x);\n" +
@@ -402,25 +408,25 @@ SRC.skyFS = "#version 300 es\nprecision highp float;\n" + SKYFN + "in vec2 vUv;o
     var bd, hd, lg;
     bd = mesh(); hd = mesh(); var T = [.64, .43, .25], Tl = [.84, .70, .52], D = [.42, .28, .16], H = [.10, .08, .06];
     ell(bd, [0, .78, 0], [.55, .26, .22], T); ell(bd, [-.4, .8, 0], [.3, .27, .23], T); ell(bd, [.1, .64, 0], [.45, .15, .19], Tl); ell(bd, [-.72, .9, 0], [.06, .1, .05], [.95, .92, .85]);
-    ell(hd, [.32, 0, 0], [.36, .11, .09], T); ell(hd, [.80, -.02, 0], [.2, .1, .08], T); ell(hd, [.99, -.04, 0], [.07, .05, .05], H); ell(hd, [.74, .1, .1], [.04, .11, .025], D); ell(hd, [.74, .1, -.1], [.04, .11, .025], D); ell(hd, [.86, .03, .07], [.02, .02, .02], [.04, .03, .03]); ell(hd, [.86, .03, -.07], [.02, .02, .02], [.04, .03, .03]);
+    ell(hd, [0, 0, 0], [.15, .14, .13], T); ell(hd, [.2, .02, 0], [.26, .1, .085], T); ell(hd, [.48, -.03, 0], [.17, .085, .07], T); ell(hd, [.63, -.05, 0], [.09, .05, .045], Tl); ell(hd, [.71, -.05, 0], [.028, .024, .03], H); ell(hd, [.42, .1, .09], [.03, .1, .022], D); ell(hd, [.42, .1, -.09], [.03, .1, .022], D); ell(hd, [.55, .03, .06], [.016, .016, .016], [.03, .03, .03]); ell(hd, [.55, .03, -.06], [.016, .016, .016], [.03, .03, .03]);
     lg = leg(.76, .05, D, H);
     var LP = [[.38, .74, .1, 0], [.38, .74, -.1, 3.14], [-.4, .74, .1, 3.14], [-.4, .74, -.1, 0]];
     S.deer = { body: bd, head: hd, pivot: [.5, .82, 0], scale: 1, phi0: .85, phi1: -.95, legs: LP.map(function (l) { return { m: lg, piv: [l[0], l[1], l[2]], ph: l[3] }; }), amp: .7 };
     bd = mesh(); hd = mesh(); var F = [.72, .50, .28];
     ell(bd, [0, .78, 0], [.55, .26, .22], F); ell(bd, [-.4, .8, 0], [.3, .27, .23], F); ell(bd, [.1, .64, 0], [.45, .15, .19], [.92, .82, .64]);
     for (var q = 0; q < 12; q++) ell(bd, [-.55 + q * .09, 1.02, (q % 3 - 1) * .11], [.035, .012, .035], [.97, .94, .88]);
-    ell(hd, [.32, 0, 0], [.36, .12, .1], F); ell(hd, [.80, -.02, 0], [.21, .11, .09], [.74, .52, .3]); ell(hd, [.99, -.04, 0], [.07, .05, .05], H); ell(hd, [.74, .1, .11], [.045, .12, .03], D); ell(hd, [.74, .1, -.11], [.045, .12, .03], D);
+    ell(hd, [0, 0, 0], [.15, .14, .13], F); ell(hd, [.2, .02, 0], [.26, .11, .09], F); ell(hd, [.48, -.03, 0], [.17, .09, .075], F); ell(hd, [.63, -.05, 0], [.09, .055, .048], [.74, .52, .3]); ell(hd, [.71, -.05, 0], [.03, .025, .03], H); ell(hd, [.42, .1, .1], [.034, .11, .025], D); ell(hd, [.42, .1, -.1], [.034, .11, .025], D); ell(hd, [.55, .03, .065], [.017, .017, .017], [.03, .03, .03]); ell(hd, [.55, .03, -.065], [.017, .017, .017], [.03, .03, .03]);
     lg = leg(.76, .055, [.55, .38, .22], H);
     S.fawn = { body: bd, head: hd, pivot: [.5, .82, 0], scale: .66, phi0: .8, phi1: -.95, legs: LP.map(function (l) { return { m: lg, piv: [l[0], l[1], l[2]], ph: l[3] }; }), amp: .9 };
     bd = mesh(); hd = mesh(); var RC = [.64, .56, .46], RW = [.96, .94, .9];
     ell(bd, [.02, .27, 0], [.30, .19, .17], RC); ell(bd, [.2, .25, 0], [.17, .15, .12], RC); ell(bd, [-.2, .28, .12], [.2, .19, .1], RC); ell(bd, [-.2, .28, -.12], [.2, .19, .1], RC); ell(bd, [.0, .16, 0], [.28, .08, .13], RW); ell(bd, [-.44, .33, 0], [.075, .075, .075], RW);
-    ell(hd, [.11, 0, 0], [.14, .105, .09], RC); ell(hd, [.23, -.025, 0], [.045, .035, .05], [.9, .6, .62]); ell(hd, [.1, -.04, 0], [.1, .05, .06], RW); ell(hd, [.15, .045, .075], [.02, .02, .02], [.05, .04, .04]); ell(hd, [.15, .045, -.075], [.02, .02, .02], [.05, .04, .04]);
+    ell(hd, [0, 0, 0], [.12, .11, .1], RC); ell(hd, [.11, 0, 0], [.14, .105, .09], RC); ell(hd, [.23, -.025, 0], [.045, .035, .05], [.9, .6, .62]); ell(hd, [.1, -.04, 0], [.1, .05, .06], RW); ell(hd, [.15, .045, .075], [.02, .02, .02], [.05, .04, .04]); ell(hd, [.15, .045, -.075], [.02, .02, .02], [.05, .04, .04]);
     ell(hd, [-.01, .17, .045], [.032, .13, .018], RC); ell(hd, [-.05, .31, .05], [.03, .11, .016], RC); ell(hd, [-.01, .17, -.045], [.032, .13, .018], RC); ell(hd, [-.05, .31, -.05], [.03, .11, .016], RC); ell(hd, [-.01, .17, .037], [.015, .1, .01], [.92, .68, .68]); ell(hd, [-.01, .17, -.037], [.015, .1, .01], [.92, .68, .68]);
     var rfl = leg(.2, .04, RC, RW), rhl = leg(.2, .07, RC, RW);
-    S.rabbit = { body: bd, head: hd, pivot: [.3, .36, 0], scale: .8, phi0: .5, phi1: -.7, legs: [{ m: rfl, piv: [.2, .2, .07], ph: 0 }, { m: rfl, piv: [.2, .2, -.07], ph: 0 }, { m: rhl, piv: [-.22, .22, .13], ph: 2.2 }, { m: rhl, piv: [-.22, .22, -.13], ph: 2.2 }], amp: 1.0 };
+    S.rabbit = { body: bd, head: hd, pivot: [.3, .36, 0], scale: .6, phi0: .5, phi1: -.7, legs: [{ m: rfl, piv: [.2, .2, .07], ph: 0 }, { m: rfl, piv: [.2, .2, -.07], ph: 0 }, { m: rhl, piv: [-.22, .22, .13], ph: 2.2 }, { m: rhl, piv: [-.22, .22, -.13], ph: 2.2 }], amp: 1.0 };
     bd = mesh(); hd = mesh();
     ell(bd, [0, .4, 0], [.44, .31, .29], [.27, .18, .11]); ell(bd, [-.26, .42, 0], [.3, .3, .27], [.27, .18, .11]);
-    ell(hd, [.16, 0, 0], [.2, .17, .16], [.29, .19, .12]); ell(hd, [.33, -.05, 0], [.1, .075, .08], [.64, .48, .33]); ell(hd, [.42, -.02, 0], [.03, .025, .03], [.05, .04, .04]); ell(hd, [.07, .17, .12], [.06, .06, .03], [.25, .16, .09]); ell(hd, [.07, .17, -.12], [.06, .06, .03], [.25, .16, .09]); ell(hd, [.28, .05, .07], [.018, .018, .018], [.03, .03, .03]); ell(hd, [.28, .05, -.07], [.018, .018, .018], [.03, .03, .03]);
+    ell(hd, [0, 0, 0], [.2, .2, .18], [.27, .18, .11]); ell(hd, [.16, 0, 0], [.2, .17, .16], [.29, .19, .12]); ell(hd, [.33, -.05, 0], [.1, .075, .08], [.64, .48, .33]); ell(hd, [.42, -.02, 0], [.03, .025, .03], [.05, .04, .04]); ell(hd, [.07, .17, .12], [.06, .06, .03], [.25, .16, .09]); ell(hd, [.07, .17, -.12], [.06, .06, .03], [.25, .16, .09]); ell(hd, [.28, .05, .07], [.018, .018, .018], [.03, .03, .03]); ell(hd, [.28, .05, -.07], [.018, .018, .018], [.03, .03, .03]);
     lg = leg(.32, .1, [.22, .14, .09], [.12, .08, .05]);
     S.bear = { body: bd, head: hd, pivot: [.44, .5, 0], scale: 1.0, phi0: .1, phi1: -.7, legs: [[.26, .3, .17, 0], [.26, .3, -.17, 3.14], [-.3, .3, .17, 3.14], [-.3, .3, -.17, 0]].map(function (l) { return { m: lg, piv: [l[0], l[1], l[2]], ph: l[3] }; }), amp: .6 };
     return S;
@@ -574,42 +580,20 @@ SRC.skyFS = "#version 300 es\nprecision highp float;\n" + SKYFN + "in vec2 vUv;o
     });
     var bl = [], bli = [], BS = 18; bl.push(0, 0, 0, 0, 1, 0, 0, 0, 0); for (var bI = 0; bI <= BS; bI++) { var ba = bI / BS * 6.28318; bl.push(Math.cos(ba), 0, Math.sin(ba), 0, 1, 0, 1, 0, 0); if (bI) bli.push(0, bI, bI + 1); }
     M.blob = { vao: gl.createVertexArray() }; gl.bindVertexArray(M.blob.vao); vbo(new Float32Array(bl)); attr(0, 3, 9, 0); attr(1, 3, 9, 3); attr(2, 3, 9, 6); ibo(new Uint32Array(bli)); M.blob.n = bli.length;
-    var RMIN = rtT * 4.4, RMAX = Math.max(RMIN + 8, TR.Rr - 7), ra = rnd(777), lastNow = 0;
-    var ANI = [{ k: "deer", vmax: 1.8 }, { k: "fawn", vmax: 4.4, chase: 2, role: "chaser" }, { k: "bear", vmax: 3.6, chase: 1, role: "fleer" }, { k: "rabbit", vmax: 3.4, chase: 4, role: "chaser" }, { k: "rabbit", vmax: 3.2, chase: 3, role: "fleer" }];
-    ANI.forEach(function (an, i) {
-      var a = ra() * 6.283, r = RMIN + (RMAX - RMIN) * (.2 + .6 * ra()); an.x = Math.cos(a) * r; an.z = Math.sin(a) * r; an.yaw = ra() * 6.28; an.state = i === 0 ? "graze" : "move"; an.t = 1 + ra() * 3; an.spd = 0; an.phase = 0; an.g = 0; an.ph = i * 1.7; an.scale = SP[an.k].scale * KA; an.rad = an.scale * ({ deer: .62, fawn: .6, bear: .5, rabbit: .42 })[an.k]; an.swapT = -9; an.tx = an.x; an.tz = an.z; an.y = TR.hAt(an.x, an.z); an.phi = SP[an.k].phi0; an.bob = 0;
-    });
-    function pickT(an, partner) {
-      var best = null, bd2 = -1, a0 = Math.atan2(an.z, an.x);
-      for (var tr = 0; tr < (partner ? 6 : 1); tr++) {
-        var a = a0 + (Math.random() - .5) * (partner ? 5 : 2.4), r = RMIN + (RMAX - RMIN) * (.1 + .9 * Math.random()), tx = Math.cos(a) * r, tz = Math.sin(a) * r, dd = partner ? Math.hypot(tx - partner.x, tz - partner.z) : 0;
-        if (dd > bd2) { bd2 = dd; best = [tx, tz]; }
-      }
-      an.tx = best[0]; an.tz = best[1];
-    }
-    function stepAnimal(an, dt) {
-      var pr = an.chase != null ? ANI[an.chase] : null, rb = an.k === "rabbit", rr = Math.hypot(an.x, an.z);
-      if (an.state === "graze") { an.t -= dt; an.spd += (0 - an.spd) * Math.min(1, dt * 5); if (an.t <= 0) { an.state = "move"; pickT(an, null); } }
-      else {
-        if (pr && an.role === "chaser") { an.tx = pr.x; an.tz = pr.z; }
-        var dx = an.tx - an.x, dz = an.tz - an.z, d = Math.hypot(dx, dz), want = Math.atan2(-dz, dx);
-        if (rr > RMAX - 3) want = Math.atan2(an.z, -an.x); else if (rr < RMIN + 1.5) want = Math.atan2(-an.z, an.x);
-        var df = want - an.yaw; df = Math.atan2(Math.sin(df), Math.cos(df)); var mt = (rb ? 4.5 : 2.4) * dt; an.yaw += Math.max(-mt, Math.min(mt, df));
-        var vm = an.vmax * (an.role === "fleer" ? 1.08 : 1); an.spd += (vm * (Math.abs(df) < .9 ? 1 : .35) - an.spd) * Math.min(1, dt * 2.5);
-        an.x += Math.cos(an.yaw) * an.spd * dt; an.z -= Math.sin(an.yaw) * an.spd * dt;
-        if (pr) {
-          if (an.role === "chaser" && d < (an.rad + pr.rad) * 1.2 && now - an.swapT > 2.5) { an.role = "fleer"; pr.role = "chaser"; an.swapT = pr.swapT = now; pickT(an, pr); }
-          else if (an.role === "fleer" && Math.hypot(an.tx - an.x, an.tz - an.z) < 2 * an.scale) pickT(an, pr);
-        } else if (d < 1.2 * an.scale) { if (Math.random() < .6) { an.state = "graze"; an.t = 3 + Math.random() * 5; } else pickT(an, null); }
-      }
-      an.phase += dt * an.spd * 3.6 / an.scale;
-    }
-    function separate() {
-      for (var i = 0; i < ANI.length; i++) for (var j = i + 1; j < ANI.length; j++) {
-        var a = ANI[i], b = ANI[j], dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz) || .001, mn = (a.rad + b.rad) * 1.0;
-        if (d < mn) { var k = (mn - d) / d * .5; a.x -= dx * k; a.z -= dz * k; b.x += dx * k; b.z += dz * k; }
-      }
-      ANI.forEach(function (an) { var rr = Math.hypot(an.x, an.z); if (rr > RMAX + 1) { an.x *= (RMAX + 1) / rr; an.z *= (RMAX + 1) / rr; } else if (rr < RMIN - 1) { an.x *= (RMIN - 1) / rr; an.z *= (RMIN - 1) / rr; } });
+    var RMIN = rtT * 4.4, RMAX = Math.max(RMIN + 26, TR.Rr - 7), lastNow = 0, NL = 5, dl = (RMAX - RMIN - 6) / (NL - 1);
+    function laneR(k) { return RMIN + 3 + k * dl; }
+    var ANI = [
+      { k: "deer", lane: 0, om: .12, th: .5, dir: 1, gf: .3, gb: .9, gp: 0 },
+      { k: "bear", lane: 1, om: .2, th: 3, dir: -1, gf: .17, gb: 2.4, gp: 1 },
+      { k: "fawn", lane: 2, om: .2, th: 3, dir: -1, follow: 1, G: .3, gs: .5, gph: 0 },
+      { k: "rabbit", lane: 3, om: .17, th: 5.2, dir: 1, gf: .23, gb: 2.2, gp: 2 },
+      { k: "rabbit", lane: 4, om: .17, th: 5.2, dir: 1, follow: 3, G: .32, gs: .45, gph: 2 }];
+    ANI.forEach(function (an, i) { an.scale = SP[an.k].scale * KA; an.rad = an.scale * .5; an.g = 1; an.pth = an.th; an.spd = 0; an.phase = i * 2; an.phi = SP[an.k].phi0; an.gr = 0; an.bob = 0; an.ph = i * 1.7; an.x = 0; an.z = 0; an.y = 0; an.yaw = 0; an.init = false; });
+    function placeAn(an) {
+      var th = an.th, r = laneR(an.lane) + dl * .1 * Math.sin(th * 2.3 + an.lane * 1.7), rp = dl * .23 * Math.cos(th * 2.3 + an.lane * 1.7);
+      an.x = Math.cos(th) * r; an.z = Math.sin(th) * r;
+      var tx = an.dir * (rp * Math.cos(th) - r * Math.sin(th)), tz = an.dir * (rp * Math.sin(th) + r * Math.cos(th));
+      an.yaw = Math.atan2(-tz, tx); an.tl = Math.hypot(tx, tz);
     }
     // hạt sáng
     var pp = [], rp = rnd(99); for (var pI = 0; pI < 90; pI++) { var pa = rp() * 6.28, pr = rp() * (B.R + 4); pp.push(Math.cos(pa) * pr, B.gy + .3 + rp() * (B.maxD * B.dy + 3), Math.sin(pa) * pr, rp()); }
@@ -733,16 +717,20 @@ SRC.skyFS = "#version 300 es\nprecision highp float;\n" + SKYFN + "in vec2 vUv;o
       });
     }
     function animUpdate() {
-      var dt = Math.min(.05, Math.max(0, now - lastNow)); lastNow = now; if (!dt) return;
-      separate();
+      var dt = Math.min(.05, Math.max(0, now - lastNow)); lastNow = now; if (!dt && an0done()) return;
       ANI.forEach(function (an) {
-        var sp = SP[an.k]; stepAnimal(an, dt);
-        var ty = TR.hAt(an.x, an.z); an.y += (ty - an.y) * Math.min(1, dt * 12);
-        var gT = an.state === "graze" ? 1 : 0; an.g += (gT - an.g) * Math.min(1, dt * 2.5);
-        an.phi = sp.phi0 + (sp.phi1 - sp.phi0) * an.g + (an.g > .6 ? .07 * Math.sin(now * 6 + an.ph) : .05 * Math.sin(an.phase));
-        an.bob = an.k === "rabbit" ? Math.abs(Math.sin(an.phase * .5)) * .16 * Math.min(1, an.spd / 2) * an.scale : Math.abs(Math.sin(an.phase)) * .04 * an.scale * Math.min(1, an.spd / 1.5);
+        var sp = SP[an.k];
+        if (an.follow == null) { an.g = Math.max(0, Math.min(1, Math.sin(now * an.gf + an.gp) * 2.2 + an.gb - 1.0)); an.th += an.dir * an.om * an.g * dt; }
+        else { var dr = ANI[an.follow]; an.g = dr.g; an.th = dr.th + dr.dir * an.G * an.g * Math.sin(an.gs * now + an.gph); }
+        placeAn(an); an.y += ((TR.hAt(an.x, an.z)) - an.y) * (an.init ? Math.min(1, dt * 12) : 1); an.init = true;
+        var w = dt ? Math.abs(an.th - an.pth) / dt : 0; an.pth = an.th; an.spd += (w * an.tl - an.spd) * Math.min(1, dt * 6);
+        var gT = an.g < .3 ? 1 : 0; an.gr += (gT - an.gr) * Math.min(1, dt * 2.5);
+        an.phase += dt * an.spd * 3.6 / an.scale;
+        an.phi = sp.phi0 + (sp.phi1 - sp.phi0) * an.gr + (an.gr > .6 ? .06 * Math.sin(now * 5 + an.ph) : .04 * Math.sin(an.phase));
+        an.bob = an.k === "rabbit" ? Math.abs(Math.sin(an.phase * .5)) * .16 * Math.min(1, an.spd / 2) * an.scale : Math.abs(Math.sin(an.phase)) * .03 * an.scale * Math.min(1, an.spd / 1.5);
       });
     }
+    function an0done() { return ANI[0].init; }
     function render() {
       camUpdate(); animUpdate(); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, gcv.width, gcv.height); gl.clearColor(TD.H[0], TD.H[1], TD.H[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.useProgram(progs.sky); gl.bindVertexArray(M.sky.vao);
