@@ -146,22 +146,28 @@ SRC.grVS = "#version 300 es\nlayout(location=0) in vec3 aP;layout(location=1) in
   SRC.peFS = "#version 300 es\n" + "precision highp float;in vec3 vC;in float vA;in float vR;out vec4 o;uniform float uLum;\n" +
   "void main(){vec2 c=gl_PointCoord*2.-1.;float cs=cos(vR),sn=sin(vR);vec2 q=vec2(c.x*cs-c.y*sn,c.x*sn+c.y*cs);float e=length(vec2(q.x*.8,q.y*1.35));if(e>1.)discard;\n" +
   " float g=1.-e*e*.45;vec3 col=vC*(.78+.3*g)*uLum;o=vec4(col,.92*vA);}\n";
-  SRC.bfVS = "#version 300 es\n" + "layout(location=0) in vec3 aC;layout(location=1) in vec3 aK;uniform mat4 uVP;uniform float uTime;uniform float uPx;uniform vec3 uCam;out float vPh;\n" +
-  "void main(){float t=uTime*aK.z+aK.x*20.;vec3 p=aC+vec3(cos(t)*aK.y+sin(t*2.3)*aK.y*.3,sin(t*1.7)*.9+sin(t*.6)*.6,sin(t*1.13+1.)*aK.y);\n" +
-  " gl_Position=uVP*vec4(p,1.);float d=length(uCam-p);gl_PointSize=clamp(uPx*1500./d,16.,130.);vPh=aK.x;}\n";
-  SRC.bfFS = "#version 300 es\n" + "precision highp float;in float vPh;out vec4 o;uniform float uTime;uniform float uDay;\n" +
-  "void main(){vec2 c=gl_PointCoord*2.-1.;c.y=-c.y;float f=.2+.8*abs(sin(uTime*10.+vPh*9.));float wx=abs(c.x);\n" +
-  " vec2 q1=vec2((wx-.40*f)/(.42*f+.02),(c.y-.30)/.46);vec2 q2=vec2((wx-.30*f)/(.28*f+.02),(c.y+.32)/.34);\n" +
-  " float e1=length(q1),e2=length(q2),wing=min(e1,e2);\n" +
-  " float body=step(wx,.05)*step(abs(c.y),.5);\n" +
-  " float ant=step(abs(wx-(c.y-.5)*.55),.03)*step(.5,c.y)*step(c.y,.85);\n" +
-  " if(wing>1.&&body<.5&&ant<.5)discard;\n" +
-  " float h=fract(vPh*7.3);vec3 col=h<.25?vec3(1.,.5,.08):(h<.5?vec3(1.,.88,.2):(h<.75?vec3(.3,.58,1.):vec3(.98,.98,.94)));\n" +
-  " col=mix(col,col*1.25+.12,smoothstep(.55,0.,e1)*.55);\n" +
-  " col=mix(col,vec3(.07,.05,.05),smoothstep(.72,.95,wing)*.85);\n" +
-  " float sp=smoothstep(.2,.12,length(q1-vec2(.62,.55)))+smoothstep(.2,.12,length(q2-vec2(.5,-.1)));col=mix(col,vec3(1.),sp*.8);\n" +
-  " if(body>.5||ant>.5)col=vec3(.1,.07,.05);\n" +
-  " o=vec4(col*(.5+.7*uDay),uDay);}\n";
+  SRC.bfVS = "#version 300 es\n" + "layout(location=0) in vec3 aL;layout(location=1) in vec2 aUV;layout(location=2) in float aT;layout(location=3) in vec3 aC;layout(location=4) in vec3 aK;\n" +
+  "uniform mat4 uVP;uniform float uTime;out vec2 vUV;out float vT;out float vH;\n" +
+  "vec3 pth(float t){return aC+vec3(cos(t)*aK.y+sin(t*2.3)*aK.y*.3,sin(t*1.7)*.9+sin(t*.6)*.6,sin(t*1.13+1.)*aK.y);}\n" +
+  "void main(){float t=uTime*aK.z+aK.x*20.;vec3 p=pth(t);vec3 fw=pth(t+.06)-pth(t-.06);fw.y*=.35;fw=normalize(fw);\n" +
+  " vec3 sd=normalize(cross(vec3(0.,1.,0.),fw));vec3 up=cross(fw,sd);\n" +
+  " float a=(sin(uTime*13.+aK.x*30.)*.85+.25);vec3 L=aL;float sz=abs(L.z);\n" +
+  " if(aT>.5){float zz=L.z*cos(a);L.y+=sz*sin(a);L.z=zz;}\n" +
+  " vec3 w=p+(fw*L.x+up*L.y+sd*L.z)*2.1;vUV=aUV;vT=aT;vH=aK.x;gl_Position=uVP*vec4(w,1.);}\n";
+  SRC.bfFS = "#version 300 es\n" + "precision highp float;in vec2 vUV;in float vT;in float vH;out vec4 o;uniform float uDay;\n" +
+  "void main(){\n" +
+  " if(vT<.5){o=vec4(vec3(.08,.06,.05)*(.5+.7*uDay),1.);return;}\n" +
+  " float u=vUV.x,v=vUV.y;float fore=vT<1.5?1.:0.;\n" +
+  " vec2 q=fore>.5?vec2((u-.48)/.52,(v-.55)/.5):vec2((u-.42)/.5,(v-.5)/.45);\n" +
+  " float e=length(q);if(fore>.5)e=max(e,(v>.7?(u-.55)*0.:0.)+0.);\n" +
+  " if(e>1.)discard;\n" +
+  " float h=fract(vH*7.3);vec3 col=h<.25?vec3(1.,.5,.08):(h<.5?vec3(1.,.86,.2):(h<.75?vec3(.28,.55,1.):vec3(.97,.96,.92)));\n" +
+  " vec3 col2=h<.25?vec3(.75,.12,.05):(h<.5?vec3(1.,.55,.1):(h<.75?vec3(.12,.2,.7):vec3(.75,.8,.9)));\n" +
+  " col=mix(col,col2,smoothstep(.1,.9,e)*.6+.25*abs(sin(u*14.+v*3.))*(1.-e));\n" +
+  " col=mix(col,vec3(.06,.04,.04),smoothstep(.74,.96,e));\n" +
+  " float sp=smoothstep(.2,.11,length(q-vec2(.5,.62)*(fore>.5?1.:.8)))*step(.5,fore)+smoothstep(.15,.08,length(q-vec2(.4,-.2)))*(1.-fore);\n" +
+  " col=mix(col,vec3(1.),sp*.85);\n" +
+  " o=vec4(col*(.55+.7*uDay),1.);}\n";
   SRC.bdVS = "#version 300 es\n" + "layout(location=0) in vec4 aL;layout(location=1) in vec4 aI0;layout(location=2) in vec4 aI1;uniform mat4 uVP;uniform float uTime;out float vS;out float vB;\n" +
   "void main(){float a=aI0.w+aI0.z*uTime;float sg=sign(aI0.z);vec3 c=vec3(cos(a)*aI0.x,aI0.y+sin(uTime*.6+aI0.w*3.)*1.5,sin(a)*aI0.x);\n" +
   " vec3 fwd=normalize(vec3(-sin(a)*sg,0.,cos(a)*sg));vec3 rt=normalize(cross(fwd,vec3(0.,1.,0.)));\n" +
@@ -397,8 +403,8 @@ SRC.skyFS = "#version 300 es\nprecision highp float;\n" + SKYFN + "in vec2 vUv;o
   }
   // ---- thú vật (lưới ellipsoid đơn giản) ----
   function ell(m, c, r, col) {
-    var LA = 8, LO = 12, b = m.v.length / 9, i, j;
-    for (i = 0; i <= LA; i++) { var th = i / LA * Math.PI, st = Math.sin(th), ct = Math.cos(th); for (j = 0; j <= LO; j++) { var ph = j / LO * 6.28318, x = st * Math.cos(ph), z = st * Math.sin(ph), nx = x / r[0], ny = ct / r[1], nz = z / r[2], nl = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1; m.v.push(c[0] + x * r[0], c[1] + ct * r[1], c[2] + z * r[2], nx / nl, ny / nl, nz / nl, col[0], col[1], col[2]); } }
+    var LA = 14, LO = 22, b = m.v.length / 9, i, j;
+    for (i = 0; i <= LA; i++) { var th = i / LA * Math.PI, st = Math.sin(th), ct = Math.cos(th); for (j = 0; j <= LO; j++) { var ph = j / LO * 6.28318, x = st * Math.cos(ph), z = st * Math.sin(ph), nx = x / r[0], ny = ct / r[1], nz = z / r[2], nl = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1, shd = 1.05 - .15 * ct; m.v.push(c[0] + x * r[0], c[1] + ct * r[1], c[2] + z * r[2], nx / nl, ny / nl, nz / nl, col[0] * shd, col[1] * shd, col[2] * shd); } }
     for (i = 0; i < LA; i++) for (j = 0; j < LO; j++) { var a = b + i * (LO + 1) + j, bb = a + LO + 1; m.i.push(a, bb, a + 1, a + 1, bb, bb + 1); }
   }
   function animalSpecs() {
@@ -419,9 +425,10 @@ SRC.skyFS = "#version 300 es\nprecision highp float;\n" + SKYFN + "in vec2 vUv;o
     lg = leg(.76, .055, [.55, .38, .22], H);
     S.fawn = { body: bd, head: hd, pivot: [.5, .82, 0], scale: .66, phi0: .8, phi1: -.95, legs: LP.map(function (l) { return { m: lg, piv: [l[0], l[1], l[2]], ph: l[3] }; }), amp: .9 };
     bd = mesh(); hd = mesh(); var RC = [.64, .56, .46], RW = [.96, .94, .9];
-    ell(bd, [.02, .27, 0], [.30, .19, .17], RC); ell(bd, [.2, .25, 0], [.17, .15, .12], RC); ell(bd, [-.2, .28, .12], [.2, .19, .1], RC); ell(bd, [-.2, .28, -.12], [.2, .19, .1], RC); ell(bd, [.0, .16, 0], [.28, .08, .13], RW); ell(bd, [-.44, .33, 0], [.075, .075, .075], RW);
-    ell(hd, [0, 0, 0], [.12, .11, .1], RC); ell(hd, [.11, 0, 0], [.14, .105, .09], RC); ell(hd, [.23, -.025, 0], [.045, .035, .05], [.9, .6, .62]); ell(hd, [.1, -.04, 0], [.1, .05, .06], RW); ell(hd, [.15, .045, .075], [.02, .02, .02], [.05, .04, .04]); ell(hd, [.15, .045, -.075], [.02, .02, .02], [.05, .04, .04]);
-    ell(hd, [-.01, .17, .045], [.032, .13, .018], RC); ell(hd, [-.05, .31, .05], [.03, .11, .016], RC); ell(hd, [-.01, .17, -.045], [.032, .13, .018], RC); ell(hd, [-.05, .31, -.05], [.03, .11, .016], RC); ell(hd, [-.01, .17, .037], [.015, .1, .01], [.92, .68, .68]); ell(hd, [-.01, .17, -.037], [.015, .1, .01], [.92, .68, .68]);
+    ell(bd, [-.16, .3, 0], [.27, .27, .22], RC); ell(bd, [.02, .27, 0], [.3, .21, .18], RC); ell(bd, [.2, .26, 0], [.2, .18, .15], RC); ell(bd, [-.12, .2, .15], [.22, .16, .07], RC); ell(bd, [-.12, .2, -.15], [.22, .16, .07], RC); ell(bd, [.05, .13, 0], [.3, .1, .15], RW); ell(bd, [-.44, .36, 0], [.085, .085, .085], RW);
+    ell(hd, [0, 0, 0], [.14, .13, .12], RC); ell(hd, [.1, -.01, 0], [.16, .12, .11], RC); ell(hd, [.2, -.04, 0], [.1, .075, .075], RW); ell(hd, [.28, -.035, 0], [.04, .035, .045], [.9, .55, .58]); ell(hd, [.16, .05, .085], [.024, .026, .02], [.05, .04, .04]); ell(hd, [.16, .05, -.085], [.024, .026, .02], [.05, .04, .04]);
+    ell(hd, [-.01, .12, .05], [.04, .1, .022], RC); ell(hd, [-.04, .26, .055], [.036, .11, .02], RC); ell(hd, [-.08, .38, .055], [.026, .08, .016], RC); ell(hd, [-.01, .12, -.05], [.04, .1, .022], RC); ell(hd, [-.04, .26, -.055], [.036, .11, .02], RC); ell(hd, [-.08, .38, -.055], [.026, .08, .016], RC);
+    ell(hd, [-.03, .26, .045], [.018, .1, .01], [.94, .7, .7]); ell(hd, [-.03, .26, -.045], [.018, .1, .01], [.94, .7, .7]);
     var rfl = leg(.2, .04, RC, RW), rhl = leg(.2, .07, RC, RW);
     S.rabbit = { body: bd, head: hd, pivot: [.3, .36, 0], scale: .6, phi0: .5, phi1: -.7, legs: [{ m: rfl, piv: [.2, .2, .07], ph: 0 }, { m: rfl, piv: [.2, .2, -.07], ph: 0 }, { m: rhl, piv: [-.22, .22, .13], ph: 2.2 }, { m: rhl, piv: [-.22, .22, -.13], ph: 2.2 }], amp: 1.0 };
     bd = mesh(); hd = mesh();
@@ -609,12 +616,18 @@ SRC.skyFS = "#version 300 es\nprecision highp float;\n" + SKYFN + "in vec2 vUv;o
     vbo(new Float32Array([-1, 0, 0, 0, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 1, -1, 1, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 1, 1, 0, 0, 1, 1, 1, 1, 0, 1, -1, 0, 1])); attr(0, 3, 5, 0); attr(1, 2, 5, 3); ibo(new Uint32Array([0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7]));
     vbo(new Float32Array(gsI)); attr(2, 4, 8, 0, 1); attr(3, 4, 8, 4, 1);
     // cánh hoa đào
-    var pe = [], rpe = rnd(31337), topY = B.maxD * B.dy + 3; M.peH = topY - B.gy + 2; var nPe = 420;
+    var pe = [], rpe = rnd(31337), topY = B.maxD * B.dy + 3; M.peH = topY - B.gy + 2; var nPe = 336;
     for (var pI2 = 0; pI2 < nPe; pI2++) { var pa2 = rpe() * 6.283, pr2 = Math.sqrt(rpe()) * (B.R * 1.2 + 3); pe.push(Math.cos(pa2) * pr2, B.gy + (topY - B.gy) * (.45 + .55 * rpe()), Math.sin(pa2) * pr2, rpe(), rpe(), rpe()); }
     M.pe = { vao: gl.createVertexArray(), n: nPe }; gl.bindVertexArray(M.pe.vao); vbo(new Float32Array(pe)); attr(0, 3, 6, 0); attr(1, 3, 6, 3);
     // bướm
-    var nBf = 26, bf = [], rbf = rnd(555); for (var bI2 = 0; bI2 < nBf; bI2++) { var ba2 = rbf() * 6.283, br2 = rtT * 1.8 + rbf() * (B.R * 1.0 + 6), bx2 = Math.cos(ba2) * br2, bz2 = Math.sin(ba2) * br2; bf.push(bx2, TR.hAt(bx2, bz2) + 1.5 + rbf() * 2.2, bz2, rbf(), 2.5 + rbf() * 4, .4 + rbf() * .35); }
-    M.bf = { vao: gl.createVertexArray(), n: nBf }; gl.bindVertexArray(M.bf.vao); vbo(new Float32Array(bf)); attr(0, 3, 6, 0); attr(1, 3, 6, 3);
+    var nBf = 22, bf = [], rbf = rnd(555); for (var bI2 = 0; bI2 < nBf; bI2++) { var ba2 = rbf() * 6.283, br2 = rtT * 1.8 + rbf() * (B.R * 1.0 + 6), bx2 = Math.cos(ba2) * br2, bz2 = Math.sin(ba2) * br2; bf.push(bx2, TR.hAt(bx2, bz2) + 1.5 + rbf() * 2.2, bz2, rbf(), 2.5 + rbf() * 4, .4 + rbf() * .35); }
+    var bw = [];
+    function bq(x0, x1, z0, z1, t, sg) { var A = [[x0, 0, z0, 0, 0], [x1, 0, z0, 0, 1], [x1, 0, z1, 1, 1], [x0, 0, z1, 1, 0]]; [0, 1, 2, 0, 2, 3].forEach(function (k) { var q = A[k]; bw.push(q[0], q[1], q[2], q[3], q[4], t); }); }
+    [1, -1].forEach(function (sg) { bq(-.12, .5, 0, sg * .82, 1, sg); bq(-.55, .02, 0, sg * .62, 2, sg); });
+    [[.0, 0, 0, 0, 0, 0], [.4, 0, 0, 0, 0, 0], [.2, .05, 0, 0, 0, 0]].forEach(function (v) { bw.push.apply(bw, v); });
+    [[-.5, .0, 0], [.4, 0, .0], [-.05, .0, .05]].forEach(function (v) { bw.push(v[0], v[1] + .02, v[2], 0, 0, 0); });
+    M.bfN = bw.length / 6;
+    M.bf = { vao: gl.createVertexArray(), n: nBf }; gl.bindVertexArray(M.bf.vao); vbo(new Float32Array(bw)); attr(0, 3, 6, 0); attr(1, 2, 6, 3); attr(2, 1, 6, 5); vbo(new Float32Array(bf)); attr(3, 3, 6, 0, 1); attr(4, 3, 6, 3, 1);
     // chim (thân thoi + cánh thon, đuôi)
     var bm = [];
     function bt(a, b, c) { [a, b, c].forEach(function (q) { bm.push(q[0], q[1], q[2], q[3] === undefined ? 0 : q[3]); }); }
@@ -631,7 +644,7 @@ SRC.skyFS = "#version 300 es\nprecision highp float;\n" + SKYFN + "in vec2 vUv;o
     });
     M.bdN = bm.length / 4;
     var bdi = [];
-    [[48, 26, .16, 0, 7, 1.5], [70, 36, -.11, 2.2, 5, 1.7], [30, 18, .24, 4, 5, 1.2], [58, 23, -.13, 5.1, 6, 1.4]].forEach(function (fk) {
+    [[48, 26, .16, 0, 6, 1.5], [70, 36, -.11, 2.2, 4, 1.7], [30, 18, .24, 4, 4, 1.2], [58, 23, -.13, 5.1, 5, 1.4]].forEach(function (fk) {
       for (var bi = 0; bi < fk[4]; bi++) { var row = Math.ceil(bi / 2), sd = bi % 2 ? 1 : -1; bdi.push(fk[0], fk[1], fk[2], fk[3], bi ? row * 3.4 * fk[5] : 0, bi ? sd * row * 3.8 * fk[5] : 0, 5.5 + (bi % 3) * .8, fk[5]); }
     });
     M.bd = { vao: gl.createVertexArray(), n: bdi.length / 8 }; gl.bindVertexArray(M.bd.vao);
@@ -748,7 +761,7 @@ SRC.skyFS = "#version 300 es\nprecision highp float;\n" + SKYFN + "in vec2 vUv;o
       if (TD.night < .85) { p = progs.bd; gl.useProgram(p); gl.uniformMatrix4fv(u(p, "uVP"), false, VP); gl.uniform1f(u(p, "uTime"), now); gl.uniform1f(u(p, "uBr"), .35 + .65 * TD.wS); gl.bindVertexArray(M.bd.vao); gl.disable(gl.CULL_FACE); gl.drawArraysInstanced(gl.TRIANGLES, 0, M.bdN, M.bd.n); }
       gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
       p = progs.pe; gl.useProgram(p); gl.uniformMatrix4fv(u(p, "uVP"), false, VP); gl.uniform1f(u(p, "uTime"), now); gl.uniform1f(u(p, "uPx"), gcv.height / 700); gl.uniform3f(u(p, "uCam"), eye[0], eye[1], eye[2]); gl.uniform3f(u(p, "uWind"), .5, 0, .22); gl.uniform1f(u(p, "uH"), M.peH); gl.uniform1f(u(p, "uLum"), .3 + .7 * (1 - TD.night)); gl.bindVertexArray(M.pe.vao); gl.drawArrays(gl.POINTS, 0, M.pe.n);
-      if (TD.night < .6) { p = progs.bf; gl.useProgram(p); gl.uniformMatrix4fv(u(p, "uVP"), false, VP); gl.uniform1f(u(p, "uTime"), now); gl.uniform1f(u(p, "uPx"), gcv.height / 700); gl.uniform3f(u(p, "uCam"), eye[0], eye[1], eye[2]); gl.uniform1f(u(p, "uDay"), 1 - TD.night); gl.bindVertexArray(M.bf.vao); gl.drawArrays(gl.POINTS, 0, M.bf.n); }
+      if (TD.night < .6) { p = progs.bf; gl.useProgram(p); gl.uniformMatrix4fv(u(p, "uVP"), false, VP); gl.uniform1f(u(p, "uTime"), now); gl.uniform1f(u(p, "uDay"), 1 - TD.night); gl.bindVertexArray(M.bf.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, M.bfN, M.bf.n); }
       gl.depthMask(true); gl.disable(gl.BLEND);
       var selIx = ST.sel && B.byKey[ST.sel] ? B.byKey[ST.sel].ix : -1, hovIx = hover && B.byKey[hover] ? B.byKey[hover].ix : -1;
       gl.disable(gl.DEPTH_TEST);
