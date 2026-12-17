@@ -1,0 +1,8 @@
+/*MODCSS:lang*/
+.lh-wrap{border-radius:14px;overflow:hidden;border:1px solid rgba(217,164,65,.4);margin:10px 0;background:#9fd0f0}
+.lh-wrap canvas{display:block;width:100%;touch-action:manipulation}
+.lh-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.lh-chip{border:1px solid rgba(217,164,65,.45);background:transparent;color:inherit;border-radius:999px;padding:6px 12px;cursor:pointer;font:inherit}
+.lh-chip.on{background:linear-gradient(180deg,#f6d27a,#c9972e);color:#4a1420}
+.lh-mem{display:flex;flex-wrap:wrap;gap:6px}
+/*ENDCSS:lang*/
