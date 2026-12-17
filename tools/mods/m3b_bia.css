@@ -1,0 +1,8 @@
+/*MODCSS:bia*/
+.bm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.bm-card{display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;border:1px solid rgba(217,164,65,.4);background:rgba(255,255,255,.04)}
+.bm-qr{flex:0 0 auto;border-radius:8px;overflow:hidden;background:#fff;line-height:0}.bm-qr svg{width:110px;height:110px}
+.bm-tx{display:grid;gap:3px;font-size:14px}.bm-act{display:flex;gap:6px;margin-top:4px;flex-wrap:wrap}
+.bm-q{padding:10px;border-radius:10px;border:1px solid rgba(217,164,65,.5);background:rgba(255,255,255,.06);color:inherit;font:inherit;width:100%;max-width:320px}
+@media print{body.bm-printing *{visibility:hidden}body.bm-printing #bm-list,body.bm-printing #bm-list *{visibility:visible}body.bm-printing #bm-list{position:absolute;left:0;top:0;width:100%;grid-template-columns:repeat(2,1fr);color:#000}body.bm-printing .bm-act{display:none}}
+/*ENDCSS:bia*/
