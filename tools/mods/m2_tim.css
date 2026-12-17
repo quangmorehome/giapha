@@ -1,0 +1,6 @@
+/*MODCSS:tim*/
+.th-form{display:grid;gap:10px}.th-form label{display:grid;gap:4px;font-size:14px}.th-form input{padding:10px;border-radius:10px;border:1px solid rgba(217,164,65,.5);background:rgba(255,255,255,.06);color:inherit;font:inherit}
+.th-list{list-style:none;margin:0;padding:0;display:grid;gap:12px}.th-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.th-sc{font-size:12px;padding:2px 8px;border-radius:999px;background:rgba(217,164,65,.2)}.th-sc.s3{background:#2f7a3a;color:#fff}.th-sc.s2{background:#b8862b;color:#fff}
+.th-bar{height:6px;border-radius:4px;background:rgba(128,128,128,.25);margin:4px 0}.th-bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#c9972e,#f6d27a)}
+/*ENDCSS:tim*/
