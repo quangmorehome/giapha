@@ -22,8 +22,8 @@
     }
     var root = mk(V.by[rootId], null, 0), maxD = 0, cnt = {};
     nodes.forEach(function (n) { if (n.d > maxD) maxD = n.d; cnt[n.d] = (cnt[n.d] || 0) + 1; });
-    var dy = 1.8, gap = 1.5, rad = [0];
-    for (var d = 1; d <= maxD; d++) rad[d] = Math.max(rad[d - 1] + 2.7, cnt[d] * gap / (Math.PI * 2));
+    var dy = 2.6, gap = 3.2, rad = [0];
+    for (var d = 1; d <= maxD; d++) rad[d] = Math.max(rad[d - 1] + 6, cnt[d] * gap / (Math.PI * 2));
     (function az(n, a0, a1) {
       n.az = (a0 + a1) / 2; var tot = 0; n.ch.forEach(function (c) { tot += c.leaves + 0.35; }); var a = a0;
       n.ch.forEach(function (c) { var w = (a1 - a0) * (c.leaves + 0.35) / tot; az(c, a, a + w); a += w; });
@@ -38,8 +38,8 @@
     });
     nodes.forEach(function (n) {
       if (!n.par) return; var p = n.par, N = 11, pts = [];
-      var x1 = p.x + (n.x - p.x) * .04, z1 = p.z + (n.z - p.z) * .04, y1 = p.y + dy * .72;
-      var x2 = n.x - (n.x - p.x) * .5, z2 = n.z - (n.z - p.z) * .5, y2 = n.y - dy * .36;
+      var x1 = p.x + (n.x - p.x) * .32, z1 = p.z + (n.z - p.z) * .32, y1 = p.y + dy * .34;
+      var x2 = n.x - (n.x - p.x) * .4, z2 = n.z - (n.z - p.z) * .4, y2 = n.y - dy * .12;
       for (var i = 0; i <= N; i++) {
         var u = i / N, v = 1 - u, a = v * v * v, b = 3 * v * v * u, c = 3 * v * u * u, e = u * u * u;
         pts.push([a * p.x + b * x1 + c * x2 + e * n.x, a * p.y + b * y1 + c * y2 + e * n.y, a * p.z + b * z1 + c * z2 + e * n.z]);
