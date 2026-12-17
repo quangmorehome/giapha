@@ -6,7 +6,7 @@
   addStr("nav.bia_mo", ["Bia mộ số (QR)", "Digital grave QR", "数字墓碑二维码"]);
   function url(id) { return location.origin + location.pathname + "#nguoi-" + id; }
   function gio(p) {
-    var m = p.mat || {}, l = m.lich || m, d = l.ngay || l.day, mo = l.thang || l.month;
+    var m = p.mat || {}, l = m.lich || m, d = p.gio_ngay_am || l.ngay || l.day, mo = p.gio_thang_am || l.thang || l.month;
     return d && mo ? d + "/" + mo + " âm lịch" : "";
   }
   function dead(p) { return p.con_song === false || (p.mat && (p.mat.nam || p.mat.ngay)); }
