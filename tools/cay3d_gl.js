@@ -164,10 +164,10 @@ SRC.grVS = "#version 300 es\nlayout(location=0) in vec3 aP;layout(location=1) in
   " float h=fract(vH*7.3);vec3 col=h<.25?vec3(1.,.5,.08):(h<.5?vec3(1.,.86,.2):(h<.75?vec3(.28,.55,1.):vec3(.97,.96,.92)));\n" +
   " vec3 col2=h<.25?vec3(.75,.12,.05):(h<.5?vec3(1.,.55,.1):(h<.75?vec3(.12,.2,.7):vec3(.75,.8,.9)));\n" +
   " col=mix(col,col2,smoothstep(.1,.9,e)*.6+.25*abs(sin(u*14.+v*3.))*(1.-e));\n" +
-  " col=mix(col,vec3(.06,.04,.04),smoothstep(.74,.96,e));\n" +
+  " float ang=atan(q.y,q.x);float vein=smoothstep(.86,1.,abs(sin(ang*8.+u*3.)))*(1.-e*.5);col*=1.-.28*vein;\n float sc=fract(sin(dot(floor(vUV*64.),vec2(12.9,78.2)))*43758.5);col*=.84+.26*sc;\n col=mix(col,vec3(.07,.05,.045),smoothstep(.5,1.,e)*.8);col=mix(vec3(dot(col,vec3(.33))),col,.82);\n" +
   " float sp=smoothstep(.2,.11,length(q-vec2(.5,.62)*(fore>.5?1.:.8)))*step(.5,fore)+smoothstep(.15,.08,length(q-vec2(.4,-.2)))*(1.-fore);\n" +
   " col=mix(col,vec3(1.),sp*.85);\n" +
-  " o=vec4(col*(.55+.7*uDay),1.);}\n";
+  " o=vec4(col*(.4+.5*uDay),1.);}\n";
   SRC.bdVS = "#version 300 es\n" + "layout(location=0) in vec4 aL;layout(location=1) in vec4 aI0;layout(location=2) in vec4 aI1;uniform mat4 uVP;uniform float uTime;out float vS;out float vB;\n" +
   "void main(){float a=aI0.w+aI0.z*uTime;float sg=sign(aI0.z);vec3 c=vec3(cos(a)*aI0.x,aI0.y+sin(uTime*.6+aI0.w*3.)*1.5,sin(a)*aI0.x);\n" +
   " vec3 fwd=normalize(vec3(-sin(a)*sg,0.,cos(a)*sg));vec3 rt=normalize(cross(fwd,vec3(0.,1.,0.)));\n" +
@@ -606,7 +606,7 @@ SRC.skyFS = "#version 300 es\nprecision highp float;\n" + SKYFN + "in vec2 vUv;o
     var pp = [], rp = rnd(99); for (var pI = 0; pI < 90; pI++) { var pa = rp() * 6.28, pr = rp() * (B.R + 4); pp.push(Math.cos(pa) * pr, B.gy + .3 + rp() * (B.maxD * B.dy + 3), Math.sin(pa) * pr, rp()); }
     M.pt = { vao: gl.createVertexArray() }; gl.bindVertexArray(M.pt.vao); M.pt.vb = vbo(new Float32Array(pp)); attr(0, 3, 4, 0); attr(1, 1, 4, 3); M.pt.n = 90;
     // cỏ + hoa
-    var gsI = [], rg = rnd(4242), nG = 7000, nF = 2600, rIn = rtT * 1.2, rOut = TR.Rr - 3;
+    var gsI = [], rg = rnd(4242), nG = 7000, nF = 2080, rIn = rtT * 1.2, rOut = TR.Rr - 3;
     for (var gI = 0; gI < nG + nF; gI++) {
       var gf = gI >= nG, ga = rg() * 6.28318, gr = rIn + Math.pow(rg(), gf ? .8 : .62) * (rOut - rIn), gx = Math.cos(ga) * gr, gz = Math.sin(ga) * gr, gyv = TR.hAt(gx, gz), nearT = Math.max(0, 1 - gr / (rIn * 3.5));
       var gsc = gf ? 1.0 + rg() * .6 : (.9 + rg() * .9) * (1 + nearT * .55); if (gyv < B.gy - .45) continue;
@@ -616,11 +616,11 @@ SRC.skyFS = "#version 300 es\nprecision highp float;\n" + SKYFN + "in vec2 vUv;o
     vbo(new Float32Array([-1, 0, 0, 0, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 1, -1, 1, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 1, 1, 0, 0, 1, 1, 1, 1, 0, 1, -1, 0, 1])); attr(0, 3, 5, 0); attr(1, 2, 5, 3); ibo(new Uint32Array([0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7]));
     vbo(new Float32Array(gsI)); attr(2, 4, 8, 0, 1); attr(3, 4, 8, 4, 1);
     // cánh hoa đào
-    var pe = [], rpe = rnd(31337), topY = B.maxD * B.dy + 3; M.peH = topY - B.gy + 2; var nPe = 336;
+    var pe = [], rpe = rnd(31337), topY = B.maxD * B.dy + 3; M.peH = topY - B.gy + 2; var nPe = 302;
     for (var pI2 = 0; pI2 < nPe; pI2++) { var pa2 = rpe() * 6.283, pr2 = Math.sqrt(rpe()) * (B.R * 1.2 + 3); pe.push(Math.cos(pa2) * pr2, B.gy + (topY - B.gy) * (.45 + .55 * rpe()), Math.sin(pa2) * pr2, rpe(), rpe(), rpe()); }
     M.pe = { vao: gl.createVertexArray(), n: nPe }; gl.bindVertexArray(M.pe.vao); vbo(new Float32Array(pe)); attr(0, 3, 6, 0); attr(1, 3, 6, 3);
     // bướm
-    var nBf = 22, bf = [], rbf = rnd(555); for (var bI2 = 0; bI2 < nBf; bI2++) { var ba2 = rbf() * 6.283, br2 = rtT * 1.8 + rbf() * (B.R * 1.0 + 6), bx2 = Math.cos(ba2) * br2, bz2 = Math.sin(ba2) * br2; bf.push(bx2, TR.hAt(bx2, bz2) + 1.5 + rbf() * 2.2, bz2, rbf(), 2.5 + rbf() * 4, .4 + rbf() * .35); }
+    var nBf = 20, bf = [], rbf = rnd(555); for (var bI2 = 0; bI2 < nBf; bI2++) { var ba2 = rbf() * 6.283, br2 = rtT * 1.8 + rbf() * (B.R * 1.0 + 6), bx2 = Math.cos(ba2) * br2, bz2 = Math.sin(ba2) * br2; bf.push(bx2, TR.hAt(bx2, bz2) + 1.5 + rbf() * 2.2, bz2, rbf(), 2.5 + rbf() * 4, .4 + rbf() * .35); }
     var bw = [];
     function bq(x0, x1, z0, z1, t, sg) { var A = [[x0, 0, z0, 0, 0], [x1, 0, z0, 0, 1], [x1, 0, z1, 1, 1], [x0, 0, z1, 1, 0]]; [0, 1, 2, 0, 2, 3].forEach(function (k) { var q = A[k]; bw.push(q[0], q[1], q[2], q[3], q[4], t); }); }
     [1, -1].forEach(function (sg) { bq(-.12, .5, 0, sg * .82, 1, sg); bq(-.55, .02, 0, sg * .62, 2, sg); });
