@@ -268,7 +268,7 @@
       html: "<h1>🌌 Cây 3D</h1><p class='muted c3-intro'>Vuốt để xoay, hai ngón để phóng to, chạm vào lá để xem người đó. Chế độ “Tôi là ai” làm sáng đường từ bạn lên thủy tổ.</p>" +
         '<div class="c3-wrap" id="c3-wrap"><canvas id="c3-gl"></canvas><canvas id="c3-cv" tabindex="0" aria-label="Cây gia phả 3D"></canvas>' +
         '<div class="c3-bar"><div class="c3-seg"><button type="button" data-act="c3-mode" data-k="all" class="on">Toàn cảnh</button><button type="button" data-act="c3-mode" data-k="me">Tôi là ai</button></div>' + opts + "</div>" +
-        '<div class="c3-tools"><button type="button" data-act="c3-z" data-v="0.8" aria-label="Phóng to">＋</button><button type="button" data-act="c3-z" data-v="1.25" aria-label="Thu nhỏ">−</button><button type="button" data-act="c3-reset" aria-label="Về toàn cảnh">⟲</button><button type="button" data-act="c3-sp" id="c3-sp" aria-label="Hiện vợ/chồng" class="on">♥</button><button type="button" data-act="c3-auto" id="c3-auto" aria-label="Tự xoay">⏸</button><button type="button" data-act="c3-full" aria-label="Toàn màn hình">⛶</button></div>' +
+        '<div class="c3-tools"><button type="button" data-act="c3-z" data-v="0.8" aria-label="Phóng to">＋</button><button type="button" data-act="c3-z" data-v="1.25" aria-label="Thu nhỏ">−</button><button type="button" data-act="c3-reset" aria-label="Về toàn cảnh">⟲</button><button type="button" data-act="c3-fish" aria-label="Xem cá koi">🐟</button><button type="button" data-act="c3-sp" id="c3-sp" aria-label="Hiện vợ/chồng" class="on">♥</button><button type="button" data-act="c3-auto" id="c3-auto" aria-label="Tự xoay">⏸</button><button type="button" data-act="c3-full" aria-label="Toàn màn hình">⛶</button></div>' +
         '<div class="c3-tod" id="c3-tod-w"><button type="button" class="c3-todp" id="c3-todp" data-act="c3-todp" aria-label="Chạy ngày đêm">▶</button><div class="c3-todr"><input type="range" id="c3-tod" min="0" max="24" step="0.02" value="' + todNow() + '" aria-label="Thời gian trong ngày"><div class="c3-todi"><span>🌙</span><span>🌅</span><span>☀️</span><span>🌇</span><span>🌙</span></div></div><b id="c3-tod-t">' + todFmt(todNow()) + '</b></div>' +
         '<div class="c3-me" id="c3-me"></div><div class="c3-card" id="c3-card"></div></div>' +
         '<p class="muted c3-leg"><span class="lg m"></span>Nam <span class="lg f"></span>Nữ <span class="lg d"></span>Đã mất · <a href="#cay-song">Xem cây phẳng</a></p>'
@@ -309,6 +309,11 @@
   U.ons["c3-pick"] = function (el) { SC.select(el.value || ""); };
   U.ons["c3-root"] = function (el) { ST.root = el.value; ST.sel = ""; U.rerender(); };
   U.acts["c3-z"] = function (el) { if (SC) SC.zoom(+el.getAttribute("data-v")); };
+  U.acts["c3-fish"] = function () {
+    if (!SC || !SC.fish) return; var s = SC.fish(), w = document.getElementById("c3-wrap"); if (!w) return;
+    var el = document.getElementById("c3-fl"); if (!el) { el = document.createElement("div"); el.id = "c3-fl"; el.className = "c3-fl"; w.appendChild(el); }
+    el.textContent = s || "Về toàn cảnh"; el.style.opacity = 1; clearTimeout(el._t); el._t = setTimeout(function () { el.style.opacity = 0; }, 3000);
+  };
   U.acts["c3-reset"] = function () { if (SC) { SC.select(""); SC.reset(); } };
   U.acts["c3-x"] = function () { if (SC) { SC.select(""); if (ST.mode === "all") SC.reset(); } };
   U.acts["c3-me"] = function (el) { ST.me = el.getAttribute("data-id"); ST.mode = "me"; segSync(); meUi(); SC.select(ST.me); var pk = document.getElementById("c3-pick"); if (pk) pk.value = ST.me; };
