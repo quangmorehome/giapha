@@ -1,0 +1,7 @@
+/*MODCSS:dedoc*/
+body.dd-on{font-size:calc(16px * var(--dd-scale,100) / 100)}body.dd-on p,body.dd-on li,body.dd-on span,body.dd-on small,body.dd-on label,body.dd-on input,body.dd-on textarea,body.dd-on .btn,body.dd-on h2{font-size:inherit}
+body.dd-on h1{font-size:calc(1.6em)}body.dd-on .btn{min-height:48px;padding:12px 16px;line-height:1.3}body.dd-on p,body.dd-on li{line-height:1.7}
+body.dd-contrast{background:#000!important;color:#fff!important}body.dd-contrast .card{background:#111!important;border:2px solid #ffd54a!important;color:#fff!important}body.dd-contrast a{color:#ffd54a!important;text-decoration:underline}body.dd-contrast .muted{color:#ddd!important;opacity:1!important}
+body.dd-calm *,body.dd-calm *::before,body.dd-calm *::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
+.dd-row{display:flex;gap:8px;flex-wrap:wrap}.btn.dd-cur{background:#d9a441;color:#2a1208}
+/*ENDCSS:dedoc*/
