@@ -2,6 +2,7 @@
 ;(function (G) {
   "use strict";
   var GP = G.GP, U = GP.ui, P = U.pages, t = U.t, esc = U.esc;
+  function L(v, e, z) { return U.lang === "en" ? e : U.lang === "zh" ? z : v; }
   function addStr(k, a) { ["vi", "en", "zh"].forEach(function (l, i) { (GP.STR[l] = GP.STR[l] || {})[k] = a[i]; }); }
   addStr("nav.lang_ho", ["Làng họ", "Clan village", "家族村落"]);
   var ST = { sel: -1, raf: 0, hov: -2 };
@@ -15,28 +16,28 @@
     while (anchors.length === 1) { anchor = anchors[0]; anchors = U.famKids(anchor.id).filter(function (k) { return V.by[k.id]; }); }
     var chis = anchors.map(function (a) {
       var mem = desc(a.id), alive = mem.filter(function (p) { return p.con_song !== false; }).length, gens = mem.map(function (p) { return U.gen(p) || 0; }).filter(Boolean);
-      var label = a.chi && String(a.chi).trim() ? a.chi : "Chi " + (a.ten || nm(a));
+      var label = a.chi && String(a.chi).trim() ? a.chi : L("Chi ", "Branch ", "支·") + (a.ten || nm(a));
       return { a: a, name: label, mem: mem, alive: alive, g0: gens.length ? Math.min.apply(0, gens) : 0, g1: gens.length ? Math.max.apply(0, gens) : 0 };
     });
     return { root: best, anchor: anchor, chis: chis, total: desc(best.id).length };
   }
   P["lang-ho"] = function () {
     var D = collect();
-    if (!D.root) return { title: t("nav.lang_ho"), html: '<header class="pg-hero g-gia-pha"><span class="pg-ico" aria-hidden="true">🏘️</span><div class="pg-tx"><h1>' + esc(t("nav.lang_ho")) + '</h1></div></header><p class="muted">Chưa có dữ liệu.</p>' };
+    if (!D.root) return { title: t("nav.lang_ho"), html: '<header class="pg-hero g-gia-pha"><span class="pg-ico" aria-hidden="true">🏘️</span><div class="pg-tx"><h1>' + esc(t("nav.lang_ho")) + '</h1></div></header><p class="muted">' + L("Chưa có dữ liệu.", "No data yet.", "暂无数据。") + '</p>' };
     ST.D = D; ST.sel = -1;
     return { title: t("nav.lang_ho"), after: mount,
-      html: '<header class="pg-hero g-gia-pha"><span class="pg-ico" aria-hidden="true">🏘️</span><div class="pg-tx"><h1>' + esc(t("nav.lang_ho")) + '</h1><p class="pg-sub">Mỗi chi là một ngôi nhà; nhà càng lớn, chi càng đông người. Chạm vào nhà để xem người trong chi.</p></div><i class="pg-orn" aria-hidden="true"></i></header>' +
-        '<div class="lh-wrap"><canvas id="lh-cv" tabindex="0" aria-label="Sa bàn làng họ"></canvas></div>' +
+      html: '<header class="pg-hero g-gia-pha"><span class="pg-ico" aria-hidden="true">🏘️</span><div class="pg-tx"><h1>' + esc(t("nav.lang_ho")) + '</h1><p class="pg-sub">' + esc(L("Mỗi chi là một ngôi nhà; nhà càng lớn, chi càng đông người. Chạm vào nhà để xem người trong chi.", "Each branch is a house; the bigger the house, the more members. Tap a house to see its people.", "每一支是一座房子，房子越大，成员越多。点击房子查看该支成员。")) + '</p></div><i class="pg-orn" aria-hidden="true"></i></header>' +
+        '<div class="lh-wrap"><canvas id="lh-cv" tabindex="0" aria-label="' + esc(L("Sa bàn làng họ", "Clan village model", "宗族村落沙盘")) + '"></canvas></div>' +
         '<div class="lh-chips" id="lh-chips">' + D.chis.map(function (c, i) { return '<button type="button" class="lh-chip" data-act="lh-sel" data-i="' + i + '">🏠 ' + esc(c.name) + ' <b>' + c.mem.length + '</b></button>'; }).join("") + "</div>" +
-        '<div class="card lh-card" id="lh-card"><p class="muted">Chạm vào một ngôi nhà để xem chi tiết.</p></div>' };
+        '<div class="card lh-card" id="lh-card"><p class="muted">' + L("Chạm vào một ngôi nhà để xem chi tiết.", "Tap a house to see details.", "点击一座房子查看详情。") + '</p></div>' };
   };
   if (U.hubWrap) U.hubWrap("lang-ho");
   function card(i) {
     var D = ST.D, box = document.getElementById("lh-card"); if (!box) return;
-    if (i < 0) { box.innerHTML = '<h2>🏯 Từ đường ' + esc(D.root.ho || "") + '</h2><p>Thủy tổ: <a href="#nguoi-' + esc(D.root.id) + '">' + esc(nm(D.root)) + '</a> · Toàn họ <b>' + D.total + '</b> người, <b>' + D.chis.length + '</b> chi.</p>'; return; }
+    if (i < 0) { box.innerHTML = '<h2>🏯 ' + L('Từ đường ', 'Ancestral hall ', '祠堂 ') + esc(D.root.ho || "") + '</h2><p>' + L('Thủy tổ: ', 'Founder: ', '始祖：') + '<a href="#nguoi-' + esc(D.root.id) + '">' + esc(nm(D.root)) + '</a> · ' + L('Toàn họ ', 'Whole clan: ', '全族 ') + '<b>' + D.total + '</b> ' + L('người, ', 'people, ', '人，') + '<b>' + D.chis.length + '</b> ' + L('chi.', 'branches.', '支。') + '</p>'; return; }
     var c = D.chis[i], mem = c.mem.slice().sort(function (a, b) { return (U.gen(a) || 99) - (U.gen(b) || 99) || (a.thu_tu_con || 0) - (b.thu_tu_con || 0); });
     var chips = mem.slice(0, 40).map(function (p) { return '<a class="chip" href="#nguoi-' + esc(p.id) + '">' + (p.gioi_tinh === "nu" ? "👩" : "👨") + " " + esc(nm(p)) + "</a>"; }).join(" ");
-    box.innerHTML = '<h2>🏠 ' + esc(c.name) + '</h2><p>Tổ chi: <a href="#nguoi-' + esc(c.a.id) + '">' + esc(nm(c.a)) + '</a> · <b>' + c.mem.length + '</b> người (còn sống <b>' + c.alive + '</b>)' + (c.g0 ? " · đời " + c.g0 + (c.g1 > c.g0 ? "–" + c.g1 : "") : "") + '</p><div class="lh-mem">' + chips + (mem.length > 40 ? ' <span class="muted">… và ' + (mem.length - 40) + ' người nữa</span>' : "") + "</div>";
+    box.innerHTML = '<h2>🏠 ' + esc(c.name) + '</h2><p>' + L('Tổ chi: ', 'Branch head: ', '支祖：') + '<a href="#nguoi-' + esc(c.a.id) + '">' + esc(nm(c.a)) + '</a> · <b>' + c.mem.length + '</b> ' + L('người (còn sống ', 'people (living: ', '人（健在 ') + '<b>' + c.alive + '</b>' + L(')', ')', '）') + (c.g0 ? L(' · đời ', ' · gen. ', ' · 第') + c.g0 + (c.g1 > c.g0 ? "–" + c.g1 : "") : "") + '</p><div class="lh-mem">' + chips + (mem.length > 40 ? ' <span class="muted">… ' + L('và ', 'and ', '还有 ') + (mem.length - 40) + L(' người nữa', ' more', ' 人') + '</span>' : "") + "</div>";
     Array.prototype.forEach.call(document.querySelectorAll(".lh-chip"), function (b, j) { b.classList.toggle("on", j === i); });
   }
   U.acts["lh-sel"] = function (el) { ST.sel = +el.getAttribute("data-i"); card(ST.sel); };
@@ -69,7 +70,7 @@
       if (h.root) { ctx.fillStyle = "#b8232f"; ctx.fillRect(x + a * 1.05, y - Hh - 44 * k, 2, 40 * k); ctx.beginPath(); ctx.moveTo(x + a * 1.05 + 2, y - Hh - 44 * k); ctx.lineTo(x + a * 1.05 + 2 + 18 * k + 3 * Math.sin(t0 * 3), y - Hh - 38 * k); ctx.lineTo(x + a * 1.05 + 2, y - Hh - 32 * k); ctx.fill(); }
       if (!RM && (h.root || h.c.alive > 0)) for (var s = 0; s < 3; s++) { var ph = ((t0 * .25 + s / 3 + (h.gx % 5) * .13) % 1), sx = x + a * .18 + Math.sin(ph * 6 + s) * 5 * k, sy = y - Hh - 10 * k - ph * 34 * k; ctx.fillStyle = "rgba(235,235,235," + (.5 * (1 - ph)) + ")"; ctx.beginPath(); ctx.arc(sx, sy, (3 + ph * 7) * k, 0, 7); ctx.fill(); }
       if (sel) { ctx.strokeStyle = "rgba(255,214,120,.95)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(x, y + 2, a * 1.3, b * 1.35, 0, 0, 7); ctx.stroke(); }
-      ctx.font = "600 " + Math.max(11, 12 * Math.min(1.2, S)) + "px system-ui,sans-serif"; ctx.textAlign = "center"; var tx = h.root ? "Từ đường · " + D.total : h.c.name + " · " + h.c.mem.length, tw = ctx.measureText(tx).width + 12, ty = y + b * 1.35 + 14 * S;
+      ctx.font = "600 " + Math.max(11, 12 * Math.min(1.2, S)) + "px system-ui,sans-serif"; ctx.textAlign = "center"; var tx = h.root ? L("Từ đường", "Hall", "祠堂") + " · " + D.total : h.c.name + " · " + h.c.mem.length, tw = ctx.measureText(tx).width + 12, ty = y + b * 1.35 + 14 * S;
       ctx.fillStyle = "rgba(20,14,10,.72)"; ctx.beginPath(); (ctx.roundRect ? ctx.roundRect(x - tw / 2, ty - 11, tw, 17, 8) : ctx.rect(x - tw / 2, ty - 11, tw, 17)); ctx.fill(); ctx.fillStyle = sel ? "#ffd979" : "#f5ead0"; ctx.fillText(tx, x, ty + 2);
     }
     function tree(x, y, s, t0, seed) { var sw = Math.sin(t0 * 1.3 + seed) * 1.5 * s; ctx.fillStyle = "#5a3d22"; ctx.fillRect(x - 2 * s, y - 14 * s, 4 * s, 14 * s); ctx.fillStyle = "#2f7a3a"; ctx.beginPath(); ctx.ellipse(x + sw, y - 24 * s, 13 * s, 15 * s, 0, 0, 7); ctx.fill(); ctx.fillStyle = "#3d9448"; ctx.beginPath(); ctx.ellipse(x + sw - 3 * s, y - 28 * s, 8 * s, 9 * s, 0, 0, 7); ctx.fill(); }
