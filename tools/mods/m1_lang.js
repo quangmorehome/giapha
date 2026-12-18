@@ -75,7 +75,7 @@
     }
     function tree(x, y, s, t0, seed) { var sw = Math.sin(t0 * 1.3 + seed) * 1.5 * s; ctx.fillStyle = "#5a3d22"; ctx.fillRect(x - 2 * s, y - 14 * s, 4 * s, 14 * s); ctx.fillStyle = "#2f7a3a"; ctx.beginPath(); ctx.ellipse(x + sw, y - 24 * s, 13 * s, 15 * s, 0, 0, 7); ctx.fill(); ctx.fillStyle = "#3d9448"; ctx.beginPath(); ctx.ellipse(x + sw - 3 * s, y - 28 * s, 8 * s, 9 * s, 0, 0, 7); ctx.fill(); }
     function draw(ts) {
-      if (!RM && (document.hidden || (ST.lt && ts - ST.lt < 33))) { ST.raf = requestAnimationFrame(draw); return; } ST.lt = ts;
+      if (!RM && document.hidden) { ST.raf = requestAnimationFrame(draw); return; } ST.lt = ts;
       var t0 = ts / 1000; ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
       var g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#9fd0f0"); g.addColorStop(.38, "#dff0ee"); g.addColorStop(.39, "#7fb85a"); g.addColorStop(1, "#4f8f3e"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
       ctx.fillStyle = "rgba(255,255,255,.75)"; [[.15, .1], [.55, .07], [.8, .15]].forEach(function (c, i) { var cx = ((c[0] * W + t0 * (4 + i)) % (W + 120)) - 60; ctx.beginPath(); ctx.ellipse(cx, c[1] * H, 46, 12, 0, 0, 7); ctx.ellipse(cx + 24, c[1] * H - 6, 30, 11, 0, 0, 7); ctx.fill(); });

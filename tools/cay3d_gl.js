@@ -1093,7 +1093,6 @@ SRC.skyFS = "#version 300 es\nprecision highp float;\n" + SKYFN + "in vec2 vUv;o
     function frame(ts) {
       if (!alive) return; if (!cv.isConnected) { alive = false; return; }
       if (lost) return; if (document.hidden) { last = 0; requestAnimationFrame(frame); return; }
-      if (!drag && !tw && last && ts - last < 28 && Math.abs(cam.vy) < .0004 && Math.abs(cam.vp) < .0004) { requestAnimationFrame(frame); return; }
       var dt = Math.min(.05, (ts - (last || ts)) / 1000); last = ts; now = ts / 1000;
       if (dt > .036) slow++; else if (slow > 0 && Math.random() < .02) slow--; if (slow > 45 && DPR > 1.25) { slow = 9; size(); }
       if (tw) { var uu = Math.min(1, (ts - tw.t0) / tw.d), e = ease(uu); T.x = tw.fx + (tw.tx - tw.fx) * e; T.y = tw.fy + (tw.ty - tw.fy) * e; T.z = tw.fz + (tw.tz - tw.fz) * e; cam.yaw = tw.fyaw + tw.dyaw * e; cam.pitch = tw.fp + (tw.tp - tw.fp) * e; cam.dist = tw.fd + (tw.td - tw.fd) * e; if (uu >= 1) tw = null; }
