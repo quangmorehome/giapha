@@ -300,3 +300,11 @@
 - Thanh bên trái (v1.46.3): hiệu ứng rê chuột bằng lớp phủ, không còn nháy.
 - Lịch: cửa sổ khi bấm ngày có tiêu đề màu/biểu tượng riêng theo dịp (sinh nhật, giỗ, Tết, Rằm/mùng 1, Trung thu, Vu lan, Thanh minh/Giỗ Tổ, ngày thường).
 - Thiệp tự tạo trong từng ngày (ui_lichthiep.js, `U.cardDraw`): sinh nhật (bóng bay, pháo giấy), giỗ (hương, sen, ánh nến; tự điền ngày dương – âm, giờ, nơi), Tết (hoa mai, đèn lồng), Rằm (trăng, sen), Trung thu (đèn ông sao), Vu lan (sen), Thanh minh (liễu, đồi cỏ). Nhiều người trong một ngày: chọn từng người bằng nút; sửa giờ / địa điểm / lời nhắn; tải ảnh hoặc gửi Zalo. Giờ & địa điểm nhớ cho lần sau. (test v44)
+
+## Cập nhật v1.205–v1.212 (18/12/2026)
+- Bảy trang mới, mỗi trang là một mô-đun trong `tools/mods/` (chạy `python3 tools/patch_mod.py` từ thư mục gốc để chèn vào `index.html`): Làng họ (`#lang-ho`), Tìm họ hàng (`#tim-ho-hang`), Bia mộ số QR (`#bia-mo`, bộ mã QR tự viết trong `m3a_qr.js`, đã kiểm bằng cv2 các phiên bản 1–10), Trình chiếu ngày giỗ (`#trinh-chieu-gio`), Noi gương tiền nhân (`#noi-guong`, nhật ký chỉ lưu trên máy), Chế độ dễ đọc (`#de-doc`), Màn hình đơn giản (`#don-gian`). Nội dung đã có vi/en/zh.
+- Sao lưu mã hoá `.gpenc` (AES-GCM + PBKDF2) đã có sẵn trong ứng dụng: không làm lại.
+- Supabase thật (dự án Giaphahotong): đã thu hồi quyền gọi `gp_vai_tro_cua_toi()` của khách chưa đăng nhập (migration `revoke_anon_gp_vai_tro_cua_toi`). Các hàm vai trò còn lại tự kiểm tra quyền Quản trị/Biên tập.
+- Chưa làm theo quyết định của chủ dự án: MFA cho admin, đưa giới hạn biên tập theo chi xuống RLS. Việc thủ công: bật chặn mật khẩu bị lộ trong Auth của Supabase.
+- Chưa thử trên điện thoại thật: hiệu năng Cây 3D (cá koi, sen, sao băng) và các trang mới.
+- Tệp `tasks.md` trong dự án trên claude.ai là kế hoạch Next.js cũ, không còn phản ánh hiện trạng.
