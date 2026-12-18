@@ -1,0 +1,7 @@
+/*MODCSS:nhe*/
+/* Tiết kiệm pin/nhiệt: tắt hiệu ứng lặp vô hạn mang tính trang trí (giữ màn chào, chấm trạng thái, ngày hôm nay) */
+.brand img,.hero-logo,.hero img,.hero2 .lan,.cs-sw.dd,.pg-hero::after,.pg-hero .pg-ico,.dp-t-s,.dp-t-dr,.dp-t-ph,.dp-t-sun::before,.dp-trip .dp-hp::after,.hidx .feats .feat::after,.hidx .feat .fi,.homnay::before,.homnay .dc-day,.hidx .divl>span,.dg-ring,.gq-ring,.brand-ban .particle,.dg-sky i,.dg-sky b,.lt-sky i{animation:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+.particle:nth-child(n+13){display:none!important}
+.halo,.spin-slow,.gold-shimmer,.text-gold-gradient{animation:none!important}
+/*ENDCSS:nhe*/
