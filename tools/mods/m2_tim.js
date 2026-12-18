@@ -47,8 +47,9 @@
       h += '<p class="muted">' + L('Gợi ý chỉ mang tính tham khảo, cần đối chiếu với người lớn tuổi và văn kiện trước khi nối cây.', 'Suggestions are for reference only; check with elders and documents before linking the tree.', '建议仅供参考，接入家谱前须与长辈和文献核对。') + '</p>'; out.innerHTML = h;
     };
   }
+  function toHub(id, key) { var H = U.HUBS && U.HUBS["coi-nguon"]; if (!H) return; if (!H.members.some(function (m) { return m[0] === id; })) H.members.push([id, key]); U.HUB_OF[id] = "coi-nguon"; U.navMap[id] = "coi-nguon"; U.hubWrap(id); }
   GP.mods = GP.mods || {};
   GP.mods.nav = GP.mods.nav || function (grp, id, key, kind) { var g = U.GROUPS.filter(function (x) { return x[0] === grp; })[0]; if (g && !g[2].some(function (x) { return x[0] === id; })) g[2].push(kind ? [id, key, kind] : [id, key]); };
-  GP.mods.nav("gia-pha", "tim-ho-hang", "nav.tim_ae");
+  toHub("tim-ho-hang", "nav.tim_ae");
 })(typeof window !== "undefined" ? window : globalThis);
 /*END:tim*/

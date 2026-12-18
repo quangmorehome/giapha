@@ -61,8 +61,56 @@
         k++;
       });
     });
+    // ---- ngoại tộc: cha mẹ, anh chị em của dâu/rể (thông gia) + mọi người trong gia phả chưa có chỗ trên cây ----
+    var ngN = 0, placed = {}, ringR = 0;
+    nodes.forEach(function (n) { placed[n.id] = 1; });
+    items.forEach(function (it) { if (it.isSp && it.p) placed[it.p.id] = 1; });
+    function relName(q) { return U.nameOf(q.id); }
+    function addNg(q, anc, role, cnt) {
+      if (!q || placed[q.id] || !V.by[q.id]) return null; placed[q.id] = 1;
+      var h = anc.host, az = h.az, rdx = Math.cos(az), rdz = Math.sin(az), c = cnt.n++, sgn = c % 2 ? -1 : 1, off = sgn * (.4 + .42 * Math.floor(c / 2)), up = 1.0 + .45 * Math.floor(c / 6);
+      var g = q.gioi_tinh === "nu" ? "f" : q.gioi_tinh === "nam" ? "m" : "n", rel = "";
+      if (role === "cha") rel = (g === "f" ? "Mẹ" : "Cha") + " của " + relName(anc.p || anc); else if (role === "ae") rel = "Anh chị em của " + relName(anc.p || anc);
+      else if (role === "con") rel = "Con của " + relName(anc.p || anc); else rel = "Vợ/chồng của " + relName(anc.p || anc);
+      var it = { key: "ng:" + q.id, id: "ng:" + q.id, pid: q.id, name: U.nameOf(q.id), isSp: true, ng: true, rel: rel, host: h, hasId: true, p: q, g: g, dead: q.con_song === false,
+        x: anc.x + rdx * up - rdz * off, y: anc.y - .1, z: anc.z + rdz * up + rdx * off, ph: anc.ph + c + 1 };
+      items.push(it); ngN++; return it;
+    }
+    if (ST.sp) {
+      var seeds = items.filter(function (it) { return it.isSp && it.p && !it.ng; });
+      seeds.forEach(function (sp) {
+        var cnt = { n: 0 }, q = sp.p, queue = [[sp, q, 0]], lim = 36;
+        while (queue.length && lim > 0) {
+          var cur = queue.shift(), a = cur[0], pq = cur[1], dpt = cur[2]; if (dpt >= 2) continue;
+          var nb = [];
+          [pq.cha_id, pq.me_id].forEach(function (id) { if (id && V.by[id]) nb.push([V.by[id], "cha"]); });
+          [pq.cha_id, pq.me_id].forEach(function (id) { if (id && V.by[id]) U.famKids(id).forEach(function (k) { if (k.id !== pq.id && V.by[k.id]) nb.push([V.by[k.id], "ae"]); }); });
+          U.famKids(pq.id).forEach(function (k) { if (V.by[k.id]) nb.push([V.by[k.id], "con"]); });
+          (U.spousesOf(pq.id) || []).forEach(function (s2) { if (s2.spouse_person_id && V.by[s2.spouse_person_id]) nb.push([V.by[s2.spouse_person_id], "vc"]); });
+          nb.forEach(function (x) { if (lim <= 0) return; var it = addNg(x[0], a, x[1], cnt); if (it) { lim--; queue.push([it, x[0], dpt + 1]); } });
+        }
+      });
+      // còn lại: người chưa nối được vào cây → vòng ngoài, gom theo từng gia đình
+      var left = V.list.filter(function (p) { return !placed[p.id]; });
+      if (left.length) {
+        var comp = {}, groups = [];
+        function link(p) { var o = []; if (p.cha_id) o.push(p.cha_id); if (p.me_id) o.push(p.me_id); U.famKids(p.id).forEach(function (k) { o.push(k.id); }); (U.spousesOf(p.id) || []).forEach(function (s2) { if (s2.spouse_person_id) o.push(s2.spouse_person_id); }); return o; }
+        left.forEach(function (p) { if (comp[p.id]) return; var g = []; (function dfs(id) { if (comp[id] || !V.by[id] || placed[id]) return; comp[id] = 1; g.push(V.by[id]); link(V.by[id]).forEach(dfs); })(p.id); if (g.length) groups.push(g); });
+        var R0 = (rad[maxD] || 1) + 2.6, tot = 0; groups.forEach(function (g) { tot += g.length + 1.5; }); var a0 = -Math.PI / 2;
+        ringR = R0 + 1;
+        groups.forEach(function (g) {
+          var span = Math.PI * 2 * (g.length + 1.5) / tot, rr = R0;
+          g.forEach(function (q, j) {
+            placed[q.id] = 1; var aa = a0 + span * (j + .75) / (g.length + 1.5), r2 = rr + (j % 2) * .6, gg = q.gioi_tinh === "nu" ? "f" : q.gioi_tinh === "nam" ? "m" : "n";
+            items.push({ key: "ng:" + q.id, id: "ng:" + q.id, pid: q.id, name: U.nameOf(q.id), isSp: true, ng: true, noLink: true, rel: "Gia đình ngoại tộc", host: root, hasId: true, p: q, g: gg, dead: q.con_song === false,
+              x: r2 * Math.cos(aa), y: (maxD * dy) * .28 + (j % 3) * .25, z: r2 * Math.sin(aa), ph: hash(q.id) % 6 }); ngN++;
+          });
+          a0 += span;
+        });
+      }
+    }
     items.forEach(function (it, ix) { it.ix = ix; byKey[it.key] = it; });
-    return { nodes: nodes, items: items, byKey: byKey, by: by, root: root, maxD: maxD, dy: dy, gy: gy, R: (rad[maxD] || 1) + (ST.sp ? .8 : 0), cy: (maxD * dy) / 2 + gy / 2 };
+    return { nodes: nodes, items: items, byKey: byKey, by: by, root: root, maxD: maxD, dy: dy, gy: gy, R: Math.max((rad[maxD] || 1) + (ST.sp ? .8 : 0), ringR, ngN ? (rad[maxD] || 1) + 2.2 : 0), ngN: ngN, cy: (maxD * dy) / 2 + gy / 2 };
   }
 
   function Scene2D(cv, wrap, B) {
@@ -243,11 +291,13 @@
 
 /*__GL__*/
   var SC = null, BD = null;
+  U.c3info = function () { return BD ? { ng: BD.ngN, n: BD.items.length, keys: BD.items.filter(function (i) { return i.ng; }).map(function (i) { return i.name + " | " + i.rel; }) } : null; };
   function cardShow(id) {
     var c = document.getElementById("c3-card"); if (!c) return;
     var n = BD && id && BD.byKey[id]; if (!n) { c.className = "c3-card"; c.innerHTML = ""; return; }
-    var line = [], real = !n.isSp || n.hasId, pid = n.id;
-    if (n.isSp) { line.push((n.g === "f" ? "Vợ" : n.g === "m" ? "Chồng" : "Vợ/chồng") + " của " + U.nameOf(n.host.id)); if (n.dead) line.push("Đã mất"); }
+    var line = [], real = !n.isSp || n.hasId, pid = n.pid || n.id;
+    if (n.ng) { line.push(n.rel + " · ngoại tộc"); if (n.dead) line.push("Đã mất"); }
+    else if (n.isSp) { line.push((n.g === "f" ? "Vợ" : n.g === "m" ? "Chồng" : "Vợ/chồng") + " của " + U.nameOf(n.host.id)); if (n.dead) line.push("Đã mất"); }
     else { var p = n.p, ys = yrs(p), g = U.gen(p); if (g) line.push("Đời " + g); if (ys) line.push(ys); line.push(n.dead ? "Đã mất" : "Còn sống"); if (n.ch.length) line.push(n.ch.length + " con"); }
     c.className = "c3-card on";
     c.innerHTML = '<b class="c3-n">' + esc(n.name) + "</b><small>" + esc(line.join(" · ")) + "</small>" + (!n.isSp && n.sp.length ? "<small>♥ " + esc(n.sp.join(", ")) + "</small>" : "") +
@@ -271,7 +321,7 @@
         '<div class="c3-tools"><button type="button" data-act="c3-z" data-v="0.8" aria-label="Phóng to">＋</button><button type="button" data-act="c3-z" data-v="1.25" aria-label="Thu nhỏ">−</button><button type="button" data-act="c3-reset" aria-label="Về toàn cảnh">⟲</button><button type="button" data-act="c3-fish" aria-label="Xem cá koi">🐟</button><button type="button" data-act="c3-sp" id="c3-sp" aria-label="Hiện vợ/chồng" class="on">♥</button><button type="button" data-act="c3-auto" id="c3-auto" aria-label="Tự xoay">⏸</button><button type="button" data-act="c3-full" aria-label="Toàn màn hình">⛶</button></div>' +
         '<div class="c3-tod" id="c3-tod-w"><button type="button" class="c3-todp" id="c3-todp" data-act="c3-todp" aria-label="Chạy ngày đêm">▶</button><div class="c3-todr"><input type="range" id="c3-tod" min="0" max="24" step="0.02" value="' + todNow() + '" aria-label="Thời gian trong ngày"><div class="c3-todi"><span>🌙</span><span>🌅</span><span>☀️</span><span>🌇</span><span>🌙</span></div></div><b id="c3-tod-t">' + todFmt(todNow()) + '</b></div>' +
         '<div class="c3-me" id="c3-me"></div><div class="c3-card" id="c3-card"></div></div>' +
-        '<p class="muted c3-leg"><span class="lg m"></span>Nam <span class="lg f"></span>Nữ <span class="lg d"></span>Đã mất · <a href="#cay-song">Xem cây phẳng</a></p>'
+        '<p class="muted c3-leg"><span class="lg m"></span>Nam <span class="lg f"></span>Nữ <span class="lg d"></span>Đã mất · ◇ Ngoại tộc (thông gia) · <a href="#cay-song">Xem cây phẳng</a></p>'
     };
   };
   if (U.hubWrap) U.hubWrap("cay-3d");

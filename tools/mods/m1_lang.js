@@ -94,8 +94,9 @@
     G.addEventListener("resize", function () { if (cv.isConnected) layout(); });
     var chk = setInterval(function () { if (!cv.isConnected) { cancelAnimationFrame(ST.raf); clearInterval(chk); } }, 1500);
   }
+  function toHub(id, key) { var H = U.HUBS && U.HUBS["coi-nguon"]; if (!H) return; if (!H.members.some(function (m) { return m[0] === id; })) H.members.push([id, key]); U.HUB_OF[id] = "coi-nguon"; U.navMap[id] = "coi-nguon"; U.hubWrap(id); }
   GP.mods = GP.mods || {};
   GP.mods.nav = GP.mods.nav || function (grp, id, key, kind) { var g = U.GROUPS.filter(function (x) { return x[0] === grp; })[0]; if (g && !g[2].some(function (x) { return x[0] === id; })) g[2].push(kind ? [id, key, kind] : [id, key]); };
-  GP.mods.nav("gia-pha", "lang-ho", "nav.lang_ho");
+  toHub("lang-ho", "nav.lang_ho");
 })(typeof window !== "undefined" ? window : globalThis);
 /*END:lang*/

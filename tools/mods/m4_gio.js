@@ -8,13 +8,21 @@
   function dead(p) { return p.con_song === false; }
   function gio(p) { return p.gio_ngay_am && p.gio_thang_am ? p.gio_ngay_am + "/" + p.gio_thang_am + L(" âm lịch", " (lunar)", " (农历)") : ""; }
   function yrs(p) { return (p.sinh && p.sinh.nam || "?") + " – " + (p.mat && p.mat.nam || "?"); }
-  function sents(s) { return String(s || "").split(/(?<=[.!?])\s+/).filter(Boolean); }
-  function chunks(arr, n) { var o = []; for (var i = 0; i < arr.length; i += n) o.push(arr.slice(i, i + n).join(" ")); return o; }
+  function sents(s) { return (String(s || "").match(/[^.!?]+[.!?]*\s*/g) || []).map(function (x) { return x.trim(); }).filter(Boolean); }
+  function chunks(arr, n) { // gộp câu thành đoạn ≤ n ký tự; câu quá dài thì cắt ở dấu cách
+    var o = [], cur = "";
+    arr.forEach(function (x) {
+      while (x.length > n) { var k = x.lastIndexOf(" ", n); if (k < n / 2) k = n; if (cur) { o.push(cur); cur = ""; } o.push(x.slice(0, k).trim()); x = x.slice(k).trim(); }
+      if (cur && (cur + " " + x).length > n) { o.push(cur); cur = ""; }
+      cur = cur ? cur + " " + x : x;
+    });
+    if (cur) o.push(cur); return o;
+  }
   function slides(p) {
     var V = U.view(), o = [], img = p.anh_dai_dien;
     o.push({ k: "title", h: '<div class="gs-big">' + esc(U.fullName(p)) + '</div><div class="gs-sub">' + esc(yrs(p)) + "</div>" + (gio(p) ? '<div class="gs-sub">' + L('Ngày giỗ: ', 'Memorial day: ', '忌日：') + esc(gio(p)) + "</div>" : "") + (p.dao_hieu ? '<div class="gs-sm">' + L('Đạo hiệu: ', 'Dharma name: ', '法号：') + esc(p.dao_hieu) + "</div>" : "") });
     if (img && /^(https?:|data:|\.\/|\/)/.test(String(img))) o.push({ k: "img", h: '<img class="gs-img" alt="" src="' + esc(img) + '">' });
-    chunks(sents(p.tieu_su), 2).forEach(function (c) { o.push({ k: "bio", h: '<div class="gs-txt">' + esc(c) + "</div>" }); });
+    chunks(sents(p.tieu_su), 180).forEach(function (c) { o.push({ k: "bio", h: '<div class="gs-txt">' + esc(c) + "</div>" }); });
     var tt = p.thanh_tich; if (typeof tt === "string") tt = tt.split(/\n|;/); if (Array.isArray(tt)) tt.filter(function (x) { return typeof x === "string" && x.trim(); }).slice(0, 6).forEach(function (x) { o.push({ k: "tt", h: '<div class="gs-lbl">' + L('Công đức · thành tích', 'Merits and achievements', '功德与成就') + '</div><div class="gs-txt">' + esc(x.trim()) + "</div>" }); });
     var kids = U.famKids ? U.famKids(p.id) : []; kids = (kids || []).map(function (k) { return V.by[k.id || k] || k; }).filter(function (k) { return k && k.id; });
     if (kids.length) o.push({ k: "kids", h: '<div class="gs-lbl">' + L('Con cháu nối dõi', 'Descendants', '子孙后代') + '</div><div class="gs-txt">' + kids.map(function (k) { return esc(U.fullName(k)); }).join(" · ") + "</div>" });
@@ -30,7 +38,7 @@
       ST.au = A;
     } catch (e) {}
   }
-  function close() { if (!ST) return; clearInterval(ST.tm); music(false); ST.root.remove(); document.removeEventListener("keydown", ST.key); ST = null; }
+  function close() { if (!ST) return; clearTimeout(ST.tm); music(false); ST.root.remove(); document.removeEventListener("keydown", ST.key); ST = null; }
   function show() {
     var s = ST.sl[ST.i]; ST.stage.className = "gs-stage k-" + s.k; ST.stage.innerHTML = '<div class="gs-in">' + s.h + "</div>";
     ST.bar.style.width = ((ST.i + 1) / ST.sl.length * 100) + "%"; ST.cnt.textContent = (ST.i + 1) + "/" + ST.sl.length + " · " + ST.name;
@@ -49,19 +57,20 @@
       if (a === "x") close(); else if (a === "prev") go(-1); else if (a === "next") go(1);
       else if (a === "pp") { ST.play = !ST.play; b.textContent = ST.play ? "❚❚" : "▶"; }
       else if (a === "mus") { ST.mus = !ST.mus; music(ST.mus); b.classList.toggle("on", ST.mus); } };
-    ST.tm = setInterval(function () { if (ST && ST.play) go(1); }, 7000);
+    (function tick() { if (!ST) return; ST.tm = setTimeout(function () { if (ST && ST.play) go(1); tick(); }, 6000 + Math.min(9000, ((ST.sl && ST.sl[ST.i] && ST.sl[ST.i].h || "").length) * 12)); })();
     load();
     try { if (r.requestFullscreen) r.requestFullscreen().catch(function () {}); } catch (e) {}
   }
   U.acts["gs-one"] = function (el) { var p = U.view().by[el.getAttribute("data-id")]; if (p) start([p]); };
   U.acts["gs-all"] = function () { start(U.view().list.filter(dead).sort(function (a, b) { return (a.the_thu || 0) - (b.the_thu || 0); })); };
   P["trinh-chieu-gio"] = function () {
-    var L = U.view().list.filter(dead).sort(function (a, b) { return (a.gio_thang_am || 99) - (b.gio_thang_am || 99) || (a.gio_ngay_am || 99) - (b.gio_ngay_am || 99); });
+    var LST = U.view().list.filter(dead).sort(function (a, b) { return (a.gio_thang_am || 99) - (b.gio_thang_am || 99) || (a.gio_ngay_am || 99) - (b.gio_ngay_am || 99); });
     return { title: t("nav.trinh_chieu"), html: '<header class="pg-hero g-gia-pha"><span class="pg-ico" aria-hidden="true">🕯️</span><div class="pg-tx"><h1>' + esc(t("nav.trinh_chieu")) + '</h1><p class="pg-sub">' + esc(L("Chiếu tiểu sử, công đức và con cháu của tiền nhân cho cả họ cùng xem trong ngày giỗ. Tự chuyển trang, có nhạc nền nhẹ, bấm ✕ hoặc Esc để thoát.", "Show the ancestors\' biographies, merits and descendants to the whole clan on the memorial day. Auto-advances with soft background music; press ✕ or Esc to exit.", "在忌日向全族放映先人的生平、功德与后代。自动翻页，配有轻柔背景音乐，点击✕或按Esc退出。")) + '</p></div></header>' +
-      '<div class="card"><button class="btn" data-act="gs-all">▶ ' + L("Chiếu toàn bộ tiền nhân (theo đời)", "Play all ancestors (by generation)", "放映全部先人（按世代）") + '</button><p class="muted">' + L("Hoặc chọn một vị để chiếu riêng (xếp theo ngày giỗ):", "Or pick one person (sorted by memorial day):", "或选择一位单独放映（按忌日排序）：") + '</p><ul class="gs-list">' + L.map(function (p) { return '<li><span><b>' + esc(U.fullName(p)) + "</b> <small>" + esc(gio(p) || L("chưa rõ ngày giỗ", "memorial day unknown", "忌日不详")) + '</small></span><button class="btn" data-act="gs-one" data-id="' + esc(p.id) + '">▶</button></li>'; }).join("") + "</ul></div>" };
+      '<div class="card"><button class="btn" data-act="gs-all">▶ ' + L("Chiếu toàn bộ tiền nhân (theo đời)", "Play all ancestors (by generation)", "放映全部先人（按世代）") + '</button><p class="muted">' + L("Hoặc chọn một vị để chiếu riêng (xếp theo ngày giỗ):", "Or pick one person (sorted by memorial day):", "或选择一位单独放映（按忌日排序）：") + '</p><ul class="gs-list">' + LST.map(function (p) { return '<li><span><b>' + esc(U.fullName(p)) + "</b> <small>" + esc(gio(p) || L("chưa rõ ngày giỗ", "memorial day unknown", "忌日不详")) + '</small></span><button class="btn" data-act="gs-one" data-id="' + esc(p.id) + '">▶</button></li>'; }).join("") + "</ul></div>" };
   };
+  function toHub(id, key) { var H = U.HUBS && U.HUBS["coi-nguon"]; if (!H) return; if (!H.members.some(function (m) { return m[0] === id; })) H.members.push([id, key]); U.HUB_OF[id] = "coi-nguon"; U.navMap[id] = "coi-nguon"; U.hubWrap(id); }
   GP.mods = GP.mods || {};
   GP.mods.nav = GP.mods.nav || function (grp, id, key, kind) { var g = U.GROUPS.filter(function (x) { return x[0] === grp; })[0]; if (g && !g[2].some(function (x) { return x[0] === id; })) g[2].push(kind ? [id, key, kind] : [id, key]); };
-  GP.mods.nav("gia-pha", "trinh-chieu-gio", "nav.trinh_chieu");
+  toHub("trinh-chieu-gio", "nav.trinh_chieu");
 })(typeof window !== "undefined" ? window : globalThis);
 /*END:gio*/

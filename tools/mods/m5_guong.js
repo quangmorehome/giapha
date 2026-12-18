@@ -30,7 +30,7 @@
     if (!out.length) { var ds = U.view().list.filter(function (p) { return p.con_song === false && tt(p); }); if (ds.length) { var d = new Date(); out.push({ p: ds[(d.getDate() + d.getMonth()) % ds.length], s: 0, th: th }); } }
     return out.slice(0, 2);
   }
-  function snippet(p) { var s = String(tt(p)).split(/(?<=[.!?])\s+/)[0] || ""; return s.length > 140 ? s.slice(0, 137) + "…" : s; }
+  function snippet(p) { var s = (String(tt(p)).match(/[^.!?]+[.!?]*/) || [""])[0].trim(); return s.length > 140 ? s.slice(0, 137) + "…" : s; }
   function day(ts) { var d = new Date(ts); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
   function streak(a) { var set = {}; a.forEach(function (e) { set[day(e.t)] = 1; }); var n = 0, d = new Date(); if (!set[day(d)]) d.setDate(d.getDate() - 1); while (set[day(d)]) { n++; d.setDate(d.getDate() - 1); } return n; }
   function res(m, th) {
@@ -49,8 +49,9 @@
       '<div class="card"><textarea id="gg-t" class="gg-ta" rows="3" placeholder="' + esc(L("Hôm nay bạn đã làm gì đáng nhớ? Ví dụ: Đạt điểm cao môn kết cấu, giúp bác hàng xóm…", "What did you do today worth remembering? E.g. got a high grade, helped a neighbour…", "今天你做了什么值得记住的事？例如：取得好成绩、帮助邻居…")) + '"></textarea><button class="btn" data-act="gg-add">' + L("Ghi và đối chiếu", "Save and compare", "记录并对照") + '</button><p class="muted">' + L('Nhật ký chỉ lưu trên thiết bị này, không gửi đi đâu.', 'The journal is stored only on this device and is sent nowhere.', '日记仅保存在本设备，不会上传。') + ' ' + a.length + ' ' + L('việc', 'entries', '条') + ' · ' + streak(a) + ' ' + L('ngày liên tiếp', 'day streak', '天连续') + '</p></div><div id="gg-res"></div>' +
       (a.length ? '<div class="card"><h2>' + L('Nhật ký của bạn', 'Your journal', '你的日记') + '</h2><ul class="gg-list">' + a.slice(0, 30).map(function (e, i) { var p = e.m && e.m[0] && V.by[e.m[0]]; return "<li><div><small>" + esc(new Date(e.t).toLocaleDateString(U.lang === "en" ? "en-GB" : U.lang === "zh" ? "zh-CN" : "vi-VN")) + (e.th ? " · " + esc(e.th) : "") + "</small><p>" + esc(e.x) + "</p>" + (p ? '<small>' + L('Giống tấm gương: ', 'Role model: ', '榜样：') + U.link(p.id) + "</small>" : "") + '</div><button class="btn" data-act="gg-del" data-i="' + i + '" aria-label="' + L("Xóa", "Delete", "删除") + '">✕</button></li>'; }).join("") + "</ul></div>" : "") };
   };
+  function toHub(id, key) { var H = U.HUBS && U.HUBS["coi-nguon"]; if (!H) return; if (!H.members.some(function (m) { return m[0] === id; })) H.members.push([id, key]); U.HUB_OF[id] = "coi-nguon"; U.navMap[id] = "coi-nguon"; U.hubWrap(id); }
   GP.mods = GP.mods || {};
   GP.mods.nav = GP.mods.nav || function (grp, id, key, kind) { var g = U.GROUPS.filter(function (x) { return x[0] === grp; })[0]; if (g && !g[2].some(function (x) { return x[0] === id; })) g[2].push(kind ? [id, key, kind] : [id, key]); };
-  GP.mods.nav("gia-pha", "noi-guong", "nav.guong");
+  toHub("noi-guong", "nav.guong");
 })(typeof window !== "undefined" ? window : globalThis);
 /*END:guong*/

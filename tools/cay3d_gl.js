@@ -606,7 +606,7 @@ SRC.skyFS = "#version 300 es\nprecision highp float;\n" + SKYFN + "in vec2 vUv;o
     }
     // ---- cành vợ/chồng ----
     items.forEach(function (it) {
-      if (!it.isSp) return; var h = it.host, mid = V3.lerp([h.x, h.y, h.z], [it.x, it.y, it.z], .5); mid[1] += .1;
+      if (!it.isSp || it.noLink) return; var h = it.host, mid = V3.lerp([h.x, h.y, h.z], [it.x, it.y, it.z], .5); mid[1] += .1;
       var P = [[h.x, h.y, h.z], mid, [it.x, it.y + .06, it.z]], C = catmull(P, 4), tb = Tube(C, function (u) { return .03 * (1 - u * .5); }, 6, null, bark, bg, 1);
       it.vr = [tb.start, tb.count];
     });
@@ -652,6 +652,7 @@ SRC.skyFS = "#version 300 es\nprecision highp float;\n" + SKYFN + "in vec2 vUv;o
     items.forEach(function (it, ix) {
       var col = it.dead ? [.88, .62, .20] : it.g === "f" ? [1, .45, .58] : it.g === "m" ? [.38, .85, .50] : [.90, .84, .42], K = [[-1, -1], [1, -1], [1, 1], [-1, 1]], b = pv.length / 10, sz = it.isSp ? .4 : .56;
       if (it.isSp && !it.dead) col = it.g === "f" ? [1, .55, .68] : [.45, .78, .95];
+      if (it.ng && !it.dead) col = [.74, .62, 1];
       for (var k = 0; k < 4; k++) { pv.push(it.x, it.y - .12, it.z, K[k][0], K[k][1], col[0], col[1], col[2], sz, ix); ps.push(0); }
       pi.push(b, b + 1, b + 2, b, b + 2, b + 3);
     });
@@ -1082,7 +1083,7 @@ SRC.skyFS = "#version 300 es\nprecision highp float;\n" + SKYFN + "in vec2 vUv;o
       var rects = [];
       list.forEach(function (l) {
         var it = l.it, q = l.q, strong = it.key === ST.sel || it.key === hover, ppu = q.ppu; if (!strong && ppu < 20) return;
-        var fs = Math.max(10, Math.min(15, .3 * ppu * .55 + 5)), nm = (it.isSp ? "♥ " : "") + short2(it.name), ty = q.y + .46 * ppu * (it.isSp ? .75 : 1) + 4;
+        var fs = Math.max(10, Math.min(15, .3 * ppu * .55 + 5)), nm = (it.ng ? "◇ " : it.isSp ? "♥ " : "") + short2(it.name), ty = q.y + .46 * ppu * (it.isSp ? .75 : 1) + 4;
         oc.font = (strong ? "700 " : "600 ") + fs.toFixed(1) + "px " + font; var w = oc.measureText(nm).width + 14, h = fs + 8, x0 = q.x - w / 2;
         if (!strong) for (var i = 0; i < rects.length; i++) { var r = rects[i]; if (x0 < r[0] + r[2] && x0 + w > r[0] && ty < r[1] + r[3] && ty + h > r[1]) return; }
         rects.push([x0, ty, w, h]); oc.save(); oc.globalAlpha = l.al; oc.beginPath(); var rd = h / 2; oc.moveTo(x0 + rd, ty); oc.arcTo(x0 + w, ty, x0 + w, ty + h, rd); oc.arcTo(x0 + w, ty + h, x0, ty + h, rd); oc.arcTo(x0, ty + h, x0, ty, rd); oc.arcTo(x0, ty, x0 + w, ty, rd); oc.closePath();

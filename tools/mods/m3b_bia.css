@@ -5,4 +5,14 @@
 .bm-tx{display:grid;gap:3px;font-size:14px}.bm-act{display:flex;gap:6px;margin-top:4px;flex-wrap:wrap}
 .bm-q{padding:10px;border-radius:10px;border:1px solid rgba(217,164,65,.5);background:rgba(255,255,255,.06);color:inherit;font:inherit;width:100%;max-width:320px}
 @media print{body.bm-printing *{visibility:hidden}body.bm-printing #bm-list,body.bm-printing #bm-list *{visibility:visible}body.bm-printing #bm-list{position:absolute;left:0;top:0;width:100%;grid-template-columns:repeat(2,1fr);color:#000}body.bm-printing .bm-act{display:none}}
+.bm4-bar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.bm4 .a4-in{padding-top:6mm}.bm4-kicker{text-align:center;font-size:11pt;letter-spacing:.16em;color:#8a6a2a;margin-top:6mm}
+.bm4-name{text-align:center;font-size:26pt;font-weight:700;line-height:1.2;margin:4mm 0 1mm;color:#7a1f1f}.bm4-yrs{text-align:center;font-size:15pt;margin-bottom:1mm}.bm4-alt{text-align:center;font-size:12pt;color:#5b4a36}
+.bm4-t{width:100%;border-collapse:collapse;margin:6mm 0 4mm;font-size:13pt}.bm4-t th{width:30%;text-align:left;vertical-align:top;padding:1.6mm 3mm 1.6mm 0;color:#8a6a2a;font-weight:600;border-bottom:.4pt solid #e3d6b0}.bm4-t td{padding:1.6mm 0;border-bottom:.4pt solid #e3d6b0;line-height:1.4}
+.bm4-h{font-size:14pt;margin:5mm 0 1.5mm;color:#7a1f1f;border-bottom:.5pt solid #d9c9a0;padding-bottom:1mm}.bm4-p{margin:0 0 3mm;text-align:justify;text-indent:1.2em;font-size:14pt;line-height:1.5}.bm4-ul{margin:0;padding-left:1.4em;font-size:14pt;line-height:1.5}
+.bm4-qr{position:absolute;left:30mm;right:20mm;bottom:14mm;display:flex;gap:5mm;align-items:center;font-size:11pt;color:#5b4a36;border-top:.5pt solid #d9c9a0;padding-top:3mm}.bm4-qr svg{width:28mm;height:28mm;flex:none}.bm4-qr small{font-size:8pt;word-break:break-all}
+.a4.bm4 .bm4-p,.a4.bm4 .bm4-t td,.a4.bm4 .bm4-ul li,.a4.bm4 .bm4-qr div,.a4.bm4 .bm4-yrs{color:#1d1a16!important}
+.a4.bm4 .bm4-t th{background:transparent!important;color:#8a6a2a!important}.a4.bm4 .bm4-t td{background:transparent!important}.a4.bm4 .bm4-t{background:transparent!important}
+.a4.bm4 .bm4-h{color:#7a1f1f!important;font-family:inherit}.a4.bm4 .bm4-name{color:#7a1f1f!important}.a4.bm4 .bm4-kicker{color:#8a6a2a!important}.a4.bm4 .bm4-alt{color:#5b4a36!important}.a4.bm4 .bm4-qr{color:#5b4a36!important}
+.a4.bm4 *{font-family:"Times New Roman",Times,"Liberation Serif",serif}
 /*ENDCSS:bia*/
