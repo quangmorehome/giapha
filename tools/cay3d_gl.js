@@ -974,7 +974,7 @@ SRC.skyFS = "#version 300 es\nprecision highp float;\n" + SKYFN + "in vec2 vUv;o
     }
     function setPath(id) {
       path = {}; var it = B.byKey[id], n = it && (it.isSp ? it.host : it); for (var x = n; x; x = x.par) path[x.id] = 1;
-      var on = ST.mode === "me" && id ? 1 : 0, bgd = M.bark.gdata, fgd = M.fol.gdata, i;
+      var on = id ? 1 : 0, bgd = M.bark.gdata, fgd = M.fol.gdata, i;
       bgd.fill(0); fgd.fill(0); M.pl.sdata.fill(0);
       if (on) {
         B.nodes.forEach(function (nn) { if (!path[nn.id]) return; if (nn.vr) for (i = 0; i < nn.vr[1]; i++) bgd[nn.vr[0] + i] = 1; if (nn.fr) { var f0 = nn.fr[0]; for (i = 0; i < nn.fr[1]; i++) fgd[f0 + i] = 1; } });

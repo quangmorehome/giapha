@@ -165,7 +165,7 @@
       items.forEach(function (it) {
         var n = it.n, q = n.q, al = fog(q.z) * dim(n.id);
         if (it.t === 0) {
-          var on = ST.mode === "me" && sel && path[n.id] && path[n.par.id], pts = n.br;
+          var on = sel && path[n.id] && path[n.par.id], pts = n.br;
           for (var i = 0; i < pts.length - 1; i++) {
             var p0 = proj(pts[i][0], pts[i][1], pts[i][2]), p1 = proj(pts[i + 1][0], pts[i + 1][1], pts[i + 1][2]); if (!p0 || !p1) continue;
             var ww = Math.max(1, n.bw * (1.15 - .5 * i / pts.length) * (p0.s + p1.s) / 2); ctx.globalAlpha = al; ctx.lineCap = "round";
@@ -179,7 +179,7 @@
           }
           ctx.globalAlpha = 1; return;
         }
-        var r = .34 * q.s, sw = RM ? 0 : Math.sin(T0 * 1.1 + n.ph) * .07, glow = n.id === sel || n.id === hover || (ST.mode === "me" && sel && path[n.id]);
+        var r = .34 * q.s, sw = RM ? 0 : Math.sin(T0 * 1.1 + n.ph) * .07, glow = n.id === sel || n.id === hover || (sel && path[n.id]);
         var px = q.x + (RM ? 0 : Math.sin(T0 * .8 + n.ph) * .015 * q.s), py = q.y;
         leaf(px, py, r * (n.id === sel ? 1.25 : 1), n.g, n.dead, sw, glow, al, n.tilt);
         if (n.sp.length && r > 7) { ctx.globalAlpha = al * .9; ctx.fillStyle = "#ff8aa6"; ctx.font = Math.max(8, r * .62) + "px " + font; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("♥", px + r * .95, py - r * .85); ctx.globalAlpha = 1; }

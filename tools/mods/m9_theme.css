@@ -1,0 +1,7 @@
+/*MODCSS:theme*/
+/* Giao diện: nền sáng của nút chọn/huy hiệu thì chữ phải tối */
+:root[data-theme="huong"] .chip.on,:root[data-theme="huong"] .pln,:root[data-theme="luc"] .pln{color:var(--accent-fg,#1a1208)}
+/* thanh dưới luôn nền tối: chữ sáng cố định ở mọi giao diện */
+.bnav a,.bnav button{color:rgba(242,233,216,.72)}
+.bnav a[aria-current=page]{color:#f2d67a}
+/*ENDCSS:theme*/
