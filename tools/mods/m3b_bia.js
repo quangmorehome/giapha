@@ -16,7 +16,7 @@
   function card(p) {
     var g = gio(p), s = GP.qr.svg(url(p.id), 150);
     return '<div class="bm-card" data-id="' + esc(p.id) + '"><div class="bm-qr">' + s + '</div><div class="bm-tx"><b>' + esc(U.fullName(p)) + '</b><span>' + esc(years(p)) + (p.the_thu ? L(" · đời ", " · gen. ", " · 第")  + esc(String(U.gen ? U.gen(p) : "")) : "") + '</span>' + (g ? "<span>" + L("Giỗ: ", "Memorial: ", "忌日：") + esc(g) + "</span>" : "") +
-      '<div class="bm-act"><a class="btn" href="#bia-a4-' + esc(p.id) + '">" + L("Xem trang A4", "View A4 page", "查看A4页") + "</a> <button class="btn" data-act="bm-png" data-id="' + esc(p.id) + '">" + L("Tải mã QR", "Download QR", "下载二维码") + "</button></div></div></div>';
+      '<div class="bm-act"><a class="btn" href="#bia-a4-' + esc(p.id) + '">' + L("Xem trang A4", "View A4 page", "查看A4页") + '</a> <button class="btn" data-act="bm-png" data-id="' + esc(p.id) + '">' + L("Tải mã QR", "Download QR", "下载二维码") + '</button></div></div></div>';
   }
   function png(p) {
     var s = GP.qr.svg(url(p.id), 600), img = new Image();
