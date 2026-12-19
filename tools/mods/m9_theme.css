@@ -4,4 +4,13 @@
 /* thanh dưới luôn nền tối: chữ sáng cố định ở mọi giao diện */
 .bnav a,.bnav button{color:rgba(242,233,216,.72)}
 .bnav a[aria-current=page]{color:#f2d67a}
+/* Điện thoại: logo (68px) không đè lên dòng tên tài khoản; tên dài tự xuống dòng riêng, không bị cắt */
+@media (max-width:820px){
+header.top .top-in{min-height:76px}
+header.top .brand img{margin-block:4px}
+header.top .who.cloudbar{flex:1 1 100%;order:5;padding-top:6px!important;padding-bottom:4px!important;min-width:0}
+header.top .who.cloudbar .who-name{min-width:0;flex:1 1 0}
+header.top .who.cloudbar .who-name b{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header.top .who.cloudbar:has(details){flex:0 0 auto}
+}
 /*ENDCSS:theme*/
