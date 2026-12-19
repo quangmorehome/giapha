@@ -16,4 +16,11 @@ header.top .who.cloudbar:has(details){flex:0 0 auto}
 /* Menu điện thoại: mục đang chọn/hover luôn đọc được ở mọi theme */
 .ms-l a[aria-current=page]{color:var(--fg)!important;font-weight:700}
 @media(hover:hover){.ms-l a:hover{color:var(--fg)!important}}
+/* Điện thoại: form đăng nhập nằm trong luồng, rộng hết khung, không tràn trang */
+@media (max-width:820px){
+header.top .who:has(details[open]){flex:1 1 100%!important;order:6;width:100%;min-width:0;display:flex;flex-wrap:wrap;gap:8px}
+header.top .who:has(details[open]) details{flex:1 1 100%;min-width:0}
+header.top .who:has(details[open]) .loginform{position:static!important;width:100%!important;max-width:100%;box-sizing:border-box;margin-top:8px}
+header.top .who:has(details[open]) .loginform *{max-width:100%;box-sizing:border-box}
+}
 /*ENDCSS:theme*/
