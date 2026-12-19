@@ -60,7 +60,7 @@
     function mk(w, h) { var c = document.createElement("canvas"); c.width = Math.max(2, Math.ceil(w * DPR)); c.height = Math.max(2, Math.ceil(h * DPR)); var x = c.getContext("2d"); x.scale(DPR, DPR); return { c: c, x: x, w: w, h: h }; }
     function hsl(h, s, l, a) { return "hsla(" + h + "," + s + "%," + l + "%," + (a == null ? 1 : a) + ")"; }
     function blob(c, x, y, r, h, s, l, a) { var g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, hsl(h, s, l, a)); g.addColorStop(.65, hsl(h, s, l * .92, a * .8)); g.addColorStop(1, hsl(h, s, l * .8, 0)); c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
-    var HZ = 0, BG = null, SP = {}, TREES = [], hour = new Date().getHours() + new Date().getMinutes() / 60, NF = (hour < 5 || hour >= 19) ? .5 : (hour >= 17.5 ? .22 : 0);
+    var HZ = 0, BG = null, SP = {}, TREES = [], hour = new Date().getHours() + new Date().getMinutes() / 60, NF = (hour < 5 || hour >= 19) ? .5 : (hour >= 17.5 ? .22 : 0), NFA = NF, NFT = NF;
     function bakeBG() {
       var B = mk(W, H), c = B.x, R = rng(11); HZ = H * .3;
       var g = c.createLinearGradient(0, 0, 0, HZ + 12); g.addColorStop(0, "#5f9bd0"); g.addColorStop(.5, "#a9d2e8"); g.addColorStop(1, "#f6e8c8"); c.fillStyle = g; c.fillRect(0, 0, W, HZ + 12);
@@ -225,6 +225,7 @@
     }
     function draw(ts) {
       if (!RM && document.hidden) { ST.raf = requestAnimationFrame(draw); return; } ST.lt = ts;
+      NF += (NFT - NF) * .05; if (Math.abs(NFT - NF) < .002) NF = NFT;
       var t0 = ts / 1000; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H);
       if (!BG) { bakeBG(); bakeTrees(); }
       ctx.drawImage(BG.c, 0, 0, W, H);
@@ -291,11 +292,20 @@
         SN.nt = t + 2.5 + Math.random() * 6;
       }
       SN.cr.forEach(function (c) { while (c.t < n0 + 2.4) { if (c.t < n0) c.t = n0; var t = c.t, calls = 1 + (Math.random() * 3 | 0), q, kk, base = c.f * (.98 + Math.random() * .04), amp = .004 + Math.random() * .006; for (q = 0; q < calls; q++) { var np = 4 + (Math.random() * 3 | 0); for (kk = 0; kk < np; kk++) { c.o.setValueAtTime(base, t); c.g.setValueAtTime(0, t); c.g.linearRampToValueAtTime(amp, t + .009); c.g.linearRampToValueAtTime(amp * .35, t + .016); c.g.linearRampToValueAtTime(0, t + .024); t += .031; } t += .22 + Math.random() * .08; } c.g.setValueAtTime(0, t); c.t = t + 1.5 + Math.random() * 4.5; } });
-      if (NF > .3) { if (SN.bt < n0) SN.bt = n0 + 6; while (SN.bt < n0 + 3) { var bt = SN.bt; [1, 2.01, 2.76, 5.4].forEach(function (m, j) { var o = ac.createOscillator(), g = ac.createGain(); o.type = "sine"; o.frequency.value = 196 * m; g.gain.setValueAtTime(0, bt); g.gain.linearRampToValueAtTime(.05 / (1 + j * .9), bt + .01); g.gain.exponentialRampToValueAtTime(.0003, bt + 6 - j); o.connect(g); g.connect(SN.bn); o.start(bt); o.stop(bt + 6.2); }); SN.bt = bt + 28 + Math.random() * 20; } }
+      if (NFT > .3) { if (SN.bt < n0) SN.bt = n0 + 6; while (SN.bt < n0 + 3) { var bt = SN.bt; [1, 2.01, 2.76, 5.4].forEach(function (m, j) { var o = ac.createOscillator(), g = ac.createGain(); o.type = "sine"; o.frequency.value = 196 * m; g.gain.setValueAtTime(0, bt); g.gain.linearRampToValueAtTime(.05 / (1 + j * .9), bt + .01); g.gain.exponentialRampToValueAtTime(.0003, bt + 6 - j); o.connect(g); g.connect(SN.bn); o.start(bt); o.stop(bt + 6.2); }); SN.bt = bt + 28 + Math.random() * 20; } }
     }
-    function snLevel() { var ac = SN.ac; if (!ac) return; var tc = ac.currentTime, n = NF > .3 ? 1 : 0; SN.m.gain.setTargetAtTime(SN.on ? .6 : 0, tc, .4); SN.dg.gain.setTargetAtTime(1 - n, tc, 1); SN.ng.gain.setTargetAtTime(n * 3.2, tc, 1); }
+    function snLevel() { var ac = SN.ac; if (!ac) return; var tc = ac.currentTime, n = NFT > .3 ? 1 : 0; SN.m.gain.setTargetAtTime(SN.on ? .6 : 0, tc, .4); SN.dg.gain.setTargetAtTime(1 - n, tc, 1); SN.ng.gain.setTargetAtTime(n * 3.2, tc, 1); }
     function snOn(on) { SN.on = !!on; sb.textContent = on ? "🔊" : "🔇"; if (on) { try { if (!SN.ac && !snBuild()) return; if (SN.ac.state === "suspended") SN.ac.resume(); if (!SN.tm) SN.tm = setInterval(snSched, 500); snSched(); } catch (e) {} } snLevel(); }
     function snStop() { SN.on = false; if (SN.tm) { clearInterval(SN.tm); SN.tm = 0; } if (SN.ac) { try { SN.ac.close(); } catch (e) {} SN.ac = null; } }
+
+    // ---- chọn ngày / hoàng hôn / đêm
+    var tb = document.createElement("div"); tb.className = "lh-tod";
+    [["auto", "⏱", L("Theo giờ máy", "Auto", "自动"), NFA], ["day", "☀️", L("Ban ngày", "Day", "白天"), 0], ["dusk", "🌇", L("Hoàng hôn", "Dusk", "黄昏"), .22], ["night", "🌙", L("Ban đêm", "Night", "夜晚"), .5]].forEach(function (m, i) {
+      var b = document.createElement("button"); b.type = "button"; b.textContent = m[1]; b.title = m[2]; b.setAttribute("aria-label", m[2]); b.setAttribute("aria-pressed", i === 0 ? "true" : "false");
+      b.onclick = function (e) { e.stopPropagation(); NFT = m[3]; Array.prototype.forEach.call(tb.children, function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); if (SN.ac) { snLevel(); snSched(); } };
+      tb.appendChild(b);
+    });
+    wrapEl.appendChild(tb);
     sb.onclick = function (e) { e.stopPropagation(); var on = !SN.on; try { G.localStorage.setItem("gp.lhsnd", on ? "1" : "0"); } catch (x) {} snOn(on); };
     cv.addEventListener("pointerdown", function () { if (!SN.on && prefOn()) snOn(true); }, { passive: true });
     document.addEventListener("visibilitychange", function () { if (!SN.ac) return; if (document.hidden) SN.ac.suspend(); else if (SN.on) SN.ac.resume(); });
