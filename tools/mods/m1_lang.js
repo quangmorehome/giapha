@@ -36,8 +36,8 @@
     var D = ST.D, box = document.getElementById("lh-card"); if (!box) return;
     if (i < 0) { box.innerHTML = '<h2>🏯 ' + L('Từ đường ', 'Ancestral hall ', '祠堂 ') + esc(D.root.ho || "") + '</h2><p>' + L('Thủy tổ: ', 'Founder: ', '始祖：') + '<a href="#nguoi-' + esc(D.root.id) + '">' + esc(nm(D.root)) + '</a> · ' + L('Toàn họ ', 'Whole clan: ', '全族 ') + '<b>' + D.total + '</b> ' + L('người, ', 'people, ', '人，') + '<b>' + D.chis.length + '</b> ' + L('chi.', 'branches.', '支。') + '</p>'; return; }
     var c = D.chis[i], mem = c.mem.slice().sort(function (a, b) { return (U.gen(a) || 99) - (U.gen(b) || 99) || (a.thu_tu_con || 0) - (b.thu_tu_con || 0); });
-    var chips = mem.slice(0, 40).map(function (p) { return '<a class="chip" href="#nguoi-' + esc(p.id) + '">' + (p.gioi_tinh === "nu" ? "👩" : "👨") + " " + esc(nm(p)) + "</a>"; }).join(" ");
-    box.innerHTML = '<h2>🏠 ' + esc(c.name) + '</h2><p>' + L('Tổ chi: ', 'Branch head: ', '支祖：') + '<a href="#nguoi-' + esc(c.a.id) + '">' + esc(nm(c.a)) + '</a> · <b>' + c.mem.length + '</b> ' + L('người (còn sống ', 'people (living: ', '人（健在 ') + '<b>' + c.alive + '</b>' + L(')', ')', '）') + (c.g0 ? L(' · đời ', ' · gen. ', ' · 第') + c.g0 + (c.g1 > c.g0 ? "–" + c.g1 : "") : "") + '</p><div class="lh-mem">' + chips + (mem.length > 40 ? ' <span class="muted">… ' + L('và ', 'and ', '还有 ') + (mem.length - 40) + L(' người nữa', ' more', ' 人') + '</span>' : "") + "</div>";
+    var chips = "", lastG = null; mem.slice(0, 60).forEach(function (p) { var g = U.gen(p) || 0; if (g !== lastG) { chips += (lastG === null ? "" : "</div>") + '<div class="lh-gen"><b>' + (g ? L("Đời ", "Gen. ", "第") + g : "—") + '</b></div><div class="lh-memrow">'; lastG = g; } chips += '<a class="chip' + (p.con_song === false ? " muted" : "") + '" href="#nguoi-' + esc(p.id) + '">' + (p.gioi_tinh === "nu" ? "👩" : "👨") + " " + esc(nm(p)) + "</a> "; }); if (lastG !== null) chips += "</div>";
+    box.innerHTML = '<h2>🏠 ' + esc(c.name) + '</h2><p>' + L('Tổ chi: ', 'Branch head: ', '支祖：') + '<a href="#nguoi-' + esc(c.a.id) + '">' + esc(nm(c.a)) + '</a> · <b>' + c.mem.length + '</b> ' + L('người (còn sống ', 'people (living: ', '人（健在 ') + '<b>' + c.alive + '</b>' + L(')', ')', '）') + (c.g0 ? L(' · đời ', ' · gen. ', ' · 第') + c.g0 + (c.g1 > c.g0 ? "–" + c.g1 : "") : "") + '</p><div class="lh-mem">' + chips + (mem.length > 60 ? ' <span class="muted">… ' + L('và ', 'and ', '还有 ') + (mem.length - 60) + L(' người nữa', ' more', ' 人') + '</span>' : "") + "</div>";
     Array.prototype.forEach.call(document.querySelectorAll(".lh-chip"), function (b, j) { b.classList.toggle("on", j === i); });
   }
   U.acts["lh-sel"] = function (el) { ST.sel = +el.getAttribute("data-i"); card(ST.sel); };
@@ -60,7 +60,7 @@
     function mk(w, h) { var c = document.createElement("canvas"); c.width = Math.max(2, Math.ceil(w * DPR)); c.height = Math.max(2, Math.ceil(h * DPR)); var x = c.getContext("2d"); x.scale(DPR, DPR); return { c: c, x: x, w: w, h: h }; }
     function hsl(h, s, l, a) { return "hsla(" + h + "," + s + "%," + l + "%," + (a == null ? 1 : a) + ")"; }
     function blob(c, x, y, r, h, s, l, a) { var g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, hsl(h, s, l, a)); g.addColorStop(.65, hsl(h, s, l * .92, a * .8)); g.addColorStop(1, hsl(h, s, l * .8, 0)); c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
-    var HZ = 0, BG = null, SP = {}, TREES = [], hour = new Date().getHours() + new Date().getMinutes() / 60, NF = (hour < 5 || hour >= 19) ? .5 : (hour >= 17.5 ? .22 : 0), NFA = NF, NFT = NF;
+    var ROAD = null, HZ = 0, BG = null, SP = {}, TREES = [], hour = new Date().getHours() + new Date().getMinutes() / 60, NF = (hour < 5 || hour >= 19) ? .5 : (hour >= 17.5 ? .22 : 0), NFA = NF, NFT = NF;
     function bakeBG() {
       var B = mk(W, H), c = B.x, R = rng(11); HZ = H * .3;
       var g = c.createLinearGradient(0, 0, 0, HZ + 12); g.addColorStop(0, "#5f9bd0"); g.addColorStop(.5, "#a9d2e8"); g.addColorStop(1, "#f6e8c8"); c.fillStyle = g; c.fillRect(0, 0, W, HZ + 12);
@@ -81,10 +81,13 @@
       // cỏ: hàng nghìn nét ngắn
       for (var n = 0; n < 3600; n++) { var gx = R() * W, gy = HZ + H * .16 + R() * (H - HZ - H * .16), sz = 2 + (gy - HZ) / H * 6; c.strokeStyle = hsl(78 + R() * 40, 38 + R() * 20, 24 + R() * 30, .55); c.lineWidth = .8 + R() * .8; c.beginPath(); c.moveTo(gx, gy); c.lineTo(gx + (R() - .5) * 3, gy - sz); c.stroke(); }
       for (var fl = 0; fl < 90; fl++) { var fx2 = R() * W, fy2 = HZ + H * .2 + R() * (H - HZ - H * .22); c.fillStyle = ["#fff6c0", "#f7a8c0", "#ffd24a", "#ffffff"][fl % 4]; c.beginPath(); c.arc(fx2, fy2, 1 + R() * 1.4, 0, 7); c.fill(); }
+      // đường làng chính từ cổng làng (mép dưới) lên từ đường
+      var h0 = houses[0]; ROAD = { x0: W * .5 + 30 * S, y0: H + 10, mx: W * .5 - 20 * S, my: (H + h0.y) / 2 + 10, x1: h0.x, y1: h0.y + 30 * S };
+      [["rgba(70,50,25,.4)", 26 * S + 4], ["#cdb88c", 21 * S + 2], ["#e3d3a9", 13 * S]].forEach(function (q) { c.strokeStyle = q[0]; c.lineWidth = q[1]; c.lineCap = "round"; c.beginPath(); c.moveTo(ROAD.x0, ROAD.y0); c.quadraticCurveTo(ROAD.mx, ROAD.my, ROAD.x1, ROAD.y1); c.stroke(); });
       // đường đất nối các nhà
-      var h0 = houses[0]; houses.slice(1).forEach(function (h, i) {
+      houses.slice(1).forEach(function (h, i) {
         var mx = (h0.x + h.x) / 2 + ((i % 2) ? 18 : -18) * S, my = (h0.y + h.y) / 2 + 10 * S;
-        [["rgba(70,50,25,.35)", 17 * S + 3], ["#c9b186", 13 * S + 1], ["#dccaa1", 7 * S]].forEach(function (q) { c.strokeStyle = q[0]; c.lineWidth = q[1]; c.lineCap = "round"; c.beginPath(); c.moveTo(h0.x, h0.y + 24 * S); c.quadraticCurveTo(mx, my + 16 * S, h.x, h.y + 22 * h.k * S); c.stroke(); });
+        [["rgba(70,50,25,.4)", 20 * S + 3], ["#c9b186", 16 * S + 1], ["#e0cfa4", 9 * S]].forEach(function (q) { c.strokeStyle = q[0]; c.lineWidth = q[1]; c.lineCap = "round"; c.beginPath(); c.moveTo(h0.x, h0.y + 24 * S); c.quadraticCurveTo(mx, my + 16 * S, h.x, h.y + 22 * h.k * S); c.stroke(); });
       });
       for (var pd = 0; pd < 400; pd++) { var pa = R(), ph = houses[1 + Math.floor(R() * Math.max(1, houses.length - 1))] || houses[0]; var qx = h0.x + (ph.x - h0.x) * pa + (R() - .5) * 8 * S, qy = h0.y + 24 * S + (ph.y + 22 * S - h0.y - 24 * S) * pa + (R() - .5) * 6 * S + 14 * S * Math.sin(pa * 3.14); c.fillStyle = "rgba(110,85,50," + (.15 + R() * .25) + ")"; c.fillRect(qx, qy, 1.4, 1.4); }
       // ao sen góc dưới
@@ -169,9 +172,9 @@
     function bakeTrees() {
       TREES = []; var R = rng(23), n = Math.round(W / 17 + 6);
       function free(x, y) { return houses.every(function (h) { return Math.abs(x - h.x) > 105 * h.k * S || y < h.y - 40 * h.k * S || y > h.y + 62 * h.k * S; }); }
-      var da = houses[0]; TREES.push({ t: "da", sd: 1, x: da.x - 118 * S, y: da.y + 16 * S, s: S * .7 });
-      for (var i = 0; i < n * 3 && TREES.length < n; i++) { var x = R() * W, y = HZ + H * .1 + R() * (H - HZ - H * .12); if (!free(x, y)) continue; var kind = R(), t = kind < .26 ? "tre" : kind < .5 ? "cau" : kind < .62 ? "chuoi" : "da"; var depth = .5 + .6 * (y - HZ) / (H - HZ); TREES.push({ t: t, sd: 1 + Math.floor(R() * 4), x: x, y: y, s: depth * (t === "da" ? .36 : .62) * Math.max(.7, S) }); }
-      for (var j = 0; j < 8; j++) TREES.push({ t: "tre", sd: 1 + j % 4, x: R() * W, y: HZ + H * .08 + R() * 8, s: .5 * Math.max(.7, S) });
+      var da = houses[0]; TREES.push({ t: "da", sd: 1, x: Math.max(70 * S, da.x - 150 * S), y: da.y + 34 * S, s: Math.max(.8, S) * .95, big: 1 });
+      for (var i = 0; i < n * 3 && TREES.length < n; i++) { var x = R() * W, y = HZ + H * .2 + R() * (H - HZ - H * .22); if (!free(x, y)) continue; var kind = R(), t = kind < .26 ? "tre" : kind < .5 ? "cau" : kind < .62 ? "chuoi" : "da"; var depth = .5 + .6 * (y - HZ) / (H - HZ); TREES.push({ t: t, sd: 1 + Math.floor(R() * 4), x: x, y: y, s: depth * (t === "da" ? .36 : .62) * Math.max(.7, S) }); }
+      for (var j = 0; j < 8; j++) TREES.push({ t: "tre", sd: 1 + j % 4, x: R() * W, y: HZ + H * .185 + R() * 6, s: .5 * Math.max(.7, S) });
     }
     var CL = [[.12, .1, 1], [.5, .06, .7], [.82, .14, 1.2]], BR = [[.1, .12], [.4, .08], [.7, .16]];
 
@@ -179,12 +182,13 @@
     var LIFE = null, LK = "", WX = "clear", RAIN = [];
     function bez(i, t) { var h0 = houses[0], h = houses[i + 1], mx = (h0.x + h.x) / 2 + ((i % 2) ? 18 : -18) * S, my = (h0.y + h.y) / 2 + 10 * S + 16 * S, ax = h0.x, ay = h0.y + 24 * S, bx = h.x, by = h.y + 22 * h.k * S, u = 1 - t; return [u * u * ax + 2 * u * t * mx + t * t * bx, u * u * ay + 2 * u * t * my + t * t * by]; }
     function buildLife() {
-      var r = rng(hash("life" + houses.length)), n = houses.length - 1; LIFE = { w: [], c: [], d: [], k: [], b: 1 };
+      var r = rng(hash("life" + houses.length)), n = houses.length - 1; LIFE = { w: [], c: [], d: [], k: [], b: 1, rw: [] };
       if (n < 1) return; var cols = ["#9a4a36", "#3b6f78", "#a8802e", "#6b4a80", "#4a7a45", "#b05a44"];
+      LIFE.rw = []; for (var ri = 0; ri < 5; ri++) LIFE.rw.push({ t: r() * 2, sp: .012 + r() * .01, col: cols[(ri + 1) % cols.length], ph: r() * 6, basket: ri % 2 === 0 });
       var okp = []; for (var pi = 0; pi < n; pi++) { var a1 = bez(pi, .2), a2 = bez(pi, .8); if (Math.hypot(a1[0] - a2[0], a1[1] - a2[1]) > 70 * S) okp.push(pi); }
       for (var i = 0; okp.length && i < Math.min(7, okp.length * 3); i++) LIFE.w.push({ path: okp[i % okp.length], t: r() * 2, sp: .011 + r() * .012, col: cols[i % cols.length], ph: r() * 6, basket: r() < .4 });
       for (var j = 0; j < Math.min(9, houses.length * 2); j++) { var h = houses[j % houses.length]; LIFE.c.push({ h: h, dx: (r() - .5) * 90 * h.k, dy: 38 + r() * 24, ph: r() * 9, sp: .25 + r() * .4, col: r() < .5 ? "#b0682e" : "#efe4cc", wing: r() < .5 ? "#8a4a1e" : "#cdbf9f" }); }
-      if (okp.length) LIFE.d.push({ path: okp[0], t: .3, sp: .03, col: "#a8763e", ph: 1 }, { path: okp[okp.length - 1], t: 1.1, sp: .022, col: "#e8dec8", ph: 2.4, spot: 1 });
+      LIFE.d.push({ ax: .56, ay: .87, rx: 60, ry: 12, sp: .35, col: "#a8763e", ph: 1 }, { ax: .24, ay: .72, rx: 38, ry: 9, sp: .5, col: "#e8dec8", ph: 2.4, spot: 1 });
       for (var q = 0; q < 4; q++) LIFE.k.push({ ph: q * 1.7, col: cols[(q + 2) % cols.length], r: 20 + q * 5, sp: .9 + q * .18, boy: q % 2 });
     }
     function drawPerson(c, x, y, f, w, t0) {
@@ -258,13 +262,14 @@
     function nearHouse(x, y) { return houses.some(function (h) { return Math.abs(x - h.x) < 64 * h.k * S && y > h.y - 56 * h.k * S - 30 * S && y < h.y + 40 * h.k * S; }); }
     function lifeItems(t0, items) {
       var key = W + "x" + houses.length; if (!LIFE || LK !== key) { LK = key; buildLife(); }
-      var f = Math.max(.75, S) * 1.7, al = NF > .3 ? 0 : Math.max(0, 1 - NF * 3.3), rain = WX === "rain";
+      var f = Math.max(.75, S) * 1.7, al = Math.max(0, 1 - NF * 8), rain = WX === "rain";
       var bx = W * (.8 + Math.sin(t0 * .04) * .02), by = H * .64; items.push({ y: by, f: function () { drawBuffalo(ctx, bx, by, f * 1.05, t0); } });
       if (al <= .02 || (!LIFE.w.length && !LIFE.c.length)) return; if (rain) al *= .0;
       if (al <= 0) return;
       LIFE.w.forEach(function (w) { var u = (w.t + t0 * w.sp) % 2, tt = .24 + .52 * (u > 1 ? 2 - u : u), d = u > 1 ? -1 : 1, q = bez(w.path, tt); if (nearHouse(q[0], q[1])) return; items.push({ y: q[1], f: function () { ctx.globalAlpha = al; drawPerson(ctx, q[0], q[1], f, { col: w.col, ph: w.ph, basket: w.basket, dir: d }, t0); ctx.globalAlpha = 1; } }); });
       LIFE.c.forEach(function (k) { var x = k.h.x + k.dx + Math.sin(t0 * k.sp + k.ph) * 14 * S, y = k.h.y + k.dy * k.h.k * S + Math.cos(t0 * k.sp * .7 + k.ph) * 4 * S; items.push({ y: y, f: function () { ctx.globalAlpha = al; drawHen(ctx, x, y, f, k, t0); ctx.globalAlpha = 1; } }); });
-      LIFE.d.forEach(function (d) { var u = (d.t + t0 * d.sp) % 2, tt = .24 + .52 * (u > 1 ? 2 - u : u), q = bez(Math.min(d.path, houses.length - 2), tt), face = u > 1 ? -1 : 1, x = q[0] + Math.sin(t0 * 1.3 + d.ph) * 6 * S, y = q[1] + 5 * S; if (houses.length > 1 && !nearHouse(x, y)) items.push({ y: y, f: function () { ctx.globalAlpha = al; drawDog(ctx, x, y, f * .85, d, t0, face); ctx.globalAlpha = 1; } }); });
+      if (ROAD) LIFE.rw.forEach(function (w) { var u = (w.t + t0 * w.sp) % 2, tt = .08 + .72 * (u > 1 ? 2 - u : u), d = u > 1 ? -1 : 1, v = 1 - tt, q = [v * v * ROAD.x0 + 2 * v * tt * ROAD.mx + tt * tt * ROAD.x1, v * v * ROAD.y0 + 2 * v * tt * ROAD.my + tt * tt * ROAD.y1]; if (nearHouse(q[0], q[1] - 8 * S)) return; items.push({ y: q[1], f: function () { ctx.globalAlpha = al; drawPerson(ctx, q[0], q[1], f * (.8 + .35 * tt), { col: w.col, ph: w.ph, basket: w.basket, dir: d }, t0); ctx.globalAlpha = 1; } }); });
+      LIFE.d.forEach(function (d) { var a = t0 * d.sp + d.ph, x = W * d.ax + Math.cos(a) * d.rx * S, y = H * d.ay + Math.sin(a) * d.ry * S, face = -Math.sin(a) >= 0 ? 1 : -1; items.push({ y: y, f: function () { ctx.globalAlpha = al; drawDog(ctx, x, y, f * .85, d, t0, face); ctx.globalAlpha = 1; } }); });
       var ax = W * .2, ay = H * .66, k0 = null;
       LIFE.k.forEach(function (k, i) { var a = t0 * k.sp * .55 + k.ph, x = ax + Math.cos(a) * k.r * S * 1.5, y = ay + Math.sin(a * 1.3) * k.r * S * .55, face = -Math.sin(a) > 0 ? 1 : -1; if (!i) k0 = [x, y]; items.push({ y: y, f: function () { ctx.globalAlpha = al; drawKid(ctx, x, y, f * .95, k, t0, face); ctx.globalAlpha = 1; } }); });
       if (k0) { var kx = k0[0] + 18 * S + Math.sin(t0 * .7) * 8 * S, ky = k0[1] - H * .3 + Math.sin(t0 * 1.1) * 6 * S; items.push({ y: 1e5, f: function () { ctx.globalAlpha = al; ctx.strokeStyle = "rgba(255,255,255,.7)"; ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(k0[0], k0[1] - 14 * f); ctx.quadraticCurveTo((k0[0] + kx) / 2 + 10 * S, (k0[1] + ky) / 2 + 20 * S, kx, ky + 10 * f * .6); ctx.stroke(); drawKite(ctx, kx, ky, f * .8, t0); ctx.globalAlpha = 1; } }); }
@@ -316,6 +321,7 @@
         ctx.font = "600 " + fs + "px Be Vietnam Pro,Inter,sans-serif"; var tw = ctx.measureText(lab).width + 14, bx = h.x - tw / 2, by = h.y + 18 * h.k * S + 4;
         var pg = ctx.createLinearGradient(0, by, 0, by + fs + 8); pg.addColorStop(0, sel ? "#f6d27a" : "#6a3a1c"); pg.addColorStop(1, sel ? "#c9972e" : "#4a2410"); ctx.fillStyle = pg; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, by, tw, fs + 8, 5) : ctx.rect(bx, by, tw, fs + 8); ctx.fill(); ctx.strokeStyle = "#d9a441"; ctx.lineWidth = 1; ctx.stroke(); ctx.fillStyle = sel ? "#4a1420" : "#f6e3b4"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(lab, h.x, by + (fs + 8) / 2 + .5);
       });
+      TREES.forEach(function (q) { if (!q.big) return; ctx.font = "600 11px Be Vietnam Pro,Inter,sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "rgba(255,244,214,.95)"; ctx.strokeStyle = "rgba(40,25,10,.7)"; ctx.lineWidth = 3; var tx = L("Cây đa đầu làng", "Village banyan", "村口榕树"); ctx.strokeText(tx, q.x, q.y + 14); ctx.fillText(tx, q.x, q.y + 14); });
       // ánh sáng hoàng hôn / đêm
       if (NF > 0) { ctx.fillStyle = "rgba(14,24,70," + NF * .75 + ")"; ctx.fillRect(0, 0, W, H); } else { var wg2 = ctx.createLinearGradient(0, 0, W, H); wg2.addColorStop(0, "rgba(255,238,190,.1)"); wg2.addColorStop(1, "rgba(60,80,40,.07)"); ctx.fillStyle = wg2; ctx.fillRect(0, 0, W, H); }
       weatherFx(t0);
