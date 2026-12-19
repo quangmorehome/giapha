@@ -154,6 +154,7 @@
       var eo = e * 1.2, ez = z0 + wh - 1 * f, lift = 5 * f, top = z0 + wh + rh, rl = e * .5;
       var eW = pj(o, -eo, eo, ez + lift), eS = pj(o, eo, eo, ez - 2 * f), eE = pj(o, eo, -eo, ez + lift), eN = pj(o, -eo, -eo, ez + lift), r1 = pj(o, -rl, 0, top), r2 = pj(o, rl, 0, top);
       c.fillStyle = "rgba(0,0,0,.28)"; quadFill(c, [pj(o, -e, e, z0 + wh), pj(o, e, e, z0 + wh), pj(o, e, e, z0 + wh - 5 * f), pj(o, -e, e, z0 + wh - 5 * f)], "rgba(0,0,0,.35)");
+      tiles(c, eE, eN, r1, r2, pal[0], pal[1], pal[2] - 12, R, f); tiles(c, eN, eW, r1, r1, pal[0], pal[1], pal[2] - 14, R, f);
       tiles(c, eW, eS, r2, r1, pal[0], pal[1], pal[2] - 4, R, f);
       var tg = c.createLinearGradient(eS[0], eS[1], r2[0], r2[1]); tiles(c, eS, eE, r2, r2, pal[0], pal[1], pal[2] + 8, R, f);
       c.strokeStyle = "rgba(20,8,0,.7)"; c.lineWidth = 1.3; c.beginPath(); c.moveTo(eW[0], eW[1]); c.quadraticCurveTo((eW[0] + eS[0]) / 2, (eW[1] + eS[1]) / 2 + 3 * f, eS[0], eS[1]); c.quadraticCurveTo((eS[0] + eE[0]) / 2, (eS[1] + eE[1]) / 2 + 3 * f, eE[0], eE[1]); c.stroke();
@@ -287,7 +288,7 @@
       c.fillStyle = "#7d7163"; c.beginPath(); c.ellipse(hx0 + 10 * f, hy0 + 3.4 * f, 3 * f, 2.6 * f, .3, 0, 6.3); c.fill(); c.fillStyle = "#1a1512"; c.beginPath(); c.ellipse(hx0 + 11.2 * f, hy0 + 2.6 * f, .55 * f, .8 * f, 0, 0, 6.3); c.fill();
       c.fillStyle = "#1a1512"; c.beginPath(); c.arc(hx0 + 4.4 * f, hy0 - .6 * f, 1 * f, 0, 6.3); c.fill(); c.fillStyle = "#e8dcc4"; c.beginPath(); c.arc(hx0 + 4.7 * f, hy0 - .9 * f, .35 * f, 0, 6.3); c.fill();
       c.fillStyle = "#3d3732"; c.beginPath(); c.moveTo(hx0 - 1 * f, hy0 - 3 * f); c.lineTo(hx0 - 7 * f, hy0 - 4.6 * f); c.lineTo(hx0 - 2 * f, hy0 + .6 * f); c.closePath(); c.fill();
-      [[-2.5, "#8a7d66", 2.2], [0, "#e8dec6", 2.7]].forEach(function (hq) { var ox = hq[0] * f; c.lineCap = "round"; c.strokeStyle = hq[1]; c.lineWidth = hq[2] * f; c.beginPath(); c.moveTo(hx0 + 1.5 * f + ox * .3, hy0 - 4 * f); c.quadraticCurveTo(hx0 - 7 * f + ox, hy0 - 5 * f, hx0 - 9 * f + ox, hy0 - 12 * f); c.stroke(); c.strokeStyle = "#4a3f2e"; c.lineWidth = hq[2] * .55 * f; c.beginPath(); c.moveTo(hx0 - 8.8 * f + ox, hy0 - 10 * f); c.quadraticCurveTo(hx0 - 9.6 * f + ox, hy0 - 13 * f, hx0 - 8 * f + ox, hy0 - 15 * f); c.stroke(); });
+      [[-6, "#bfb398", 2.4], [0, "#ede3cb", 2.8]].forEach(function (hq) { var ox = hq[0] * f; c.lineCap = "round"; c.strokeStyle = hq[1]; c.lineWidth = hq[2] * f; c.beginPath(); c.moveTo(hx0 + 1.5 * f + ox * .3, hy0 - 4 * f); c.quadraticCurveTo(hx0 - 7 * f + ox, hy0 - 5 * f, hx0 - 9 * f + ox, hy0 - 12 * f); c.stroke(); c.strokeStyle = "#4a3f2e"; c.lineWidth = hq[2] * .55 * f; c.beginPath(); c.moveTo(hx0 - 8.8 * f + ox, hy0 - 10 * f); c.quadraticCurveTo(hx0 - 9.6 * f + ox, hy0 - 13 * f, hx0 - 8 * f + ox, hy0 - 15 * f); c.stroke(); });
       c.restore();
       c.restore();
     }
