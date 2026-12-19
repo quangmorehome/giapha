@@ -2,7 +2,7 @@
 ;(function (G) {
   "use strict";
   var GP = G.GP, U = GP.ui, P = U.pages, t = U.t, esc = U.esc;
-  var ST = { root: "", mode: "all", sel: "", me: "", auto: true, full: false, sp: true, noGL: false, tod: null, todPlay: false };
+  var ST = { root: "", mode: "all", sel: "", me: "", auto: true, full: false, sp: true, noGL: false, tod: null, todPlay: false, snd: true };
   var RM = G.matchMedia && G.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function hash(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); }
@@ -275,7 +275,7 @@
         '<div class="c3-wrap" id="c3-wrap"><canvas id="c3-gl"></canvas><canvas id="c3-cv" tabindex="0" aria-label="Cây gia phả 3D"></canvas>' +
         '<div class="c3-bar"><div class="c3-seg"><button type="button" data-act="c3-mode" data-k="all" class="on">Toàn cảnh</button><button type="button" data-act="c3-mode" data-k="me">Tôi là ai</button></div>' + opts + "</div>" +
         '<div class="c3-tools"><button type="button" data-act="c3-z" data-v="0.8" aria-label="Phóng to">＋</button><button type="button" data-act="c3-z" data-v="1.25" aria-label="Thu nhỏ">−</button><button type="button" data-act="c3-reset" aria-label="Về toàn cảnh">⟲</button><button type="button" data-act="c3-fish" aria-label="Xem cá koi">🐟</button><button type="button" data-act="c3-sp" id="c3-sp" aria-label="Hiện vợ/chồng" class="on">♥</button><button type="button" data-act="c3-auto" id="c3-auto" aria-label="Tự xoay">⏸</button><button type="button" data-act="c3-full" aria-label="Toàn màn hình">⛶</button></div>' +
-        '<div class="c3-tod" id="c3-tod-w"><button type="button" class="c3-todp" id="c3-todp" data-act="c3-todp" aria-label="Chạy ngày đêm">▶</button><div class="c3-todr"><input type="range" id="c3-tod" min="0" max="24" step="0.02" value="' + todNow() + '" aria-label="Thời gian trong ngày"><div class="c3-todi"><span>🌙</span><span>🌅</span><span>☀️</span><span>🌇</span><span>🌙</span></div></div><b id="c3-tod-t">' + todFmt(todNow()) + '</b></div>' +
+        '<div class="c3-tod" id="c3-tod-w"><button type="button" class="c3-todp" id="c3-todp" data-act="c3-todp" aria-label="Chạy ngày đêm">▶</button><button type="button" class="c3-todp" id="c3-snd" data-act="c3-snd" aria-label="Âm thanh thiên nhiên" title="Âm thanh: thác, suối, dế">' + (sndPref() ? "🔊" : "🔇") + '</button><div class="c3-todr"><input type="range" id="c3-tod" min="0" max="24" step="0.02" value="' + todNow() + '" aria-label="Thời gian trong ngày"><div class="c3-todi"><span>🌙</span><span>🌅</span><span>☀️</span><span>🌇</span><span>🌙</span></div></div><b id="c3-tod-t">' + todFmt(todNow()) + '</b></div>' +
         '<div class="c3-me" id="c3-me"></div><div class="c3-card" id="c3-card"></div></div>' +
         '<p class="muted c3-leg"><span class="lg m"></span>Nam <span class="lg f"></span>Nữ <span class="lg d"></span>Đã mất · <a href="#cay-song">Xem cây phẳng</a></p>'
     };
@@ -294,7 +294,7 @@
     if (!cv.getContext || !cv.getContext("2d") && !gcv) { wrap.innerHTML = '<p class="muted">Thiết bị không hỗ trợ vẽ 3D. <a href="#cay-song">Xem cây phẳng</a></p>'; return; }
     if (!ST.noGL && gcv) { try { gl = gcv.getContext("webgl2", { antialias: true, alpha: false, powerPreference: "high-performance" }); if (gl) sc = SceneGL(cv, gcv, wrap, BD, gl); } catch (e) { if (G.console) console.warn("GL lỗi, dùng bản 2D", e); sc = null; } }
     if (!sc) { if (gcv) gcv.style.display = "none"; wrap.classList.add("c3-2d"); sc = Scene2D(cv, wrap, BD); }
-    SC = sc; SC.start(); segSync();
+    ST.snd = sndPref(); SC = sc; SC.start(); segSync();
     var tsl = document.getElementById("c3-tod"), tlb = document.getElementById("c3-tod-t"), tbt = document.getElementById("c3-todp");
     if (tsl) { tsl.value = todNow(); if (tbt) tbt.textContent = ST.todPlay ? "⏸" : "▶"; tsl.addEventListener("input", function () { ST.todPlay = false; ST.tod = parseFloat(tsl.value); if (tlb) tlb.textContent = todFmt(ST.tod); if (tbt) tbt.textContent = "▶"; }); }
     var sb = document.getElementById("c3-sp"); if (sb) sb.classList.toggle("on", ST.sp);
@@ -324,6 +324,8 @@
   U.acts["c3-x"] = function () { if (SC) { SC.select(""); if (ST.mode === "all") SC.reset(); } };
   U.acts["c3-me"] = function (el) { ST.me = el.getAttribute("data-id"); ST.mode = "me"; segSync(); meUi(); SC.select(ST.me); var pk = document.getElementById("c3-pick"); if (pk) pk.value = ST.me; };
   U.acts["c3-sp"] = function () { ST.sp = !ST.sp; ST.sel = ""; U.rerender(); };
+  function sndPref() { try { return G.localStorage.getItem("gp.c3snd") !== "0"; } catch (e) { return true; } }
+  U.acts["c3-snd"] = function (el) { var on = !(SC && SC.playing && SC.playing()); try { G.localStorage.setItem("gp.c3snd", on ? "1" : "0"); } catch (e) {} ST.snd = on; el.textContent = on ? "🔊" : "🔇"; if (SC && SC.sound) SC.sound(on); };
   U.acts["c3-todp"] = function (el) { ST.todPlay = !ST.todPlay; el.textContent = ST.todPlay ? "⏸" : "▶"; };
   U.acts["c3-auto"] = function (el) { ST.auto = !ST.auto; el.textContent = ST.auto ? "⏸" : "▶"; };
   U.acts["c3-full"] = function () { setFull(!ST.full); };
