@@ -174,6 +174,55 @@
       for (var j = 0; j < 8; j++) TREES.push({ t: "tre", sd: 1 + j % 4, x: R() * W, y: HZ + H * .08 + R() * 8, s: .5 * Math.max(.7, S) });
     }
     var CL = [[.12, .1, 1], [.5, .06, .7], [.82, .14, 1.2]], BR = [[.1, .12], [.4, .08], [.7, .16]];
+
+    // ---- đời sống: người đội nón lá đi trên đường làng, gà mổ thóc, trâu gặm cỏ
+    var LIFE = null, LK = "";
+    function bez(i, t) { var h0 = houses[0], h = houses[i + 1], mx = (h0.x + h.x) / 2 + ((i % 2) ? 18 : -18) * S, my = (h0.y + h.y) / 2 + 10 * S + 16 * S, ax = h0.x, ay = h0.y + 24 * S, bx = h.x, by = h.y + 22 * h.k * S, u = 1 - t; return [u * u * ax + 2 * u * t * mx + t * t * bx, u * u * ay + 2 * u * t * my + t * t * by]; }
+    function buildLife() {
+      var r = rng(hash("life" + houses.length)), n = houses.length - 1; LIFE = { w: [], c: [], b: null };
+      if (n < 1) return; var cols = ["#7a3b2e", "#2f5d62", "#8a6a2a", "#5b3a6b", "#3d6a3a", "#9a4d3a"];
+      for (var i = 0; i < Math.min(8, n * 2); i++) LIFE.w.push({ path: i % n, t: r(), sp: .012 + r() * .014, dir: r() < .5 ? 1 : -1, col: cols[i % cols.length], ph: r() * 6, basket: r() < .4 });
+      for (var j = 0; j < Math.min(10, houses.length * 2); j++) { var h = houses[j % houses.length]; LIFE.c.push({ h: h, dx: (r() - .5) * 90 * h.k, dy: 30 + r() * 26, ph: r() * 9, sp: .25 + r() * .4, col: r() < .5 ? "#a8642e" : "#e8dcc2" }); }
+      LIFE.b = { path: 0, t: .5, ph: 0 };
+    }
+    function drawPerson(c, x, y, f, w, t0) {
+      var sw = Math.sin(t0 * 6 + w.ph) * 2.2 * f, d = w.dir; c.save(); c.translate(x, y);
+      c.fillStyle = "rgba(0,0,0,.22)"; c.beginPath(); c.ellipse(0, 0, 5 * f, 1.8 * f, 0, 0, 6.3); c.fill();
+      c.strokeStyle = "#3a2a1c"; c.lineWidth = 1.6 * f; c.lineCap = "round"; c.beginPath(); c.moveTo(-1 * f, -6 * f); c.lineTo(-1 * f + sw, 0); c.moveTo(1 * f, -6 * f); c.lineTo(1 * f - sw, 0); c.stroke();
+      c.fillStyle = w.col; c.beginPath(); c.moveTo(-3 * f, -15 * f); c.lineTo(3 * f, -15 * f); c.lineTo(4 * f + sw * .25, -5 * f); c.lineTo(-4 * f - sw * .25, -5 * f); c.closePath(); c.fill();
+      if (w.basket) { c.strokeStyle = "#6a4a22"; c.lineWidth = 1 * f; c.beginPath(); c.moveTo(-6 * f * d, -16 * f); c.lineTo(6 * f * d, -16 * f); c.stroke(); c.fillStyle = "#b08a4a"; c.beginPath(); c.ellipse(-6 * f * d, -12 * f, 2.6 * f, 2 * f, 0, 0, 6.3); c.ellipse(6 * f * d, -12 * f, 2.6 * f, 2 * f, 0, 0, 6.3); c.fill(); }
+      c.fillStyle = "#e0b48a"; c.beginPath(); c.arc(0, -17.2 * f, 2.3 * f, 0, 6.3); c.fill();
+      c.fillStyle = "#e9d9a8"; c.strokeStyle = "#a88c52"; c.lineWidth = .6 * f; c.beginPath(); c.moveTo(-6.5 * f, -17.6 * f); c.lineTo(0, -23.5 * f); c.lineTo(6.5 * f, -17.6 * f); c.quadraticCurveTo(0, -16.2 * f, -6.5 * f, -17.6 * f); c.fill(); c.stroke();
+      c.restore();
+    }
+    function drawHen(c, x, y, f, k, t0) {
+      var peck = Math.max(0, Math.sin(t0 * 2.2 + k.ph * 3)) > .7 ? 1 : 0; c.save(); c.translate(x, y);
+      c.fillStyle = "rgba(0,0,0,.2)"; c.beginPath(); c.ellipse(0, 0, 4.5 * f, 1.5 * f, 0, 0, 6.3); c.fill();
+      c.fillStyle = k.col; c.beginPath(); c.ellipse(0, -4 * f, 4 * f, 3 * f, -.15, 0, 6.3); c.fill();
+      c.beginPath(); c.arc(3.4 * f, (-6.6 + peck * 3.2) * f, 1.7 * f, 0, 6.3); c.fill();
+      c.fillStyle = "#d9431f"; c.fillRect(3.1 * f, (-8.6 + peck * 3.2) * f, 1 * f, 1.2 * f);
+      c.fillStyle = "#e8a828"; c.beginPath(); c.moveTo(5 * f, (-6.6 + peck * 3.2) * f); c.lineTo(6.4 * f, (-6.2 + peck * 3.2) * f); c.lineTo(5 * f, (-5.9 + peck * 3.2) * f); c.fill();
+      c.strokeStyle = "#c98a2a"; c.lineWidth = .7 * f; c.beginPath(); c.moveTo(-1 * f, -1.2 * f); c.lineTo(-1 * f, 0); c.moveTo(1.4 * f, -1.2 * f); c.lineTo(1.4 * f, 0); c.stroke();
+      c.restore();
+    }
+    function drawBuffalo(c, x, y, f, t0) {
+      var hd = Math.sin(t0 * .6) > .3 ? 5 : 0, tail = Math.sin(t0 * 2) * 3 * f; c.save(); c.translate(x, y);
+      c.fillStyle = "rgba(0,0,0,.25)"; c.beginPath(); c.ellipse(0, 0, 17 * f, 4.5 * f, 0, 0, 6.3); c.fill();
+      c.strokeStyle = "#3b3633"; c.lineWidth = 3.2 * f; c.lineCap = "round"; [[-9, 0], [-4, 1], [6, 0], [11, 1]].forEach(function (q) { c.beginPath(); c.moveTo(q[0] * f, -9 * f); c.lineTo(q[0] * f, q[1] * f); c.stroke(); });
+      c.fillStyle = "#4a4541"; c.beginPath(); c.ellipse(0, -14 * f, 16 * f, 8.5 * f, 0, 0, 6.3); c.fill();
+      c.beginPath(); c.moveTo(-15 * f, -16 * f); c.quadraticCurveTo(-21 * f, -12 * f + tail, -19 * f, -4 * f + tail); c.lineWidth = 1.4 * f; c.strokeStyle = "#3b3633"; c.stroke();
+      c.fillStyle = "#4a4541"; c.beginPath(); c.ellipse(16 * f, (-10 + hd) * f, 5.4 * f, 3.6 * f, .4, 0, 6.3); c.fill();
+      c.strokeStyle = "#d8cdb5"; c.lineWidth = 1.7 * f; c.beginPath(); c.moveTo(13 * f, (-15 + hd) * f); c.quadraticCurveTo(7 * f, (-22 + hd) * f, 12 * f, (-23 + hd) * f); c.moveTo(16 * f, (-15 + hd) * f); c.quadraticCurveTo(22 * f, (-22 + hd) * f, 18 * f, (-24 + hd) * f); c.stroke();
+      c.restore();
+    }
+    function lifeItems(t0, items) {
+      var key = W + "x" + houses.length; if (!LIFE || LK !== key) { LK = key; buildLife(); } if (!LIFE.w.length && !LIFE.c.length) return;
+      var f = Math.max(.75, S) * 1.7, al = Math.max(0, 1 - NF * 1.6);
+      if (al <= 0) return;
+      LIFE.w.forEach(function (w) { var u = (w.t + t0 * w.sp * w.dir) % 2; if (u < 0) u += 2; var tt = u > 1 ? 2 - u : u; w.dir = (u > 1) ? -Math.abs(w.dir) : Math.abs(w.dir); var q = bez(w.path, tt), d = (u > 1) ? -1 : 1; items.push({ y: q[1], f: function () { ctx.globalAlpha = al; drawPerson(ctx, q[0], q[1], f, { col: w.col, ph: w.ph, basket: w.basket, dir: d }, t0); ctx.globalAlpha = 1; } }); });
+      LIFE.c.forEach(function (k) { var x = k.h.x + k.dx + Math.sin(t0 * k.sp + k.ph) * 14 * S, y = k.h.y + k.dy * k.h.k * S + Math.cos(t0 * k.sp * .7 + k.ph) * 4 * S; items.push({ y: y, f: function () { ctx.globalAlpha = al; drawHen(ctx, x, y, f, k, t0); ctx.globalAlpha = 1; } }); });
+      var b = LIFE.b; if (houses.length > 1) { var bx = W * (.8 + Math.sin(t0 * .04) * .02), by = H * .64; items.push({ y: by, f: function () { ctx.globalAlpha = al; drawBuffalo(ctx, bx, by, f * 1.05, t0); ctx.globalAlpha = 1; } }); }
+    }
     function draw(ts) {
       if (!RM && document.hidden) { ST.raf = requestAnimationFrame(draw); return; } ST.lt = ts;
       var t0 = ts / 1000; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H);
@@ -200,6 +249,7 @@
         // khói bếp / khói hương
         var sx = sp.t1.r2[0] - sp.ox + h.x - 6 * k, sy = sp.t1.r2[1] - sp.oy + h.y; for (var q = 0; q < 6; q++) { var ph = ((t0 * .25 + q / 6 + h.gx * .13) % 1), px = sx + Math.sin(ph * 6 + q) * 4 * k + ph * 14 * k, py = sy - ph * 46 * k, r = (3 + ph * 9) * k; var sg = ctx.createRadialGradient(px, py, 0, px, py, r); sg.addColorStop(0, "rgba(235,235,235," + (.38 * (1 - ph)) + ")"); sg.addColorStop(1, "rgba(235,235,235,0)"); ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(px, py, r, 0, 7); ctx.fill(); }
       } }); });
+      lifeItems(t0, items);
       items.sort(function (a, b) { return a.y - b.y; }).forEach(function (o) { o.f(); });
       houses.forEach(function (h, i) { var sel = i === ST.sel + 1;
         // bảng tên chi
@@ -215,9 +265,43 @@
     function pick(e) { var r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, best = -2, bd = 1e9; houses.forEach(function (h, i) { var d = Math.hypot((x - h.x) / (50 * h.k * S), (y - (h.y - 20 * h.k * S)) / (48 * h.k * S)); if (d < 1 && d < bd) { bd = d; best = i - 1; } }); return best; }
     cv.onclick = function (e) { var i = pick(e); if (i === -2) return; ST.sel = i; card(i); };
     cv.onpointermove = function (e) { var i = pick(e); ST.hov = i; cv.style.cursor = i === -2 ? "default" : "pointer"; };
+
+    // ---- âm thanh làng quê: ngày chim hót + gió nhẹ; đêm dế + chuông chùa xa
+    var SN = { ac: null, tm: 0, on: false, nt: 0, bt: 0 }, wrapEl = cv.parentNode, sb = document.createElement("button");
+    function prefOn() { try { return G.localStorage.getItem("gp.lhsnd") !== "0"; } catch (e) { return true; } }
+    sb.type = "button"; sb.className = "lh-snd"; sb.setAttribute("aria-label", L("Âm thanh làng quê", "Village sounds", "乡村声音")); sb.textContent = "🔇"; wrapEl.appendChild(sb);
+    function snBuild() {
+      var A = G.AudioContext || G.webkitAudioContext; if (!A) return false; var ac = SN.ac = new A(), sr = ac.sampleRate, i, l = 0, nb = ac.createBuffer(1, sr * 3, sr), d = nb.getChannelData(0);
+      for (i = 0; i < d.length; i++) { l = (l + .02 * (Math.random() * 2 - 1)) / 1.02; d[i] = l * 3.5; }
+      function gain(v) { var g = ac.createGain(); g.gain.value = v; return g; }
+      function filt(t, f, q) { var x = ac.createBiquadFilter(); x.type = t; x.frequency.value = f; x.Q.value = q || .7; return x; }
+      SN.m = gain(0); SN.m.connect(ac.destination); SN.dg = gain(0); SN.dg.connect(SN.m); SN.ng = gain(0); SN.ng.connect(SN.m);
+      var ns = ac.createBufferSource(); ns.buffer = nb; ns.loop = true; ns.start(); var wf = filt("lowpass", 520, .3), wg = gain(.16), lf = ac.createOscillator(), lg = gain(.07); ns.connect(wf); wf.connect(wg); wg.connect(SN.dg); wg.connect(SN.ng); lf.frequency.value = .11; lf.connect(lg); lg.connect(wg.gain); lf.start();
+      var cb = filt("bandpass", 4300, 1.1), dl = ac.createDelay(.5), fb = gain(.28), dlp = filt("lowpass", 3800, .5), dw = gain(.45);
+      cb.connect(SN.ng); cb.connect(dl); dl.delayTime.value = .17; dl.connect(dlp); dlp.connect(fb); fb.connect(dl); dlp.connect(dw); dw.connect(SN.ng);
+      SN.cr = [3800, 4100, 4400, 4700, 5000, 4250].map(function (fq) { var o = ac.createOscillator(), g = gain(0); o.type = "square"; o.frequency.value = fq; o.connect(g); g.connect(cb); o.start(); return { g: g.gain, o: o.frequency, t: ac.currentTime + Math.random() * 6, f: fq }; });
+      SN.bn = ac.createGain(); SN.bn.gain.value = 1; SN.bn.connect(SN.ng); return true;
+    }
+    function snSched() {
+      var ac = SN.ac; if (!ac || ac.state !== "running") return; var n0 = ac.currentTime, v, i;
+      if (SN.nt < n0) SN.nt = n0 + Math.random() * 2;
+      while (SN.nt < n0 + 3) { // chim: một tổ tiếng hót luyến lên xuống
+        var t = SN.nt, notes = 3 + (Math.random() * 4 | 0), base = 2300 + Math.random() * 1800, k;
+        for (k = 0; k < notes; k++) { var o = ac.createOscillator(), g = ac.createGain(), f0 = base * (.85 + Math.random() * .4), du = .06 + Math.random() * .09; o.type = "sine"; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f0 * (Math.random() < .5 ? 1.35 : .72), t + du); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.045, t + .012); g.gain.exponentialRampToValueAtTime(.0005, t + du + .02); o.connect(g); g.connect(SN.dg); o.start(t); o.stop(t + du + .04); t += du + .05 + Math.random() * .08; }
+        SN.nt = t + 2.5 + Math.random() * 6;
+      }
+      SN.cr.forEach(function (c) { while (c.t < n0 + 2.4) { if (c.t < n0) c.t = n0; var t = c.t, calls = 1 + (Math.random() * 3 | 0), q, kk, base = c.f * (.98 + Math.random() * .04), amp = .004 + Math.random() * .006; for (q = 0; q < calls; q++) { var np = 4 + (Math.random() * 3 | 0); for (kk = 0; kk < np; kk++) { c.o.setValueAtTime(base, t); c.g.setValueAtTime(0, t); c.g.linearRampToValueAtTime(amp, t + .009); c.g.linearRampToValueAtTime(amp * .35, t + .016); c.g.linearRampToValueAtTime(0, t + .024); t += .031; } t += .22 + Math.random() * .08; } c.g.setValueAtTime(0, t); c.t = t + 1.5 + Math.random() * 4.5; } });
+      if (NF > .3) { if (SN.bt < n0) SN.bt = n0 + 6; while (SN.bt < n0 + 3) { var bt = SN.bt; [1, 2.01, 2.76, 5.4].forEach(function (m, j) { var o = ac.createOscillator(), g = ac.createGain(); o.type = "sine"; o.frequency.value = 196 * m; g.gain.setValueAtTime(0, bt); g.gain.linearRampToValueAtTime(.05 / (1 + j * .9), bt + .01); g.gain.exponentialRampToValueAtTime(.0003, bt + 6 - j); o.connect(g); g.connect(SN.bn); o.start(bt); o.stop(bt + 6.2); }); SN.bt = bt + 28 + Math.random() * 20; } }
+    }
+    function snLevel() { var ac = SN.ac; if (!ac) return; var tc = ac.currentTime, n = NF > .3 ? 1 : 0; SN.m.gain.setTargetAtTime(SN.on ? .6 : 0, tc, .4); SN.dg.gain.setTargetAtTime(1 - n, tc, 1); SN.ng.gain.setTargetAtTime(n * 3.2, tc, 1); }
+    function snOn(on) { SN.on = !!on; sb.textContent = on ? "🔊" : "🔇"; if (on) { try { if (!SN.ac && !snBuild()) return; if (SN.ac.state === "suspended") SN.ac.resume(); if (!SN.tm) SN.tm = setInterval(snSched, 500); snSched(); } catch (e) {} } snLevel(); }
+    function snStop() { SN.on = false; if (SN.tm) { clearInterval(SN.tm); SN.tm = 0; } if (SN.ac) { try { SN.ac.close(); } catch (e) {} SN.ac = null; } }
+    sb.onclick = function (e) { e.stopPropagation(); var on = !SN.on; try { G.localStorage.setItem("gp.lhsnd", on ? "1" : "0"); } catch (x) {} snOn(on); };
+    cv.addEventListener("pointerdown", function () { if (!SN.on && prefOn()) snOn(true); }, { passive: true });
+    document.addEventListener("visibilitychange", function () { if (!SN.ac) return; if (document.hidden) SN.ac.suspend(); else if (SN.on) SN.ac.resume(); });
     layout(); ST.drawn = 0; card(-1); ST.raf = requestAnimationFrame(draw);
     G.addEventListener("resize", function () { if (cv.isConnected) layout(); });
-    var chk = setInterval(function () { if (!cv.isConnected) { cancelAnimationFrame(ST.raf); clearInterval(chk); } }, 1500);
+    var chk = setInterval(function () { if (!cv.isConnected) { cancelAnimationFrame(ST.raf); clearInterval(chk); snStop(); } }, 1500);
   }
   function toHub(id, key) { var H = U.HUBS && U.HUBS["coi-nguon"]; if (!H) return; if (!H.members.some(function (m) { return m[0] === id; })) H.members.push([id, key]); U.HUB_OF[id] = "coi-nguon"; U.navMap[id] = "coi-nguon"; U.hubWrap(id); }
   GP.mods = GP.mods || {};
