@@ -23,4 +23,12 @@ header.top .who:has(details[open]) .loginform{position:static!important;width:10
 header.top .who:has(details[open]) .loginform *{max-width:100%;box-sizing:border-box}
 }
 @media (max-width:430px){header.top .who.cloudbar details.cloudlogin:not([open]){display:flex}header.top .who.cloudbar .loginbtn{width:100%;justify-content:center;box-sizing:border-box}}
+/* Điện thoại: tiêu đề trang gọn lại để nhường chỗ cho nội dung chính */
+@media (max-width:520px){
+.pg-hero{padding:10px 14px!important;min-height:0!important;gap:10px!important}
+.pg-hero .pg-sub{display:none}
+.pg-hero .pg-ico{font-size:1.5rem!important}
+.pg-hero h1{font-size:1.25rem!important;margin:0!important}
+.pg-hero .pg-orn{display:none}
+}
 /*ENDCSS:theme*/
