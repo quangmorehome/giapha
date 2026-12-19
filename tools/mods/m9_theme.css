@@ -11,7 +11,6 @@ header.top .brand img{margin-block:4px}
 header.top .who.cloudbar{flex:1 1 100%;order:5;padding-top:6px!important;padding-bottom:4px!important;min-width:0}
 header.top .who.cloudbar .who-name{min-width:0;flex:1 1 0}
 header.top .who.cloudbar .who-name b{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-header.top .who.cloudbar:has(details){flex:0 0 auto}
 }
 /* Menu điện thoại: mục đang chọn/hover luôn đọc được ở mọi theme */
 .ms-l a[aria-current=page]{color:var(--fg)!important;font-weight:700}
@@ -23,4 +22,5 @@ header.top .who:has(details[open]) details{flex:1 1 100%;min-width:0}
 header.top .who:has(details[open]) .loginform{position:static!important;width:100%!important;max-width:100%;box-sizing:border-box;margin-top:8px}
 header.top .who:has(details[open]) .loginform *{max-width:100%;box-sizing:border-box}
 }
+@media (max-width:430px){header.top .who.cloudbar details.cloudlogin:not([open]){display:flex}header.top .who.cloudbar .loginbtn{width:100%;justify-content:center;box-sizing:border-box}}
 /*ENDCSS:theme*/
