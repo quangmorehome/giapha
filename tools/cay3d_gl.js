@@ -1148,29 +1148,31 @@ SRC.skyFS = "#version 300 es\nprecision highp float;\n" + SKYFN + "in vec2 vUv;o
       function lfo(f, depth, target) { var o = ac.createOscillator(), g = gain(depth); o.frequency.value = f; o.connect(g); g.connect(target); o.start(); }
       SND.m = gain(0); SND.m.connect(ac.destination);
       var dg = SND.dg = gain(0); dg.connect(SND.m); var ng = SND.ng = gain(0); ng.connect(SND.m);
-      // thác: tiếng ù rộng + xì nước
-      var f1 = filt("lowpass", 1100, .5), g1 = gain(.55); src(brown).connect(f1); f1.connect(g1); g1.connect(dg); lfo(.13, .12, g1.gain);
-      var f2 = filt("bandpass", 3200, .5), g2 = gain(.1); src(white).connect(f2); f2.connect(g2); g2.connect(dg); lfo(.21, .03, g2.gain);
       // suối róc rách: dải lọc trượt tần số nhanh
-      [[1100, 7, 3.1, 380, .05], [1900, 9, 4.7, 520, .04], [2800, 11, 6.3, 700, .03]].forEach(function (c) { var f = filt("bandpass", c[0], c[1]), g = gain(c[4]); src(white).connect(f); f.connect(g); g.connect(dg); lfo(c[2], c[3], f.frequency); lfo(c[2] * 1.9, c[3] * .5, f.frequency); });
-      // dế: vài giọng, mỗi giọng chuỗi xung ngắn ở ~4–5.4kHz
-      SND.cr = [4350, 4700, 5050, 5400, 3900].map(function (fq) { var o = ac.createOscillator(), g = gain(0); o.type = "sine"; o.frequency.value = fq; o.connect(g); g.connect(ng); o.start(); return { g: g.gain, t: ac.currentTime + Math.random() * 1.5, f: fq }; });
+      [[1000, 6, 2.3, 300, .11], [1700, 8, 3.7, 450, .09], [2600, 10, 5.3, 650, .06], [3600, 12, 7.1, 800, .035]].forEach(function (c) { var f = filt("bandpass", c[0], c[1]), g = gain(c[4]); src(white).connect(f); f.connect(g); g.connect(dg); lfo(c[2], c[3], f.frequency); lfo(c[2] * 1.9, c[3] * .5, f.frequency); });
+      // dế: vài giọng thưa, mỗi lần kêu vài tiếng "rit-rit" mềm, cách quãng không đều
+      var cb = filt("bandpass", 4600, .7), cm = gain(1); cb.connect(cm); cm.connect(ng);
+      SND.cr = [4200, 4550, 4900, 5300].map(function (fq) { var o = ac.createOscillator(), g = gain(0); o.type = "sine"; o.frequency.value = fq; o.connect(g); g.connect(cb); o.start(); lfo(.7 + Math.random() * .5, fq * .004, o.frequency); return { g: g.gain, o: o.frequency, t: ac.currentTime + Math.random() * 4, f: fq }; });
       return true;
     }
     function sndSched() {
       var ac = SND.ac; if (!ac || ac.state !== "running") return; var now0 = ac.currentTime;
       SND.cr.forEach(function (v) {
-        while (v.t < now0 + 1.6) {
+        while (v.t < now0 + 2.2) {
           if (v.t < now0) v.t = now0;
-          var pulses = 3 + (Math.random() * 3 | 0), gap = .052 + Math.random() * .02, k, t = v.t;
-          for (k = 0; k < pulses; k++) { v.g.setValueAtTime(0, t); v.g.linearRampToValueAtTime(.05, t + .008); v.g.linearRampToValueAtTime(.032, t + .024); v.g.linearRampToValueAtTime(0, t + .036); t += gap; }
-          v.t = t + .25 + Math.random() * 1.1;
+          var t = v.t, calls = 2 + (Math.random() * 3 | 0), c, k, base = v.f * (.97 + Math.random() * .06), amp = .008 + Math.random() * .01;
+          for (c = 0; c < calls; c++) {
+            var np = 3 + (Math.random() * 2 | 0);
+            for (k = 0; k < np; k++) { v.o.setValueAtTime(base * (1 + k * .004), t); v.g.setValueAtTime(0, t); v.g.linearRampToValueAtTime(amp * (1 - k * .08), t + .006); v.g.exponentialRampToValueAtTime(.0005, t + .02); t += .026 + Math.random() * .004; }
+            t += .1 + Math.random() * .06;
+          }
+          v.g.setValueAtTime(0, t); v.t = t + 1.2 + Math.random() * 2.8;
         }
       });
     }
     function sndLevel() {
       var ac = SND.ac; if (!ac) return; var n = TD.night, tc = ac.currentTime;
-      SND.m.gain.setTargetAtTime(SND.on ? .55 : 0, tc, .35); SND.dg.gain.setTargetAtTime(Math.pow(1 - n, 1.3), tc, .8); SND.ng.gain.setTargetAtTime(Math.pow(n, 1.3) * 1.2, tc, .8);
+      SND.m.gain.setTargetAtTime(SND.on ? .55 : 0, tc, .35); SND.dg.gain.setTargetAtTime(Math.pow(1 - n, 1.3) * 2, tc, .8); SND.ng.gain.setTargetAtTime(Math.pow(n, 1.3) * 3.2, tc, .8);
     }
     function sndOn(on) {
       SND.on = !!on;
