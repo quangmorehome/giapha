@@ -9,4 +9,5 @@
 .lh-tod{position:absolute;left:10px;bottom:10px;display:flex;gap:2px;padding:3px;border-radius:22px;background:rgba(40,22,14,.72);border:1px solid rgba(255,214,120,.55)}
 .lh-tod button{width:34px;height:34px;border-radius:50%;border:0;background:transparent;font-size:16px;line-height:1;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center}
 .lh-tod button[aria-pressed=true]{background:rgba(255,214,120,.38);box-shadow:0 0 0 1px rgba(255,214,120,.8) inset}
+.lh-wx{bottom:auto;top:10px}
 /*ENDCSS:lang*/
