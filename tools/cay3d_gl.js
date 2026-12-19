@@ -1152,8 +1152,9 @@ SRC.skyFS = "#version 300 es\nprecision highp float;\n" + SKYFN + "in vec2 vUv;o
       var f1 = filt("lowpass", 650, .3), hp = filt("highpass", 120, .5), g1 = gain(.22); src(brown).connect(f1); f1.connect(hp); hp.connect(g1); g1.connect(dg); lfo(.19, .05, g1.gain);
       var f3 = filt("lowpass", 2400, .2), g3 = gain(.012); src(white).connect(f3); f3.connect(g3); g3.connect(dg); lfo(.31, .005, g3.gain);
       // dế: vài giọng thưa, mỗi lần kêu vài tiếng "rit-rit" mềm, cách quãng không đều
-      var cb = filt("bandpass", 4600, .7), cm = gain(1); cb.connect(cm); cm.connect(ng);
-      SND.cr = [4200, 4550, 4900, 5300].map(function (fq) { var o = ac.createOscillator(), g = gain(0); o.type = "sine"; o.frequency.value = fq; o.connect(g); g.connect(cb); o.start(); lfo(.7 + Math.random() * .5, fq * .004, o.frequency); return { g: g.gain, o: o.frequency, t: ac.currentTime + Math.random() * 4, f: fq }; });
+      var cb = filt("bandpass", 4300, 1.1), cm = gain(1), dl = ac.createDelay(.5), fb = gain(.28), dlp = filt("lowpass", 3800, .5), dw = gain(.45);
+      cb.connect(cm); cm.connect(ng); cb.connect(dl); dl.delayTime.value = .17; dl.connect(dlp); dlp.connect(fb); fb.connect(dl); dlp.connect(dw); dw.connect(ng);
+      SND.cr = [3800, 4100, 4400, 4700, 5000, 4250].map(function (fq) { var o = ac.createOscillator(), g = gain(0); o.type = "square"; o.frequency.value = fq; o.connect(g); g.connect(cb); o.start(); lfo(.5 + Math.random() * .6, fq * .006, o.frequency); return { g: g.gain, o: o.frequency, t: ac.currentTime + Math.random() * 6, f: fq }; });
       return true;
     }
     function sndSched() {
@@ -1163,18 +1164,18 @@ SRC.skyFS = "#version 300 es\nprecision highp float;\n" + SKYFN + "in vec2 vUv;o
         var bt = SND.bt, o = ac.createOscillator(), g = ac.createGain(), f0 = 380 + Math.random() * 900, dur = .03 + Math.random() * .05;
         o.type = "sine"; o.frequency.setValueAtTime(f0, bt); o.frequency.exponentialRampToValueAtTime(f0 * (1.6 + Math.random() * .9), bt + dur);
         g.gain.setValueAtTime(0, bt); g.gain.linearRampToValueAtTime(.02 + Math.random() * .035, bt + .006); g.gain.exponentialRampToValueAtTime(.0004, bt + dur + .03);
-        o.connect(g); g.connect(SND.dg); o.start(bt); o.stop(bt + dur + .05); SND.bt = bt + .02 + Math.random() * .09;
+        o.connect(g); g.connect(SND.dg); o.start(bt); o.stop(bt + dur + .05); SND.bt = bt + .08 + Math.random() * .34;
       }
       SND.cr.forEach(function (v) {
-        while (v.t < now0 + 2.2) {
+        while (v.t < now0 + 2.4) {
           if (v.t < now0) v.t = now0;
-          var t = v.t, calls = 2 + (Math.random() * 3 | 0), c, k, base = v.f * (.97 + Math.random() * .06), amp = .008 + Math.random() * .01;
+          var t = v.t, calls = 1 + (Math.random() * 3 | 0), c, k, base = v.f * (.98 + Math.random() * .04), amp = .004 + Math.random() * .006;
           for (c = 0; c < calls; c++) {
-            var np = 3 + (Math.random() * 2 | 0);
-            for (k = 0; k < np; k++) { v.o.setValueAtTime(base * (1 + k * .004), t); v.g.setValueAtTime(0, t); v.g.linearRampToValueAtTime(amp * (1 - k * .08), t + .006); v.g.exponentialRampToValueAtTime(.0005, t + .02); t += .026 + Math.random() * .004; }
-            t += .1 + Math.random() * .06;
+            var np = 4 + (Math.random() * 3 | 0);
+            for (k = 0; k < np; k++) { v.o.setValueAtTime(base, t); v.g.setValueAtTime(0, t); v.g.linearRampToValueAtTime(amp, t + .009); v.g.linearRampToValueAtTime(amp * .35, t + .016); v.g.linearRampToValueAtTime(0, t + .024); t += .031; }
+            t += .22 + Math.random() * .08;
           }
-          v.g.setValueAtTime(0, t); v.t = t + 1.2 + Math.random() * 2.8;
+          v.g.setValueAtTime(0, t); v.t = t + 1.5 + Math.random() * 4.5;
         }
       });
     }
