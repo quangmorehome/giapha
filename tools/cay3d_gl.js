@@ -328,9 +328,9 @@ SRC.skyFS = "#version 300 es\nprecision highp float;\n" + SKYFN + "in vec2 vUv;o
   "void main(){vec3 p=aP+vec3(sin(uTime*.31+aPh*6.),sin(uTime*.47+aPh*9.)*.6,cos(uTime*.37+aPh*5.))*.55;gl_Position=uVP*vec4(p,1.);float d=length(uCam-p);gl_PointSize=clamp(uPx*(.07+.05*fract(aPh*7.))/d*10.,1.5,14.);vA=.35+.65*(.5+.5*sin(uTime*1.7+aPh*40.));}";
   SRC.ptFS = "#version 300 es\nprecision highp float;in float vA;out vec4 o;uniform float uPA;void main(){vec2 c=gl_PointCoord*2.-1.;float g=exp(-dot(c,c)*3.2)*vA*uPA;o=vec4(vec3(1.,.9,.5)*g,g);}";
   SRC.ffVS = "#version 300 es\nlayout(location=0) in vec3 aP;layout(location=1) in float aPh;uniform mat4 uVP;uniform float uTime;uniform float uPx;uniform vec3 uCam;out float vA;\n" +
-  "void main(){float h=aPh;vec3 p=aP+vec3(sin(uTime*(.17+.12*fract(h*5.))+h*6.)*1.4+sin(uTime*.61+h*11.)*.25,sin(uTime*.43+h*9.)*.5,cos(uTime*(.15+.1*fract(h*7.))+h*5.)*1.4+cos(uTime*.53+h*13.)*.25);gl_Position=uVP*vec4(p,1.);float d=length(uCam-p);gl_PointSize=clamp(uPx*(.16+.08*fract(h*3.))/d*10.,2.,22.);\n" +
+  "void main(){float h=aPh;vec3 p=aP+vec3(sin(uTime*(.17+.12*fract(h*5.))+h*6.)*1.4+sin(uTime*.61+h*11.)*.25,sin(uTime*.43+h*9.)*.5,cos(uTime*(.15+.1*fract(h*7.))+h*5.)*1.4+cos(uTime*.53+h*13.)*.25);gl_Position=uVP*vec4(p,1.);float d=length(uCam-p);gl_PointSize=clamp(uPx*(.8+.5*fract(h*3.))/d*320.,10.,44.);\n" +
   "float f=.8+fract(h*13.)*.9;float b=smoothstep(.35,.9,sin(uTime*f+h*50.));b*=.55+.45*smoothstep(-.2,.6,sin(uTime*(f*2.7)+h*30.));vA=b;}";
-  SRC.ffFS = "#version 300 es\nprecision highp float;in float vA;out vec4 o;uniform float uPA;void main(){vec2 c=gl_PointCoord*2.-1.;float r=dot(c,c);float g=(exp(-r*3.5)*.8+exp(-r*18.)*.9)*vA*uPA;o=vec4(mix(vec3(.4,1.,.18),vec3(.88,1.,.55),exp(-r*10.)),g);}";
+  SRC.ffFS = "#version 300 es\nprecision highp float;in float vA;out vec4 o;uniform float uPA;void main(){vec2 c=gl_PointCoord*2.-1.;float r=dot(c,c);float g=(exp(-r*3.)*.9+exp(-r*14.)*1.2)*vA*uPA;o=vec4(mix(vec3(.4,1.,.18),vec3(.88,1.,.55),exp(-r*10.)),g);}";
   SRC.shVS = "#version 300 es\nlayout(location=0) in vec3 aP;uniform mat4 uLVP;void main(){gl_Position=uLVP*vec4(aP,1.);}";
   SRC.shFS = "#version 300 es\nprecision highp float;out vec4 o;void main(){o=vec4(1.);}";
   SRC.shLVS = "#version 300 es\nlayout(location=0) in vec3 aP;layout(location=2) in vec2 aUV;uniform mat4 uLVP;out vec2 vUV;void main(){vUV=aUV;gl_Position=uLVP*vec4(aP,1.);}";
@@ -694,7 +694,7 @@ SRC.skyFS = "#version 300 es\nprecision highp float;\n" + SKYFN + "in vec2 vUv;o
     // hạt sáng
     var pp = [], rp = rnd(99); for (var pI = 0; pI < 90; pI++) { var pa = rp() * 6.28, pr = rp() * (B.R + 4); pp.push(Math.cos(pa) * pr, B.gy + .3 + rp() * (B.maxD * B.dy + 3), Math.sin(pa) * pr, rp()); }
     // đom đóm xanh (chỉ hiện ban đêm)
-    var fp = [], rf = rnd(7), fN = 72; for (var fI = 0; fI < fN; fI++) { var fa = rf() * 6.28, fr = 2 + Math.sqrt(rf()) * (B.R + 7); fp.push(Math.cos(fa) * fr, B.gy + .25 + rf() * rf() * 4.6, Math.sin(fa) * fr, rf()); }
+    var fp = [], rf = rnd(7), fN = 110; for (var fI = 0; fI < fN; fI++) { var fa = rf() * 6.28, fr = 2 + Math.sqrt(rf()) * (B.R + 3); fp.push(Math.cos(fa) * fr, B.gy + .25 + rf() * rf() * 4.6, Math.sin(fa) * fr, rf()); }
     M.ff = { vao: gl.createVertexArray() }; gl.bindVertexArray(M.ff.vao); M.ff.vb = vbo(new Float32Array(fp)); attr(0, 3, 4, 0); attr(1, 1, 4, 3); M.ff.n = fN;
     M.pt = { vao: gl.createVertexArray() }; gl.bindVertexArray(M.pt.vao); M.pt.vb = vbo(new Float32Array(pp)); attr(0, 3, 4, 0); attr(1, 1, 4, 3); M.pt.n = 90;
     // cỏ + hoa
@@ -1079,7 +1079,7 @@ SRC.skyFS = "#version 300 es\nprecision highp float;\n" + SKYFN + "in vec2 vUv;o
       p = progs.halo; gl.useProgram(p); gl.uniformMatrix4fv(u(p, "uVP"), false, VP); gl.uniform3fv(u(p, "uR"), basis.r); gl.uniform3fv(u(p, "uU"), basis.u); gl.uniform1f(u(p, "uSel"), selIx); gl.uniform1f(u(p, "uHov"), hovIx); gl.uniform1f(u(p, "uScale"), 2.1); gl.bindVertexArray(M.pl.vao); gl.drawElements(gl.TRIANGLES, M.pl.n, gl.UNSIGNED_INT, 0);
       gl.enable(gl.DEPTH_TEST);
       p = progs.pt; gl.useProgram(p); gl.uniformMatrix4fv(u(p, "uVP"), false, VP); gl.uniform1f(u(p, "uTime"), now); gl.uniform1f(u(p, "uPx"), gcv.height / 700); gl.uniform1f(u(p, "uPA"), .22 + .9 * TD.night); gl.uniform3f(u(p, "uCam"), eye[0], eye[1], eye[2]); gl.bindVertexArray(M.pt.vao); gl.drawArrays(gl.POINTS, 0, M.pt.n);
-      if (TD.night > .3) { p = progs.ff; gl.useProgram(p); gl.uniformMatrix4fv(u(p, "uVP"), false, VP); gl.uniform1f(u(p, "uTime"), now); gl.uniform1f(u(p, "uPx"), gcv.height / 700); gl.uniform1f(u(p, "uPA"), Math.min(1, (TD.night - .3) / .5)); gl.uniform3f(u(p, "uCam"), eye[0], eye[1], eye[2]); gl.bindVertexArray(M.ff.vao); gl.drawArrays(gl.POINTS, 0, M.ff.n); }
+      if (TD.night > .12) { p = progs.ff; gl.useProgram(p); gl.uniformMatrix4fv(u(p, "uVP"), false, VP); gl.uniform1f(u(p, "uTime"), now); gl.uniform1f(u(p, "uPx"), gcv.height / 700); gl.uniform1f(u(p, "uPA"), Math.min(1, (TD.night - .12) / .35)); gl.uniform3f(u(p, "uCam"), eye[0], eye[1], eye[2]); gl.bindVertexArray(M.ff.vao); gl.drawArrays(gl.POINTS, 0, M.ff.n); }
       gl.depthMask(true); gl.disable(gl.BLEND);
     }
     function short2(s) { s = String(s || ""); var w = s.split(/\s+/); if (w.length > 2) s = w.slice(-2).join(" "); return s.length > 15 ? s.slice(0, 14) + "…" : s; }
