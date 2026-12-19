@@ -13,4 +13,7 @@ header.top .who.cloudbar .who-name{min-width:0;flex:1 1 0}
 header.top .who.cloudbar .who-name b{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 header.top .who.cloudbar:has(details){flex:0 0 auto}
 }
+/* Menu điện thoại: mục đang chọn/hover luôn đọc được ở mọi theme */
+.ms-l a[aria-current=page]{color:var(--fg)!important;font-weight:700}
+@media(hover:hover){.ms-l a:hover{color:var(--fg)!important}}
 /*ENDCSS:theme*/
