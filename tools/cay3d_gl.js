@@ -328,8 +328,8 @@ SRC.skyFS = "#version 300 es\nprecision highp float;\n" + SKYFN + "in vec2 vUv;o
   "void main(){vec3 p=aP+vec3(sin(uTime*.31+aPh*6.),sin(uTime*.47+aPh*9.)*.6,cos(uTime*.37+aPh*5.))*.55;gl_Position=uVP*vec4(p,1.);float d=length(uCam-p);gl_PointSize=clamp(uPx*(.07+.05*fract(aPh*7.))/d*10.,1.5,14.);vA=.35+.65*(.5+.5*sin(uTime*1.7+aPh*40.));}";
   SRC.ptFS = "#version 300 es\nprecision highp float;in float vA;out vec4 o;uniform float uPA;void main(){vec2 c=gl_PointCoord*2.-1.;float g=exp(-dot(c,c)*3.2)*vA*uPA;o=vec4(vec3(1.,.9,.5)*g,g);}";
   SRC.ffVS = "#version 300 es\nlayout(location=0) in vec3 aP;layout(location=1) in float aPh;uniform mat4 uVP;uniform float uTime;uniform float uPx;uniform vec3 uCam;out float vA;\n" +
-  "void main(){float h=aPh;vec3 p=aP+vec3(sin(uTime*(.17+.12*fract(h*5.))+h*6.)*1.4+sin(uTime*.61+h*11.)*.25,sin(uTime*.43+h*9.)*.5,cos(uTime*(.15+.1*fract(h*7.))+h*5.)*1.4+cos(uTime*.53+h*13.)*.25);gl_Position=uVP*vec4(p,1.);float d=length(uCam-p);gl_PointSize=clamp(uPx*(.8+.5*fract(h*3.))/d*320.,10.,44.);\n" +
-  "float f=.8+fract(h*13.)*.9;float b=smoothstep(.35,.9,sin(uTime*f+h*50.));b*=.55+.45*smoothstep(-.2,.6,sin(uTime*(f*2.7)+h*30.));vA=b;}";
+  "void main(){float h=aPh;float t=uTime;float sp=.35+.35*fract(h*7.);vec3 p=aP+vec3(sin(t*sp+h*6.)*2.6+sin(t*sp*2.3+h*17.)*.8,sin(t*.5+h*9.)*.7+sin(t*1.9+h*21.)*.12,cos(t*sp*.83+h*5.)*2.6+cos(t*sp*1.9+h*13.)*.8);gl_Position=uVP*vec4(p,1.);float d=length(uCam-p);gl_PointSize=clamp(uPx*(.7+.4*fract(h*3.))/d*300.,8.,40.);\n" +
+  "float T=2.6+fract(h*11.)*2.8;float ph=mod(t+h*97.,T);float dur=.55+.4*fract(h*5.);float e=ph<dur?sin(3.14159*ph/dur):0.;float e2=ph>dur+.28&&ph<dur+.28+dur*.55?sin(3.14159*(ph-dur-.28)/(dur*.55)):0.;vA=pow(max(e,e2*.8),1.6);}";
   SRC.ffFS = "#version 300 es\nprecision highp float;in float vA;out vec4 o;uniform float uPA;void main(){vec2 c=gl_PointCoord*2.-1.;float r=dot(c,c);float g=(exp(-r*3.)*.9+exp(-r*14.)*1.2)*vA*uPA;o=vec4(mix(vec3(.4,1.,.18),vec3(.88,1.,.55),exp(-r*10.)),g);}";
   SRC.shVS = "#version 300 es\nlayout(location=0) in vec3 aP;uniform mat4 uLVP;void main(){gl_Position=uLVP*vec4(aP,1.);}";
   SRC.shFS = "#version 300 es\nprecision highp float;out vec4 o;void main(){o=vec4(1.);}";
@@ -694,7 +694,7 @@ SRC.skyFS = "#version 300 es\nprecision highp float;\n" + SKYFN + "in vec2 vUv;o
     // hạt sáng
     var pp = [], rp = rnd(99); for (var pI = 0; pI < 90; pI++) { var pa = rp() * 6.28, pr = rp() * (B.R + 4); pp.push(Math.cos(pa) * pr, B.gy + .3 + rp() * (B.maxD * B.dy + 3), Math.sin(pa) * pr, rp()); }
     // đom đóm xanh (chỉ hiện ban đêm)
-    var fp = [], rf = rnd(7), fN = 110; for (var fI = 0; fI < fN; fI++) { var fa = rf() * 6.28, fr = 2 + Math.sqrt(rf()) * (B.R + 3); fp.push(Math.cos(fa) * fr, B.gy + .25 + rf() * rf() * 4.6, Math.sin(fa) * fr, rf()); }
+    var fp = [], rf = rnd(7), fN = 110; for (var fI = 0; fI < fN; fI++) { var fa = rf() * 6.28, fr = 2 + Math.sqrt(rf()) * (B.R + 3); fp.push(Math.cos(fa) * fr, B.gy + .7 + rf() * 3.6, Math.sin(fa) * fr, rf()); }
     M.ff = { vao: gl.createVertexArray() }; gl.bindVertexArray(M.ff.vao); M.ff.vb = vbo(new Float32Array(fp)); attr(0, 3, 4, 0); attr(1, 1, 4, 3); M.ff.n = fN;
     M.pt = { vao: gl.createVertexArray() }; gl.bindVertexArray(M.pt.vao); M.pt.vb = vbo(new Float32Array(pp)); attr(0, 3, 4, 0); attr(1, 1, 4, 3); M.pt.n = 90;
     // cỏ + hoa
@@ -1137,7 +1137,7 @@ SRC.skyFS = "#version 300 es\nprecision highp float;\n" + SKYFN + "in vec2 vUv;o
     cv.addEventListener("keydown", function (e) { var k = e.key, h = true; idle = 0; if (k === "ArrowLeft") cam.vy = -.03; else if (k === "ArrowRight") cam.vy = .03; else if (k === "ArrowUp") cam.vp = -.02; else if (k === "ArrowDown") cam.vp = .02; else if (k === "+" || k === "=") cam.dist = Math.max(minD, cam.dist * .88); else if (k === "-") cam.dist = Math.min(maxD, cam.dist * 1.14); else h = false; if (h) e.preventDefault(); });
     gcv.addEventListener("webglcontextlost", function (e) { e.preventDefault(); lost = true; alive = false; if (G.console) console.warn("webgl lost"); if (cv.isConnected) { G.setTimeout(function () { if (G.GP && GP.ui.rerender) { ST.noGL = true; GP.ui.rerender(); } }, 50); } });
     // âm thanh: ban ngày thác đổ + suối róc rách, ban đêm dế rả rích (WebAudio tổng hợp, không cần file)
-    var SND = { ac: null, tm: 0, on: false };
+    var SND = { ac: null, tm: 0, on: false, bt: 0 };
     function sndBuild() {
       var A = G.AudioContext || G.webkitAudioContext; if (!A) return false; var ac = SND.ac = new A(), sr = ac.sampleRate, i, l = 0;
       var brown = ac.createBuffer(1, sr * 3, sr), bd = brown.getChannelData(0), white = ac.createBuffer(1, sr * 3, sr), wd = white.getChannelData(0);
@@ -1148,8 +1148,9 @@ SRC.skyFS = "#version 300 es\nprecision highp float;\n" + SKYFN + "in vec2 vUv;o
       function lfo(f, depth, target) { var o = ac.createOscillator(), g = gain(depth); o.frequency.value = f; o.connect(g); g.connect(target); o.start(); }
       SND.m = gain(0); SND.m.connect(ac.destination);
       var dg = SND.dg = gain(0); dg.connect(SND.m); var ng = SND.ng = gain(0); ng.connect(SND.m);
-      // suối róc rách: dải lọc trượt tần số nhanh
-      [[1000, 6, 2.3, 300, .11], [1700, 8, 3.7, 450, .09], [2600, 10, 5.3, 650, .06], [3600, 12, 7.1, 800, .035]].forEach(function (c) { var f = filt("bandpass", c[0], c[1]), g = gain(c[4]); src(white).connect(f); f.connect(g); g.connect(dg); lfo(c[2], c[3], f.frequency); lfo(c[2] * 1.9, c[3] * .5, f.frequency); });
+      // suối róc rách: nền nước êm (nhiễu nâu lọc thấp) + nhiều bọt nước nhỏ rơi lách tách
+      var f1 = filt("lowpass", 650, .3), hp = filt("highpass", 120, .5), g1 = gain(.22); src(brown).connect(f1); f1.connect(hp); hp.connect(g1); g1.connect(dg); lfo(.19, .05, g1.gain);
+      var f3 = filt("lowpass", 2400, .2), g3 = gain(.012); src(white).connect(f3); f3.connect(g3); g3.connect(dg); lfo(.31, .005, g3.gain);
       // dế: vài giọng thưa, mỗi lần kêu vài tiếng "rit-rit" mềm, cách quãng không đều
       var cb = filt("bandpass", 4600, .7), cm = gain(1); cb.connect(cm); cm.connect(ng);
       SND.cr = [4200, 4550, 4900, 5300].map(function (fq) { var o = ac.createOscillator(), g = gain(0); o.type = "sine"; o.frequency.value = fq; o.connect(g); g.connect(cb); o.start(); lfo(.7 + Math.random() * .5, fq * .004, o.frequency); return { g: g.gain, o: o.frequency, t: ac.currentTime + Math.random() * 4, f: fq }; });
@@ -1157,6 +1158,13 @@ SRC.skyFS = "#version 300 es\nprecision highp float;\n" + SKYFN + "in vec2 vUv;o
     }
     function sndSched() {
       var ac = SND.ac; if (!ac || ac.state !== "running") return; var now0 = ac.currentTime;
+      if (SND.bt < now0) SND.bt = now0;
+      while (SND.bt < now0 + 2.2) {
+        var bt = SND.bt, o = ac.createOscillator(), g = ac.createGain(), f0 = 380 + Math.random() * 900, dur = .03 + Math.random() * .05;
+        o.type = "sine"; o.frequency.setValueAtTime(f0, bt); o.frequency.exponentialRampToValueAtTime(f0 * (1.6 + Math.random() * .9), bt + dur);
+        g.gain.setValueAtTime(0, bt); g.gain.linearRampToValueAtTime(.02 + Math.random() * .035, bt + .006); g.gain.exponentialRampToValueAtTime(.0004, bt + dur + .03);
+        o.connect(g); g.connect(SND.dg); o.start(bt); o.stop(bt + dur + .05); SND.bt = bt + .02 + Math.random() * .09;
+      }
       SND.cr.forEach(function (v) {
         while (v.t < now0 + 2.2) {
           if (v.t < now0) v.t = now0;
