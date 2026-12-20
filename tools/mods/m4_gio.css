@@ -11,4 +11,5 @@
 .gs-ctl{display:flex;gap:8px;align-items:center;justify-content:center;padding:10px;background:rgba(0,0,0,.35)}
 .gs-ctl button{width:44px;height:44px;border-radius:50%;border:1px solid #d9a441;background:transparent;color:#f5e6c0;font-size:20px}.gs-ctl button.on{background:#d9a441;color:#2a1208}
 .gs-cnt{flex:1;font-size:13px;opacity:.7;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gs-due{font-style:normal;font-size:.78rem;font-weight:700;color:#2a1208;background:#e8b84a;border-radius:99px;padding:1px 8px;margin-left:4px;white-space:nowrap}.gs-more{margin-top:12px}.gs-more summary{cursor:pointer;padding:10px 0;font-weight:600;color:var(--muted,#b8a98a)}
 /*ENDCSS:gio*/
