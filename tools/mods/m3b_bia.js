@@ -96,7 +96,7 @@
     if (!p) return { title: t("nav.bia_mo"), html: '<div class="card"><p>' + esc(L("Không tìm thấy người này.", "Person not found.", "找不到此人。")) + '</p><a class="btn" href="#bia-mo">' + esc(L("Về danh sách", "Back to list", "返回列表")) + "</a></div>" };
     A4cur = a4pages(p);
     return { title: U.fullName(p), after: function () { a4zoom(); window.removeEventListener("resize", a4zoom); window.addEventListener("resize", a4zoom); },
-      html: '<div class="bm4-bar"><a class="btn" href="#nguoi-' + esc(p.id) + '">' + esc(L("Hồ sơ đầy đủ", "Full profile", "完整档案")) + '</a> <button class="btn primary" data-act="bm4-print">🖨 ' + esc(L("In / Lưu PDF", "Print / Save PDF", "打印 / 存为PDF")) + '</button></div><div class="a4-root" id="bm4-root"><div class="a4-stage">' + A4cur.pages.map(function (h, i) { return a4sheet(h, i, A4cur.head, A4cur.foot); }).join("") + "</div></div>" };
+      html: '<div class="bm4-bar"><a class="btn" href="#bia-mo">← ' + esc(L("Về danh sách", "Back to list", "返回列表")) + '</a> <a class="btn" href="#nguoi-' + esc(p.id) + '">' + esc(L("Hồ sơ đầy đủ", "Full profile", "完整档案")) + '</a> <button class="btn primary" data-act="bm4-print">🖨 ' + esc(L("In / Lưu PDF", "Print / Save PDF", "打印 / 存为PDF")) + '</button></div><div class="a4-root" id="bm4-root"><div class="a4-stage">' + A4cur.pages.map(function (h, i) { return a4sheet(h, i, A4cur.head, A4cur.foot); }).join("") + "</div></div>" };
   };
   U.navMap["bia-a4"] = "coi-nguon";
   GP.mods = GP.mods || {};
