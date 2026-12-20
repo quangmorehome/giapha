@@ -304,13 +304,13 @@
       var ng = c.createLinearGradient(0, -8 * f, 0, 9 * f); ng.addColorStop(0, "#615951"); ng.addColorStop(1, "#38322e"); c.fillStyle = ng; c.strokeStyle = ink; c.lineWidth = .7 * f;
       c.beginPath(); c.moveTo(-5 * f, -8 * f); c.quadraticCurveTo(5 * f, -8 * f, 14 * f, -5 * f); c.lineTo(14 * f, 6 * f); c.quadraticCurveTo(5 * f, 10 * f, -5 * f, 10 * f); c.closePath(); c.fill();
       c.strokeStyle = "rgba(225,220,208,.75)"; c.lineWidth = 1.3 * f; c.beginPath(); c.arc(6 * f, 9 * f, 7 * f, 3.9, 5.2); c.stroke();
-      function horn(ox, oy, col, sc) {
-        c.save(); c.translate(ox * f, oy * f); c.scale(sc, sc); c.fillStyle = col; c.strokeStyle = "rgba(60,46,26,.8)"; c.lineWidth = .55 * f;
+      function horn(ox, oy, col, sc, rot) {
+        c.save(); c.translate(ox * f, oy * f); c.rotate(rot - th * .8); c.scale(sc, sc); c.fillStyle = col; c.strokeStyle = "rgba(60,46,26,.8)"; c.lineWidth = .55 * f;
         c.beginPath(); c.moveTo(0, 1.6 * f); c.bezierCurveTo(-6 * f, 1.2 * f, -12 * f, 1 * f, -16 * f, -2.4 * f); c.bezierCurveTo(-18.4 * f, -4.4 * f, -19.4 * f, -7 * f, -19 * f, -9.4 * f); c.bezierCurveTo(-17.4 * f, -7 * f, -15 * f, -5 * f, -12 * f, -3.8 * f); c.bezierCurveTo(-8 * f, -2.6 * f, -3 * f, -2.4 * f, 0, -1.8 * f); c.closePath(); c.fill(); c.stroke();
         c.strokeStyle = "rgba(70,56,34,.4)"; c.lineWidth = .4 * f; for (var h = 1; h < 5; h++) { var hx = -3 * h, hy = -.4 * h - (h > 2 ? (h - 2) * 1.6 : 0); c.beginPath(); c.moveTo((hx + .3) * f, (hy + 1.4) * f); c.lineTo((hx - .3) * f, (hy - 1.6) * f); c.stroke(); }
         c.fillStyle = "#3d3426"; c.beginPath(); c.ellipse(-19 * f, -9 * f, .5 * f, 1 * f, .3, 0, 6.3); c.fill(); c.restore();
       }
-      horn(12.5, -8.6, "#9a8f78", .95);
+      horn(11.5, -7.2, "#8f846c", .86, .98);
       var hg = c.createLinearGradient(11 * f, -6 * f, 27 * f, 9 * f); hg.addColorStop(0, "#655d54"); hg.addColorStop(1, "#3e3833"); c.fillStyle = hg; c.strokeStyle = ink; c.lineWidth = .7 * f;
       c.beginPath(); c.moveTo(10 * f, -5.5 * f); c.bezierCurveTo(15 * f, -8 * f, 21 * f, -5 * f, 25 * f, 1.5 * f); c.bezierCurveTo(28.5 * f, 6 * f, 28 * f, 10.5 * f, 24 * f, 11 * f + chew); c.bezierCurveTo(19 * f, 11.4 * f, 14 * f, 9 * f, 11.4 * f, 6 * f); c.bezierCurveTo(9.5 * f, 3 * f, 9 * f, -2 * f, 10 * f, -5.5 * f); c.closePath(); c.fill(); c.stroke();
       c.fillStyle = "#8a7d70"; c.strokeStyle = "rgba(18,12,8,.5)"; c.lineWidth = .5 * f; c.beginPath(); c.ellipse(25.2 * f, 7.6 * f + chew * .5, 4.2 * f, 3.8 * f, .45, 0, 6.3); c.fill(); c.stroke();
@@ -319,7 +319,7 @@
       c.fillStyle = "#efe6d0"; c.beginPath(); c.ellipse(17.4 * f, .4 * f, 1.8 * f, 1.4 * f, .25, 0, 6.3); c.fill(); c.fillStyle = "#17120f"; c.beginPath(); c.ellipse(17.8 * f, .5 * f, 1.15 * f, 1.15 * f, 0, 0, 6.3); c.fill(); c.fillStyle = "#fff"; c.beginPath(); c.arc(18.2 * f, .1 * f, .35 * f, 0, 6.3); c.fill();
       c.fillStyle = "#4a423b"; c.strokeStyle = ink; c.lineWidth = .6 * f; c.beginPath(); c.moveTo(11.6 * f, -3.2 * f); c.bezierCurveTo(7 * f, -6.4 * f, 1.4 * f, -5.6 * f, -1 * f, -2.4 * f); c.bezierCurveTo(3 * f, -.6 * f, 8 * f, 0, 11.8 * f, .2 * f); c.closePath(); c.fill(); c.stroke();
       c.fillStyle = "rgba(190,140,120,.5)"; c.beginPath(); c.moveTo(10 * f, -2.8 * f); c.quadraticCurveTo(5 * f, -4.2 * f, 2 * f, -2.6 * f); c.quadraticCurveTo(6 * f, -1.4 * f, 10 * f, -1 * f); c.closePath(); c.fill();
-      horn(14, -5.4, "#efe6cc", 1);
+      horn(14, -4.2, "#efe6cc", 1.08, .2);
       c.restore(); c.restore();
     }
     function nearHouse(x, y, m) { m = m || 0; return houses.some(function (h) { return Math.abs(x - h.x) < 64 * h.k * S + m && y > h.y - 56 * h.k * S - 85 * S - m && y < h.y + 54 * h.k * S + m; }); }
