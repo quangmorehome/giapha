@@ -31,4 +31,8 @@ header.top .who:has(details[open]) .loginform *{max-width:100%;box-sizing:border
 .pg-hero h1{font-size:1.25rem!important;margin:0!important}
 .pg-hero .pg-orn{display:none}
 }
+/* Cây 3D: thời tiết mưa / sương mù */
+.c3-wxc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.c3-fog{position:absolute;inset:0;pointer-events:none;z-index:3;background:linear-gradient(180deg,rgba(225,232,236,.5),rgba(225,232,236,.28) 55%,rgba(225,232,236,.4));animation:c3fog 14s ease-in-out infinite alternate}
+@keyframes c3fog{from{opacity:.75;transform:translateX(-1.5%)}to{opacity:1;transform:translateX(1.5%)}}
 /*ENDCSS:theme*/

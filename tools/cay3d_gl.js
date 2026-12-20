@@ -1146,7 +1146,7 @@ SRC.skyFS = "#version 300 es\nprecision highp float;\n" + SKYFN + "in vec2 vUv;o
       function filt(t, f, q) { var x = ac.createBiquadFilter(); x.type = t; x.frequency.value = f; x.Q.value = q || .7; return x; }
       function gain(v) { var g = ac.createGain(); g.gain.value = v; return g; }
       function lfo(f, depth, target) { var o = ac.createOscillator(), g = gain(depth); o.frequency.value = f; o.connect(g); g.connect(target); o.start(); }
-      SND.m = gain(0); SND.m.connect(ac.destination);
+      SND.m = gain(0); SND.m.connect(ac.destination); var rh = filt("highpass", 900, .5), rl = filt("lowpass", 6500, .4); SND.rg = gain(0); src(white).connect(rh); rh.connect(rl); rl.connect(SND.rg); SND.rg.connect(SND.m);
       var dg = SND.dg = gain(0); dg.connect(SND.m); var ng = SND.ng = gain(0); ng.connect(SND.m);
       // suối róc rách: nền nước êm (nhiễu nâu lọc thấp) + nhiều bọt nước nhỏ rơi lách tách
       var f1 = filt("lowpass", 650, .3), hp = filt("highpass", 120, .5), g1 = gain(.22); src(brown).connect(f1); f1.connect(hp); hp.connect(g1); g1.connect(dg); lfo(.19, .05, g1.gain);
@@ -1181,7 +1181,7 @@ SRC.skyFS = "#version 300 es\nprecision highp float;\n" + SKYFN + "in vec2 vUv;o
     }
     function sndLevel() {
       var ac = SND.ac; if (!ac) return; var n = TD.night, tc = ac.currentTime;
-      SND.m.gain.setTargetAtTime(SND.on ? .55 : 0, tc, .35); SND.dg.gain.setTargetAtTime(Math.pow(1 - n, 1.3) * 2, tc, .8); SND.ng.gain.setTargetAtTime(Math.pow(n, 1.3) * 3.2, tc, .8);
+      SND.m.gain.setTargetAtTime(SND.on ? .55 : 0, tc, .35); SND.rg.gain.setTargetAtTime(SND.rain ? .16 : 0, tc, .6); SND.dg.gain.setTargetAtTime(Math.pow(1 - n, 1.3) * 2, tc, .8); SND.ng.gain.setTargetAtTime(Math.pow(n, 1.3) * 3.2, tc, .8);
     }
     function sndOn(on) {
       SND.on = !!on;
@@ -1206,7 +1206,7 @@ SRC.skyFS = "#version 300 es\nprecision highp float;\n" + SKYFN + "in vec2 vUv;o
         FK = FSt - 2; var k = ks[FK]; tw = { t0: performance.now(), d: RM ? 1 : 1100, fx: T.x, fy: T.y, fz: T.z, tx: k.x, ty: k.wy - .3, tz: k.z, fyaw: cam.yaw, dyaw: 0, fp: cam.pitch, tp: .75, fd: cam.dist, td: 5 + k.size * 2.5 }; return "Cá " + (FK + 1) + "/" + ks.length + " · " + (nm[k.kind] || k.kind);
       },
       zoom: function (k) { tw = null; cam.dist = Math.max(minD, Math.min(maxD, cam.dist * k)); },
-      size: size, sound: sndOn, playing: function () { return SND.on; }, stop: function () { alive = false; sndStop(); }, start: function () { shadowPass(); requestAnimationFrame(frame); }, cam: cam, gl: true
+      size: size, sound: sndOn, rain: function (on) { SND.rain = !!on; if (SND.ac) sndLevel(); }, playing: function () { return SND.on; }, stop: function () { alive = false; sndStop(); }, start: function () { shadowPass(); requestAnimationFrame(frame); }, cam: cam, gl: true
     };
     size(); cam.dist = fitDist; return api;
   }
