@@ -195,7 +195,9 @@
     var CL = [[.12, .1, 1], [.5, .06, .7], [.82, .14, 1.2]], BR = [[.1, .12], [.4, .08], [.7, .16]];
 
     // ---- đời sống: người đội nón lá, trẻ con nô đùa thả diều, chó, gà, trâu
-    var LIFE = null, LK = "", WX = "clear", RAIN = [];
+    var LIFE = null, LK = "", WX = "clear", RAIN = [], HIT = [], BUB = null;
+    var SAY = { p: [["Chào con cháu họ Tống!", "Hello, family!", "你好，族人！"], ["Hôm nay trời đẹp, ra đồng thôi.", "Lovely day to head out to the fields.", "天气真好，下地去！"], ["Về thăm làng nhé!", "Come visit the village!", "常回家看看！"]], c: [["Cục tác, cục tác!", "Cluck cluck!", "咯咯哒！"]], d: [["Gâu gâu!", "Woof woof!", "汪汪！"]], k: [["Thả diều thôi!", "Let's fly the kite!", "放风筝啦！"], ["Đuổi bắt nào!", "Tag, you're it!", "来捉迷藏！"]], b: [["Ùm ò…", "Moo…", "哞…"]] };
+    function hit(kind, x, y, f) { HIT.push([kind, x, y, f]); }
     function bez(i, t) { var h0 = houses[0], h = houses[i + 1], mx = (h0.x + h.x) / 2 + ((i % 2) ? 18 : -18) * S, my = (h0.y + h.y) / 2 + 10 * S + 16 * S, ax = h0.x, ay = h0.y + 24 * S, bx = h.x, by = h.y + 22 * h.k * S, u = 1 - t; return [u * u * ax + 2 * u * t * mx + t * t * bx, u * u * ay + 2 * u * t * my + t * t * by]; }
     function buildLife() {
       var r = rng(hash("life" + houses.length)), n = houses.length - 1; LIFE = { w: [], c: [], d: [], k: [], b: 1, rw: [] };
@@ -306,16 +308,16 @@
 
     function lifeItems(t0, items) {
       var key = W + "x" + houses.length; if (!LIFE || LK !== key) { LK = key; buildLife(); }
-      var f = Math.max(.75, S) * 1.95, al = Math.max(0, 1 - NF * 8), rain = WX === "rain";
-      var bx = W * (.8 + Math.sin(t0 * .04) * .02), by = H * .64; items.push({ y: by, f: function () { drawBuffalo(ctx, bx, by, f * 1.05, t0); } });
+      HIT.length = 0; var f = Math.max(.75, S) * 1.95, al = Math.max(0, 1 - NF * 8), rain = WX === "rain";
+      var bx = W * (.8 + Math.sin(t0 * .04) * .02), by = H * .64; hit("b", bx, by - 12 * f, f * 14); items.push({ y: by, f: function () { drawBuffalo(ctx, bx, by, f * 1.05, t0); } });
       if (al <= .02 || (!LIFE.w.length && !LIFE.c.length)) return; if (rain) al *= .0;
       if (al <= 0) return;
-      LIFE.w.forEach(function (w) { var u = (w.t + t0 * w.sp) % 2, tt = .24 + .52 * (u > 1 ? 2 - u : u), d = u > 1 ? -1 : 1, q = bez(w.path, tt); if (hitsHouse(q[0], q[1], 60 * S)) return; items.push({ y: q[1], f: function () { ctx.globalAlpha = al; drawPerson(ctx, q[0], q[1], f, { col: w.col, ph: w.ph, basket: w.basket, dir: d }, t0); ctx.globalAlpha = 1; } }); });
-      LIFE.c.forEach(function (k) { var x = k.h.x + k.dx + Math.sin(t0 * k.sp + k.ph) * 14 * S, y = k.h.y + k.dy * k.h.k * S + Math.cos(t0 * k.sp * .7 + k.ph) * 4 * S; items.push({ y: y, f: function () { ctx.globalAlpha = al; drawHen(ctx, x, y, f, k, t0); ctx.globalAlpha = 1; } }); });
-      if (ROAD) LIFE.rw.forEach(function (w) { var u = (w.t + t0 * w.sp) % 2, tt = .08 + .72 * (u > 1 ? 2 - u : u), d = u > 1 ? -1 : 1, v = 1 - tt, q = [v * v * ROAD.x0 + 2 * v * tt * ROAD.mx + tt * tt * ROAD.x1, v * v * ROAD.y0 + 2 * v * tt * ROAD.my + tt * tt * ROAD.y1]; if (hitsHouse(q[0], q[1], 60 * S)) return; items.push({ y: q[1], f: function () { ctx.globalAlpha = al; drawPerson(ctx, q[0], q[1], f * (.8 + .35 * tt), { col: w.col, ph: w.ph, basket: w.basket, dir: d }, t0); ctx.globalAlpha = 1; } }); });
-      LIFE.d.forEach(function (d) { var a = t0 * d.sp + d.ph, x = d.cx + Math.cos(a) * d.rx * S, y = d.cy + Math.sin(a) * d.ry * S, face = -Math.sin(a) >= 0 ? 1 : -1; items.push({ y: y, f: function () { ctx.globalAlpha = al; drawDog(ctx, x, y, f * .85, d, t0, face); ctx.globalAlpha = 1; } }); });
+      LIFE.w.forEach(function (w) { var u = (w.t + t0 * w.sp) % 2, tt = .24 + .52 * (u > 1 ? 2 - u : u), d = u > 1 ? -1 : 1, q = bez(w.path, tt); if (hitsHouse(q[0], q[1], 60 * S)) return; hit("p", q[0], q[1] - 12 * f, f * 9); items.push({ y: q[1], f: function () { ctx.globalAlpha = al; drawPerson(ctx, q[0], q[1], f, { col: w.col, ph: w.ph, basket: w.basket, dir: d }, t0); ctx.globalAlpha = 1; } }); });
+      LIFE.c.forEach(function (k) { var x = k.h.x + k.dx + Math.sin(t0 * k.sp + k.ph) * 14 * S, y = k.h.y + k.dy * k.h.k * S + Math.cos(t0 * k.sp * .7 + k.ph) * 4 * S; hit("c", x, y - 5 * f, f * 8); items.push({ y: y, f: function () { ctx.globalAlpha = al; drawHen(ctx, x, y, f, k, t0); ctx.globalAlpha = 1; } }); });
+      if (ROAD) LIFE.rw.forEach(function (w) { var u = (w.t + t0 * w.sp) % 2, tt = .08 + .72 * (u > 1 ? 2 - u : u), d = u > 1 ? -1 : 1, v = 1 - tt, q = [v * v * ROAD.x0 + 2 * v * tt * ROAD.mx + tt * tt * ROAD.x1, v * v * ROAD.y0 + 2 * v * tt * ROAD.my + tt * tt * ROAD.y1]; if (hitsHouse(q[0], q[1], 60 * S)) return; hit("p", q[0], q[1] - 12 * f, f * 9); items.push({ y: q[1], f: function () { ctx.globalAlpha = al; drawPerson(ctx, q[0], q[1], f * (.8 + .35 * tt), { col: w.col, ph: w.ph, basket: w.basket, dir: d }, t0); ctx.globalAlpha = 1; } }); });
+      LIFE.d.forEach(function (d) { var a = t0 * d.sp + d.ph, x = d.cx + Math.cos(a) * d.rx * S, y = d.cy + Math.sin(a) * d.ry * S, face = -Math.sin(a) >= 0 ? 1 : -1; hit("d", x, y - 7 * f, f * 11); items.push({ y: y, f: function () { ctx.globalAlpha = al; drawDog(ctx, x, y, f * .85, d, t0, face); ctx.globalAlpha = 1; } }); });
       var ax = LIFE.ka[0], ay = LIFE.ka[1], k0 = null;
-      LIFE.k.forEach(function (k, i) { var a = t0 * k.sp * .55 + k.ph, x = ax + Math.cos(a) * k.r * S * 1.1, y = ay + Math.sin(a * 1.3) * k.r * S * .5, face = -Math.sin(a) > 0 ? 1 : -1; if (!i) k0 = [x, y]; items.push({ y: y, f: function () { ctx.globalAlpha = al; drawKid(ctx, x, y, f * .95, k, t0, face); ctx.globalAlpha = 1; } }); });
+      LIFE.k.forEach(function (k, i) { var a = t0 * k.sp * .55 + k.ph, x = ax + Math.cos(a) * k.r * S * 1.1, y = ay + Math.sin(a * 1.3) * k.r * S * .5, face = -Math.sin(a) > 0 ? 1 : -1; if (!i) k0 = [x, y]; hit("k", x, y - 8 * f, f * 8); items.push({ y: y, f: function () { ctx.globalAlpha = al; drawKid(ctx, x, y, f * .95, k, t0, face); ctx.globalAlpha = 1; } }); });
       if (k0) { var kx = k0[0] + 18 * S + Math.sin(t0 * .7) * 8 * S, ky = k0[1] - H * .3 + Math.sin(t0 * 1.1) * 6 * S; items.push({ y: 1e5, f: function () { ctx.globalAlpha = al; ctx.strokeStyle = "rgba(255,255,255,.7)"; ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(k0[0], k0[1] - 14 * f); ctx.quadraticCurveTo((k0[0] + kx) / 2 + 10 * S, (k0[1] + ky) / 2 + 20 * S, kx, ky + 10 * f * .6); ctx.stroke(); drawKite(ctx, kx, ky, f * .8, t0); ctx.globalAlpha = 1; } }); }
     }
     function weatherFx(t0) {
@@ -368,12 +370,13 @@
       TREES.forEach(function (q) { if (!q.big) return; ctx.font = "600 11px Be Vietnam Pro,Inter,sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "rgba(255,244,214,.95)"; ctx.strokeStyle = "rgba(40,25,10,.7)"; ctx.lineWidth = 3; var tx = L("Cây đa đầu làng", "Village banyan", "村口榕树"); ctx.strokeText(tx, q.x, q.y + 14); ctx.fillText(tx, q.x, q.y + 14); });
       // ánh sáng hoàng hôn / đêm
       if (NF > 0) { ctx.fillStyle = "rgba(14,24,70," + NF * .75 + ")"; ctx.fillRect(0, 0, W, H); } else { var wg2 = ctx.createLinearGradient(0, 0, W, H); wg2.addColorStop(0, "rgba(255,238,190,.1)"); wg2.addColorStop(1, "rgba(60,80,40,.07)"); ctx.fillStyle = wg2; ctx.fillRect(0, 0, W, H); }
+      if (BUB && performance.now() < BUB.until) { ctx.font = "600 12px Be Vietnam Pro,Inter,sans-serif"; ctx.textAlign = "center"; var bw = ctx.measureText(BUB.t).width + 18, bx2 = Math.max(bw / 2 + 4, Math.min(W - bw / 2 - 4, BUB.x)), by2 = Math.max(26, BUB.y); ctx.fillStyle = "rgba(255,250,235,.97)"; ctx.strokeStyle = "rgba(120,84,30,.9)"; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.roundRect(bx2 - bw / 2, by2 - 22, bw, 24, 10); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(BUB.x - 5, by2 + 1); ctx.lineTo(BUB.x, by2 + 8); ctx.lineTo(BUB.x + 5, by2 + 1); ctx.closePath(); ctx.fill(); ctx.fillStyle = "#4a3010"; ctx.fillText(BUB.t, bx2, by2 - 6); }
       weatherFx(t0);
       var vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .45, W / 2, H / 2, Math.max(W, H) * .8); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(20,15,5,.35)"); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
       if (!RM || !ST.drawn) { ST.drawn = 1; ST.raf = requestAnimationFrame(draw); }
     }
     function pick(e) { var r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, best = -2, bd = 1e9; houses.forEach(function (h, i) { var d = Math.hypot((x - h.x) / (50 * h.k * S), (y - (h.y - 20 * h.k * S)) / (48 * h.k * S)); if (d < 1 && d < bd) { bd = d; best = i - 1; } }); return best; }
-    cv.onclick = function (e) { var i = pick(e); if (i === -2) return; ST.sel = i; card(i); };
+    cv.onclick = function (e) { var r0 = cv.getBoundingClientRect(), cx = e.clientX - r0.left, cy = e.clientY - r0.top, hb = null, bd = 1e9; HIT.forEach(function (q) { var d = Math.hypot(cx - q[1], cy - q[2]); if (d < Math.max(16, q[3]) && d < bd) { bd = d; hb = q; } }); if (hb) { var ls = SAY[hb[0]], ln = ls[Math.floor(Math.random() * ls.length)]; BUB = { t: L(ln[0], ln[1], ln[2]), x: hb[1], y: hb[2] - hb[3] * 1.3, until: performance.now() + 2800 }; return; } var i = pick(e); if (i === -2) return; ST.sel = i; card(i); };
     cv.onpointermove = function (e) { var i = pick(e); ST.hov = i; cv.style.cursor = i === -2 ? "default" : "pointer"; };
 
     // ---- âm thanh làng quê: ngày chim hót + gió nhẹ; đêm dế + chuông chùa xa
