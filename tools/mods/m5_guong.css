@@ -2,4 +2,5 @@
 .gg-ta{width:100%;padding:10px;border-radius:10px;border:1px solid rgba(217,164,65,.5);background:rgba(255,255,255,.06);color:inherit;font:inherit;margin-bottom:8px;box-sizing:border-box}
 .gg-match{padding:10px 0;border-bottom:1px solid rgba(217,164,65,.2)}.gg-lbl{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#d9a441}
 .gg-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}.gg-list li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid rgba(217,164,65,.2);padding-bottom:8px}.gg-list p{margin:2px 0}
+.gg-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.gg-chip{cursor:pointer;font:inherit;font-size:.85rem}.gg-today{border-color:rgba(217,164,65,.55)}
 /*ENDCSS:guong*/
