@@ -17,7 +17,8 @@
     var chis = anchors.map(function (a) {
       var mem = desc(a.id), alive = mem.filter(function (p) { return p.con_song !== false; }).length, gens = mem.map(function (p) { return U.gen(p) || 0; }).filter(Boolean);
       var label = a.chi && String(a.chi).trim() ? a.chi : L("Chi ", "Branch ", "支·") + (a.ten || nm(a));
-      return { a: a, name: label, mem: mem, alive: alive, g0: gens.length ? Math.min.apply(0, gens) : 0, g1: gens.length ? Math.max.apply(0, gens) : 0 };
+      var stars = mem.filter(function (p) { try { return U.honor && U.honor(p); } catch (e) { return false; } }).sort(function (x, y) { return (U.gen(x) || 99) - (U.gen(y) || 99); });
+      return { a: a, name: label, mem: mem, stars: stars, alive: alive, g0: gens.length ? Math.min.apply(0, gens) : 0, g1: gens.length ? Math.max.apply(0, gens) : 0 };
     });
     return { root: best, anchor: anchor, chis: chis, total: desc(best.id).length };
   }
@@ -28,7 +29,7 @@
     return { title: t("nav.lang_ho"), after: mount,
       html: '<header class="pg-hero g-gia-pha"><span class="pg-ico" aria-hidden="true">🏘️</span><div class="pg-tx"><h1>' + esc(t("nav.lang_ho")) + '</h1><p class="pg-sub">' + esc(L("Mỗi chi là một ngôi nhà; nhà càng lớn, chi càng đông người. Chạm vào nhà để xem người trong chi.", "Each branch is a house; the bigger the house, the more members. Tap a house to see its people.", "每一支是一座房子，房子越大，成员越多。点击房子查看该支成员。")) + '</p></div><i class="pg-orn" aria-hidden="true"></i></header>' +
         '<div class="lh-wrap"><canvas id="lh-cv" tabindex="0" aria-label="' + esc(L("Sa bàn làng họ", "Clan village model", "宗族村落沙盘")) + '"></canvas></div>' +
-        '<div class="lh-chips" id="lh-chips">' + D.chis.map(function (c, i) { return '<button type="button" class="lh-chip" data-act="lh-sel" data-i="' + i + '">🏠 ' + esc(c.name) + ' <b>' + c.mem.length + '</b></button>'; }).join("") + "</div>" +
+        '<div class="lh-chips" id="lh-chips">' + D.chis.map(function (c, i) { return '<button type="button" class="lh-chip" data-act="lh-sel" data-i="' + i + '">🏠 ' + esc(c.name) + ' <b>' + c.mem.length + '</b>' + (c.stars.length ? ' <span class="lh-st">★' + c.stars.length + '</span>' : '') + '</button>'; }).join("") + "</div>" +
         '<div class="card lh-card" id="lh-card"><p class="muted">' + L("Chạm vào một ngôi nhà để xem chi tiết.", "Tap a house to see details.", "点击一座房子查看详情。") + '</p></div>' };
   };
   if (U.hubWrap) U.hubWrap("lang-ho");
@@ -37,7 +38,7 @@
     if (i < 0) { box.innerHTML = '<h2>🏯 ' + L('Từ đường ', 'Ancestral hall ', '祠堂 ') + esc(D.root.ho || "") + '</h2><p>' + L('Thủy tổ: ', 'Founder: ', '始祖：') + '<a href="#nguoi-' + esc(D.root.id) + '">' + esc(nm(D.root)) + '</a> · ' + L('Toàn họ ', 'Whole clan: ', '全族 ') + '<b>' + D.total + '</b> ' + L('người, ', 'people, ', '人，') + '<b>' + D.chis.length + '</b> ' + L('chi.', 'branches.', '支。') + '</p>'; return; }
     var c = D.chis[i], mem = c.mem.slice().sort(function (a, b) { return (U.gen(a) || 99) - (U.gen(b) || 99) || (a.thu_tu_con || 0) - (b.thu_tu_con || 0); });
     var chips = "", lastG = null; mem.slice(0, 60).forEach(function (p) { var g = U.gen(p) || 0; if (g !== lastG) { chips += (lastG === null ? "" : "</div>") + '<div class="lh-gen"><b>' + (g ? L("Đời ", "Gen. ", "第") + g : "—") + '</b></div><div class="lh-memrow">'; lastG = g; } chips += '<a class="chip' + (p.con_song === false ? " muted" : "") + '" href="#nguoi-' + esc(p.id) + '">' + (p.gioi_tinh === "nu" ? "👩" : "👨") + " " + esc(nm(p)) + "</a> "; }); if (lastG !== null) chips += "</div>";
-    box.innerHTML = '<h2>🏠 ' + esc(c.name) + '</h2><p>' + L('Tổ chi: ', 'Branch head: ', '支祖：') + '<a href="#nguoi-' + esc(c.a.id) + '">' + esc(nm(c.a)) + '</a> · <b>' + c.mem.length + '</b> ' + L('người (còn sống ', 'people (living: ', '人（健在 ') + '<b>' + c.alive + '</b>' + L(')', ')', '）') + (c.g0 ? L(' · đời ', ' · gen. ', ' · 第') + c.g0 + (c.g1 > c.g0 ? "–" + c.g1 : "") : "") + '</p><div class="lh-mem">' + chips + (mem.length > 60 ? ' <span class="muted">… ' + L('và ', 'and ', '还有 ') + (mem.length - 60) + L(' người nữa', ' more', ' 人') + '</span>' : "") + "</div>";
+    box.innerHTML = '<h2>🏠 ' + esc(c.name) + '</h2><p>' + L('Tổ chi: ', 'Branch head: ', '支祖：') + '<a href="#nguoi-' + esc(c.a.id) + '">' + esc(nm(c.a)) + '</a> · <b>' + c.mem.length + '</b> ' + L('người (còn sống ', 'people (living: ', '人（健在 ') + '<b>' + c.alive + '</b>' + L(')', ')', '）') + (c.g0 ? L(' · đời ', ' · gen. ', ' · 第') + c.g0 + (c.g1 > c.g0 ? "–" + c.g1 : "") : "") + '</p>' + (c.stars.length ? '<div class="lh-stars"><b>★ ' + L('Người nổi bật', 'Notable members', '杰出成员') + '</b><ul>' + c.stars.slice(0, 6).map(function (p) { var j = String(U.honor(p) || '').replace(/\s+/g, ' '); return '<li><a href="#nguoi-' + esc(p.id) + '">' + esc(nm(p)) + '</a>' + (U.gen(p) ? ' <small>(' + L('đời ', 'gen. ', '第') + U.gen(p) + ')</small>' : '') + (j ? '<br><span class="muted">' + esc(j.length > 80 ? j.slice(0, 79) + '…' : j) + '</span>' : '') + '</li>'; }).join('') + '</ul></div>' : '') + '<div class="lh-mem">' + chips + (mem.length > 60 ? ' <span class="muted">… ' + L('và ', 'and ', '还有 ') + (mem.length - 60) + L(' người nữa', ' more', ' 人') + '</span>' : "") + "</div>";
     Array.prototype.forEach.call(document.querySelectorAll(".lh-chip"), function (b, j) { b.classList.toggle("on", j === i); });
   }
   U.acts["lh-sel"] = function (el) { ST.sel = +el.getAttribute("data-i"); card(ST.sel); };
@@ -392,7 +393,7 @@
       items.sort(function (a, b) { return a.y - b.y; }).forEach(function (o) { o.f(); });
       houses.forEach(function (h, i) { var sel = i === ST.sel + 1;
         // bảng tên chi
-        var lab = h.root ? L("Từ đường", "Ancestral hall", "祠堂") : h.c.name, fs = Math.max(10, Math.min(13, 11 * Math.sqrt(h.k) * S + 3));
+        var lab = h.root ? L("Từ đường", "Ancestral hall", "祠堂") : h.c.name + (h.c.stars.length ? " ★" + h.c.stars.length : ""), fs = Math.max(10, Math.min(13, 11 * Math.sqrt(h.k) * S + 3));
         ctx.font = "600 " + fs + "px Be Vietnam Pro,Inter,sans-serif"; var tw = ctx.measureText(lab).width + 14, bx = h.x - tw / 2, by = h.y + 18 * h.k * S + 4;
         var pg = ctx.createLinearGradient(0, by, 0, by + fs + 8); pg.addColorStop(0, sel ? "#f6d27a" : "#6a3a1c"); pg.addColorStop(1, sel ? "#c9972e" : "#4a2410"); ctx.fillStyle = pg; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, by, tw, fs + 8, 5) : ctx.rect(bx, by, tw, fs + 8); ctx.fill(); ctx.strokeStyle = "#d9a441"; ctx.lineWidth = 1; ctx.stroke(); ctx.fillStyle = sel ? "#4a1420" : "#f6e3b4"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(lab, h.x, by + (fs + 8) / 2 + .5);
       });

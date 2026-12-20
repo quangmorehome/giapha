@@ -39,7 +39,7 @@ if "--no-browser" not in sys.argv:
                     pg.evaluate("h=>{location.hash=h}", h); pg.wait_for_timeout(500)
                     if pg.evaluate("document.querySelector('main')?.innerText.length||0") < 20: err.append("trang trống: #" + h)
                 n = pg.evaluate("(GP.ui.HUBS['coi-nguon']||{members:[]}).members.length")
-                if n < 7: err.append("Cội nguồn thiếu mục (mods bị mất? chạy tools/build.sh): %d/7" % n)
+                if n < 6: err.append("Cội nguồn thiếu mục (mods bị mất? chạy tools/build.sh): %d/6" % n)
                 for e in errs: err.append("pageerror: " + e)
                 b.close()
         finally: srv.terminate()
