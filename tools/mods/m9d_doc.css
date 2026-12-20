@@ -1,0 +1,15 @@
+/*MODCSS:doc*/
+.rd-ctl{position:sticky;top:var(--hdr-h,0px);z-index:30;margin:8px 0;padding:8px 10px;border-radius:14px;background:rgba(20,12,10,.94);border:1px solid rgba(232,189,82,.35);backdrop-filter:blur(6px)}
+.rd-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:3px 0}
+.rd-fz{margin-left:auto;display:flex;gap:6px}
+.rd-sp{display:inline-flex;gap:4px}
+.rd-sel{max-width:150px;min-height:36px;border-radius:10px;background:rgba(0,0,0,.35);color:inherit;border:1px solid rgba(232,189,82,.4);padding:0 6px;font:inherit;font-size:.8rem}
+.rd-root{--rd-fs:1.1rem;font-size:var(--rd-fs);line-height:1.85;max-width:44rem;margin:0 auto;padding:6px 4px 40px}
+.rd-root h1{font-size:1.6em;margin:.2em 0}.rd-root h2{font-size:1.25em;margin:1.6em 0 .5em;padding-bottom:.25em;border-bottom:1px solid rgba(232,189,82,.35)}
+.rd-root h3,.rd-root h4{font-size:1.08em;margin:1.2em 0 .3em}
+.rd-root p,.rd-root li{margin:.55em 0;text-indent:0}.rd-root .vh-p.cont{margin-top:-.2em}
+.rd-cover{text-align:center;padding:14px 8px 8px}.rd-cover small{letter-spacing:.16em;text-transform:uppercase;opacity:.75}
+.rd-root .rd-say{background:rgba(232,189,82,.2);border-radius:8px;box-shadow:0 0 0 4px rgba(232,189,82,.2)}
+:root[data-theme="light"] .rd-ctl,:root[data-theme="troi"] .rd-ctl,:root[data-theme="huong"] .rd-ctl{background:rgba(255,250,238,.96);border-color:rgba(138,90,0,.45)}
+@media print{.rd-ctl{display:none!important}}
+/*ENDCSS:doc*/
