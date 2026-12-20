@@ -362,7 +362,7 @@
       }
     }
     function draw(ts) {
-      if (!RM && document.hidden) { ST.raf = requestAnimationFrame(draw); return; } ST.lt = ts;
+      if (!RM && (document.hidden || ST.vis === false || (ST.lt && ts - ST.lt < 30))) { ST.raf = requestAnimationFrame(draw); return; } ST.lt = ts;
       NF += (NFT - NF) * .05; if (Math.abs(NFT - NF) < .002) NF = NFT;
       var t0 = ts / 1000; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H);
       if (!BG) { bakeBG(); bakeTrees(); }
@@ -459,7 +459,7 @@
     sb.onclick = function (e) { e.stopPropagation(); var on = !SN.on; try { G.localStorage.setItem("gp.lhsnd", on ? "1" : "0"); } catch (x) {} snOn(on); };
     cv.addEventListener("pointerdown", function () { if (!SN.on && prefOn()) snOn(true); }, { passive: true });
     document.addEventListener("visibilitychange", function () { if (!SN.ac) return; if (document.hidden) SN.ac.suspend(); else if (SN.on) SN.ac.resume(); });
-    layout(); ST.drawn = 0; card(-1); ST.raf = requestAnimationFrame(draw);
+    layout(); ST.drawn = 0; card(-1); try { if (G.IntersectionObserver) new IntersectionObserver(function (en) { ST.vis = en[0].isIntersecting; }).observe(cv); } catch (e) { } ST.raf = requestAnimationFrame(draw);
     G.addEventListener("resize", function () { if (cv.isConnected) layout(); });
     var chk = setInterval(function () { if (!cv.isConnected) { cancelAnimationFrame(ST.raf); clearInterval(chk); snStop(); } }, 1500);
   }
