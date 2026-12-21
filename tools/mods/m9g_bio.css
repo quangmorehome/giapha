@@ -1,0 +1,5 @@
+/*MODCSS:bio*/
+.nn-prog{height:8px;border-radius:6px;background:rgba(128,128,128,.25);overflow:hidden;margin:8px 0 2px}.nn-prog div{height:100%;background:#e8bd52}
+.nn-card{max-width:40rem;margin:10px auto}.nn-f{display:block;margin:12px 0}.nn-f span{display:block;font-size:.85rem;margin-bottom:4px;opacity:.85}
+.nn-f input,.nn-f textarea{width:100%;box-sizing:border-box;padding:10px;border-radius:10px;font:inherit;font-size:1rem}
+/*ENDCSS:bio*/
