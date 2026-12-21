@@ -45,4 +45,6 @@ header.top .who:has(details[open]) .loginform *{max-width:100%;box-sizing:border
 :root[data-theme="light"] .side .sg a:not([aria-current=page]),:root[data-theme="light"] .side-nav a:not([aria-current=page]){color:#f3e6c8!important}
 :root[data-theme="huong"] .side .sg a:not([aria-current=page]),:root[data-theme="huong"] .side-nav a:not([aria-current=page]){color:#f3e6c8!important}
 :root[data-theme="troi"] .side .sg a:not([aria-current=page]),:root[data-theme="troi"] .side-nav a:not([aria-current=page]){color:#f3e6c8!important}
+:root[data-theme="light"] .av,:root[data-theme="troi"] .av{color:#2b1a0c!important;text-shadow:none}
+:root[data-theme="huong"] .av{color:#f3e6c8!important}
 /*ENDCSS:theme*/

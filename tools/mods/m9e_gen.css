@@ -1,0 +1,6 @@
+/*MODCSS:gen*/
+.gc-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+.gc-lg{display:inline-flex;flex-wrap:wrap;gap:4px 10px;font-size:.8rem}.gc-k{display:inline-flex;align-items:center;gap:4px}.gc-k i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.gc-on .cs-nd[data-gc] .cs-lf{fill:var(--gc)!important;stroke:var(--gc)!important}
+.gc-on a.dg-a[data-gc] .dg-card{stroke:var(--gc)!important;stroke-width:3.5!important;fill:color-mix(in srgb,var(--gc) 20%,var(--surface))!important}
+/*ENDCSS:gen*/
