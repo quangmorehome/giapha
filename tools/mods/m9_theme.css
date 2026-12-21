@@ -37,4 +37,12 @@ header.top .who:has(details[open]) .loginform *{max-width:100%;box-sizing:border
 @keyframes c3fog{from{opacity:.75;transform:translateX(-1.5%)}to{opacity:1;transform:translateX(1.5%)}}
 :root[data-theme="light"] .evd,:root[data-theme="troi"] .evd,:root[data-theme="huong"] .evd,:root[data-theme="light"] .cdn,:root[data-theme="troi"] .cdn,:root[data-theme="huong"] .cdn,:root[data-theme="light"] .cdn *,:root[data-theme="troi"] .cdn *,:root[data-theme="huong"] .cdn *,:root[data-theme="light"] .wd,:root[data-theme="troi"] .wd,:root[data-theme="huong"] .wd{color:#7a4f00!important}
 :root[data-theme="light"] .av.m:not(.dead),:root[data-theme="troi"] .av.m:not(.dead),:root[data-theme="huong"] .av.m:not(.dead),:root[data-theme="light"] .av.f:not(.dead),:root[data-theme="troi"] .av.f:not(.dead),:root[data-theme="huong"] .av.f:not(.dead){color:#5a3a1a!important;text-shadow:none}
+:root[data-theme="light"] .side .nav-list a:not([aria-current=page]){color:#f3e6c8!important}
+:root[data-theme="light"] .side .nav-list a:hover{background:rgba(255,255,255,.08)}
+:root[data-theme="huong"] .side .nav-list a:not([aria-current=page]){color:#f3e6c8!important}
+:root[data-theme="huong"] .side .nav-list a:hover{background:rgba(255,255,255,.08)}
+:root[data-theme="light"] .side .muted,:root[data-theme="huong"] .side .muted,:root[data-theme="light"] .side small,:root[data-theme="huong"] .side small{color:#d9c79c}
+:root[data-theme="light"] .side .sg a:not([aria-current=page]),:root[data-theme="light"] .side-nav a:not([aria-current=page]){color:#f3e6c8!important}
+:root[data-theme="huong"] .side .sg a:not([aria-current=page]),:root[data-theme="huong"] .side-nav a:not([aria-current=page]){color:#f3e6c8!important}
+:root[data-theme="troi"] .side .sg a:not([aria-current=page]),:root[data-theme="troi"] .side-nav a:not([aria-current=page]){color:#f3e6c8!important}
 /*ENDCSS:theme*/
