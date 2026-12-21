@@ -35,4 +35,6 @@ header.top .who:has(details[open]) .loginform *{max-width:100%;box-sizing:border
 .c3-wxc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
 .c3-fog{position:absolute;inset:0;pointer-events:none;z-index:3;background:linear-gradient(180deg,rgba(225,232,236,.5),rgba(225,232,236,.28) 55%,rgba(225,232,236,.4));animation:c3fog 14s ease-in-out infinite alternate}
 @keyframes c3fog{from{opacity:.75;transform:translateX(-1.5%)}to{opacity:1;transform:translateX(1.5%)}}
+:root[data-theme="light"] .evd,:root[data-theme="troi"] .evd,:root[data-theme="huong"] .evd,:root[data-theme="light"] .cdn,:root[data-theme="troi"] .cdn,:root[data-theme="huong"] .cdn,:root[data-theme="light"] .cdn *,:root[data-theme="troi"] .cdn *,:root[data-theme="huong"] .cdn *,:root[data-theme="light"] .wd,:root[data-theme="troi"] .wd,:root[data-theme="huong"] .wd{color:#7a4f00!important}
+:root[data-theme="light"] .av.m:not(.dead),:root[data-theme="troi"] .av.m:not(.dead),:root[data-theme="huong"] .av.m:not(.dead),:root[data-theme="light"] .av.f:not(.dead),:root[data-theme="troi"] .av.f:not(.dead),:root[data-theme="huong"] .av.f:not(.dead){color:#5a3a1a!important;text-shadow:none}
 /*ENDCSS:theme*/
