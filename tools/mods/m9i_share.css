@@ -1,0 +1,5 @@
+/*MODCSS:share*/
+.cs-card{max-width:40rem;margin:10px auto;padding:14px}.cs-info{margin:8px 0}.cs-out{margin-top:14px;padding:10px;border:1px dashed #e8bd52;border-radius:12px}
+.cs-out input{width:100%;box-sizing:border-box}.cs-list{list-style:none;padding:0}.cs-row{padding:10px 0;border-bottom:1px solid rgba(128,128,128,.25)}.cs-row.off{opacity:.55}
+#cs-sel{width:100%;margin:8px 0}.cs-banner{margin:8px auto;max-width:44rem;padding:10px 14px;border-radius:12px;background:rgba(232,189,82,.18);border:1px solid rgba(232,189,82,.5);text-align:center}
+/*ENDCSS:share*/
