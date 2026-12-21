@@ -993,7 +993,7 @@ SRC.skyFS = "#version 300 es\nprecision highp float;\n" + SKYFN + "in vec2 vUv;o
     }
     function size() {
       var r = wrap.getBoundingClientRect(); W = Math.max(280, Math.round(r.width)); H = Math.max(300, Math.round(r.height));
-      DPR = Math.min(G.devicePixelRatio || 1, slow > 8 ? 1.2 : (W * H > 700000 ? 1.5 : 2));
+      DPR = Math.min(G.devicePixelRatio || 1, slow > 8 ? 1.2 : (W * H > 700000 ? 1.5 : 2)); if (G.GP && G.GP.eco && G.GP.eco.on) DPR = 1;
       gcv.width = cv.width = Math.round(W * DPR); gcv.height = cv.height = Math.round(H * DPR); gcv.style.width = cv.style.width = W + "px"; gcv.style.height = cv.style.height = H + "px"; oc.setTransform(DPR, 0, 0, DPR, 0, 0);
       var asp = W / H, tn = Math.tan(FOV / 2), need = Math.max(B.R * 1.5 / (tn * Math.min(1, asp)) , (B.maxD * B.dy + 3.4 - B.gy - 2.8) * .6 / tn);
       var nf = Math.max(8, need * .82), keep = Math.abs(cam.dist - fitDist) < .02; fitDist = nf; maxD = nf * 4; if (keep) cam.dist = nf;
@@ -1102,6 +1102,7 @@ SRC.skyFS = "#version 300 es\nprecision highp float;\n" + SKYFN + "in vec2 vUv;o
     function frame(ts) {
       if (!alive) return; if (!cv.isConnected) { alive = false; sndStop(); return; }
       if (lost) return; if (offscreen && !document.hidden) { last = 0; requestAnimationFrame(frame); return; } if (document.hidden) { last = 0; if (SND.ac && SND.ac.state === "running") SND.ac.suspend(); requestAnimationFrame(frame); return; } if (SND.ac && SND.on && SND.ac.state === "suspended") SND.ac.resume();
+      if (G.GP && G.GP.eco && G.GP.eco.on && last && ts - last < 41) { requestAnimationFrame(frame); return; }
       var dt = Math.min(.05, (ts - (last || ts)) / 1000); last = ts; now = ts / 1000;
       if (dt > .036) slow++; else if (slow > 0 && Math.random() < .02) slow--; if (slow > 45 && DPR > 1.25) { slow = 9; size(); }
       if (tw) { var uu = Math.min(1, (ts - tw.t0) / tw.d), e = ease(uu); T.x = tw.fx + (tw.tx - tw.fx) * e; T.y = tw.fy + (tw.ty - tw.fy) * e; T.z = tw.fz + (tw.tz - tw.fz) * e; cam.yaw = tw.fyaw + tw.dyaw * e; cam.pitch = tw.fp + (tw.tp - tw.fp) * e; cam.dist = tw.fd + (tw.td - tw.fd) * e; if (uu >= 1) tw = null; }

@@ -1,0 +1,4 @@
+/*MODCSS:eco*/
+html.eco *,html.eco *::before,html.eco *::after{animation-iteration-count:1!important}
+html.eco .sp-glow,html.eco .cs-sw{animation:none!important}
+/*ENDCSS:eco*/

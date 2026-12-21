@@ -363,7 +363,7 @@
       }
     }
     function draw(ts) {
-      if (!RM && (document.hidden || ST.vis === false || (ST.lt && ts - ST.lt < 30))) { ST.raf = requestAnimationFrame(draw); return; } ST.lt = ts;
+      if (!RM && (document.hidden || ST.vis === false || (ST.lt && ts - ST.lt < (G.GP && G.GP.eco && G.GP.eco.on ? 90 : 30)))) { ST.raf = requestAnimationFrame(draw); return; } ST.lt = ts;
       NF += (NFT - NF) * .05; if (Math.abs(NFT - NF) < .002) NF = NFT;
       var t0 = ts / 1000; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H);
       if (!BG) { bakeBG(); bakeTrees(); }
