@@ -20,20 +20,109 @@
       var stars = mem.filter(function (p) { try { return U.honor && U.honor(p); } catch (e) { return false; } }).sort(function (x, y) { return (U.gen(x) || 99) - (U.gen(y) || 99); });
       return { a: a, name: label, mem: mem, stars: stars, alive: alive, g0: gens.length ? Math.min.apply(0, gens) : 0, g1: gens.length ? Math.max.apply(0, gens) : 0 };
     });
-    return { root: best, anchor: anchor, chis: chis, total: desc(best.id).length };
+    var all = desc(best.id), set = {}; all.forEach(function (x) { set[x.id] = 1; }); return { root: best, anchor: anchor, chis: chis, total: all.length, set: set };
+  }
+  function shortLab(c) { var w = String(nm(c.a) || "").trim().split(/\s+/), t2 = w.slice(-2).join(" "); return c.o && c.o.orig ? L("Ngoại ", "Birth: ", "娘家 ") + t2 : t2; }
+  function trunc(x, n) { x = String(x || ""); return x.length > n ? x.slice(0, n - 1) + "…" : x; }
+  // ---- Nhà theo gia đình: vợ chồng (có con) = một nhà; người chưa lập gia đình ở nhà cha mẹ ----
+  function households() {
+    var V = U.view(), pid = {}, kids = {}, hid = {}, H = {}, order = [];
+    V.list.forEach(function (p) { if (p.level !== "hidden" && !p.da_an) pid[p.id] = p; });
+    Object.keys(pid).forEach(function (id) { var p = pid[id]; [p.cha_id, p.me_id].forEach(function (a) { if (a && pid[a]) (kids[a] = kids[a] || []).push(id); }); });
+    function sps(id) { return (U.spousesOf(id) || []).filter(function (s) { return s.spouse_person_id && pid[s.spouse_person_id]; }).map(function (s) { return pid[s.spouse_person_id]; }); }
+    function par(p) { return (p.cha_id && pid[p.cha_id]) || (p.me_id && pid[p.me_id]) || null; }
+    function head(p) {
+      if (hid[p.id]) return hid[p.id];
+      var ss = sps(p.id), r;
+      if (ss.length || (kids[p.id] || []).length) { if (p.gioi_tinh === "nu") { var hus = ss.filter(function (x) { return x.gioi_tinh !== "nu"; })[0]; r = hus ? hus.id : p.id; } else r = p.id; }
+      else { var pa = par(p); r = pa ? head(pa) : p.id; }
+      return (hid[p.id] = r);
+    }
+    Object.keys(pid).forEach(function (id) { var h = head(pid[id]); if (!H[h]) { H[h] = { id: h, head: pid[h], res: [], out: [], par: null }; order.push(h); } H[h].res.push(pid[id]); });
+    order.forEach(function (h) {
+      var o = H[h], hp = o.head, ss = sps(hp.id), seq = {}; ss.forEach(function (x, i) { seq[x.id] = i + 1; });
+      o.res.sort(function (a, b) { var ra = a.id === h ? 0 : seq[a.id] ? seq[a.id] : 9, rb = b.id === h ? 0 : seq[b.id] ? seq[b.id] : 9; return ra - rb || (a.thu_tu_con || 99) - (b.thu_tu_con || 99); });
+      var pa = par(hp); if (pa) { var ph = head(pa); if (ph !== h && H[ph]) o.par = ph; }
+    });
+    // con gái đã về nhà chồng: ghi ở nhà cha mẹ
+    Object.keys(pid).forEach(function (id) { var p = pid[id], h = head(p), pa = par(p); if (h !== id && pa) { var ph = head(pa); if (ph !== h && H[ph]) H[ph].out.push({ p: p, to: h }); } });
+    return { H: H, order: order, pid: pid, head: head, sps: sps };
+  }
+  function famName(o) { var hp = o.head; return (hp.gioi_tinh === "nu" ? L("Nhà bà ", "Mrs ", "") : L("Nhà ông ", "Mr ", "")) + nm(hp) + L("", " house", "家"); }
+  function mkFam(o, ng) {
+    var res = o.res, alive = res.filter(function (p) { return p.con_song !== false; }).length, gens = res.map(function (p) { return U.gen(p) || 0; }).filter(Boolean);
+    var stars = res.filter(function (p) { try { return U.honor && U.honor(p); } catch (e) { return false; } });
+    return { a: o.head, name: o.pseudo ? L("Nhà ngoại của ", "Birth home of ", "娘家 ") + nm(o.head) : famName(o), mem: res, stars: stars, alive: alive, g0: gens.length ? Math.min.apply(0, gens) : 0, g1: gens.length ? Math.max.apply(0, gens) : 0, ng: !!ng, pseudo: true, o: o, out: o.out, par: 0, split: [] };
+  }
+  // nhóm ngoại tộc theo họ của chủ hộ
+  function ngGroups(D0, HH) {
+    var g = {}, keys = [];
+    function add(o) { var ho = String(o.head.ho || "").trim() || "?"; if (!g[ho]) { g[ho] = []; keys.push(ho); } g[ho].push(o); }
+    HH.order.forEach(function (h) { if (!D0.set[h]) add(HH.H[h]); });
+    // vợ/chồng ngoại về nhà chồng/vợ trong họ, chưa có cha mẹ trong dữ liệu: dựng "nhà ngoại" riêng
+    Object.keys(HH.pid).forEach(function (id) {
+      var p = HH.pid[id]; if (D0.set[id] || HH.head(p) === id) return;
+      var hasPar = (p.cha_id && HH.pid[p.cha_id]) || (p.me_id && HH.pid[p.me_id]); if (hasPar) return;
+      var hh = HH.head(p); if (!D0.set[hh]) return;
+      add({ id: "ng:" + id, head: p, res: [p], out: [{ p: p, to: hh }], par: null, pseudo: true, orig: p });
+    });
+    var chis = keys.map(function (ho) {
+      var hs = g[ho], seen = {}, mem = []; hs.forEach(function (o) { o.res.forEach(function (p) { if (!seen[p.id]) { seen[p.id] = 1; mem.push(p); } }); });
+      var gens = mem.map(function (p) { return U.gen(p) || 0; }).filter(Boolean), stars = mem.filter(function (p) { try { return U.honor && U.honor(p); } catch (e) { return false; } });
+      return { a: hs[0].head, name: L("Họ ngoại ", "Maternal/in-law: ", "外族·") + (ho === "?" ? L("khác", "other", "其他") : ho), mem: mem, stars: stars, alive: mem.filter(function (p) { return p.con_song !== false; }).length, g0: gens.length ? Math.min.apply(0, gens) : 0, g1: gens.length ? Math.max.apply(0, gens) : 0, ng: true, hs: hs };
+    }).sort(function (a, b) { return b.mem.length - a.mem.length; });
+    return { root: D0.root, anchor: D0.anchor, chis: chis, total: chis.reduce(function (n, c) { return n + c.mem.length; }, 0), set: D0.set, ngoai: true };
+  }
+  // mô hình "xóm": mỗi nhà là một hộ; nhà đã tách nối đường tới nhà cha mẹ
+  function xomModel(Dv, zi, HH) {
+    var c = Dv.chis[zi], hs;
+    if (c.hs) hs = c.hs; else { var ids = {}; c.mem.forEach(function (p) { ids[p.id] = 1; }); hs = HH.order.filter(function (h) { return ids[h]; }).map(function (h) { return HH.H[h]; }); }
+    if (!hs.length) hs = [HH.H[HH.head(c.a)]].filter(Boolean);
+    var inS = {}; hs.forEach(function (o) { inS[o.id] = o; });
+    var kidsOf = {}; hs.forEach(function (o) { if (o.par && inS[o.par]) (kidsOf[o.par] = kidsOf[o.par] || []).push(o.id); });
+    function size(id) { var n = 1; (kidsOf[id] || []).forEach(function (k) { n += size(k); }); return n; }
+    var roots = hs.filter(function (o) { return !(o.par && inS[o.par]); }), center = null;
+    if (!c.ng) { var ah = HH.head(c.a); center = inS[ah] || null; }
+    if (!center) center = roots.slice().sort(function (a, b) { return size(b.id) - size(a.id) || b.res.length - a.res.length; })[0] || hs[0];
+    var seq = [center], idx = {}; idx[center.id] = 0;
+    for (var q = 0; q < seq.length; q++) (kidsOf[seq[q].id] || []).forEach(function (k) { if (idx[k] == null) { idx[k] = seq.length; seq.push(inS[k]); } });
+    hs.forEach(function (o) { if (idx[o.id] == null) { idx[o.id] = seq.length; seq.push(o); } });
+    var fams = seq.map(function (o) { var f = mkFam(o, c.ng); f.idx = idx[o.id]; f.par = (o.par && idx[o.par] != null && o.par !== o.id) ? idx[o.par] : 0; return f; });
+    fams.forEach(function (f, i) { if (i && f.par != null) fams[f.par].split.push(i); });
+    return { plain: true, fams: fams, chis: fams.slice(1), root: Dv.root, total: fams.reduce(function (n, f) { return n + f.mem.length; }, 0), title: c.name, ng: !!c.ng, HH: HH };
   }
   P["lang-ho"] = function () {
-    var D = collect();
-    if (!D.root) return { title: t("nav.lang_ho"), html: '<header class="pg-hero g-gia-pha"><span class="pg-ico" aria-hidden="true">🏘️</span><div class="pg-tx"><h1>' + esc(t("nav.lang_ho")) + '</h1></div></header><p class="muted">' + L("Chưa có dữ liệu.", "No data yet.", "暂无数据。") + '</p>' };
-    ST.D = D; ST.sel = -1;
+    var D0 = collect();
+    if (!D0.root) return { title: t("nav.lang_ho"), html: '<header class="pg-hero g-gia-pha"><span class="pg-ico" aria-hidden="true">🏘️</span><div class="pg-tx"><h1>' + esc(t("nav.lang_ho")) + '</h1></div></header><p class="muted">' + L("Chưa có dữ liệu.", "No data yet.", "暂无数据。") + '</p>' };
+    if (!ST.keep) { ST.mode = "noi"; ST.zoom = -1; } ST.keep = 0;
+    var HH = households(), Dv = ST.mode === "ngoai" ? ngGroups(D0, HH) : D0, D = Dv;
+    if (ST.zoom >= 0 && Dv.chis[ST.zoom]) D = xomModel(Dv, ST.zoom, HH); else ST.zoom = -1;
+    ST.D0 = D0; ST.Dv = Dv; ST.D = D; ST.sel = -1; ST.hov = -2; ST.HH = HH;
+    var tog = '<div class="lh-tog"><button type="button" class="btn small' + (ST.mode !== "ngoai" ? " primary" : "") + '" data-act="lh-mode" data-m="noi">🏠 ' + L("Nội tộc", "Clan", "内族") + '</button> <button type="button" class="btn small' + (ST.mode === "ngoai" ? " primary" : "") + '" data-act="lh-mode" data-m="ngoai">⚑ ' + L("Ngoại tộc", "In-laws & maternal", "外族") + '</button></div>';
+    var sub = D.plain ? L("Mỗi gia đình có vợ/chồng, con cái là một ngôi nhà; người chưa lập gia đình ở chung nhà cha mẹ. Đường đất nối nhà cha mẹ tới nhà con đã ra ở riêng.", "Each family (couple with children) is its own house; unmarried members live in their parents' house. Roads link parents' houses to the houses of children who moved out.", "每个有配偶、子女的家庭为一座房子；未成家者与父母同住。道路连接父母之家与已分出的子女之家。") : (ST.mode === "ngoai" ? L("Mỗi họ ngoại là một xóm. Chạm vào nhà để xem, bấm “Vào xóm” để thấy từng gia đình.", "Each in-law/maternal surname is a hamlet. Tap a house, then “Enter hamlet” to see each family.", "每个外族姓氏为一个小村。点击房子，再点“进入村落”查看各家。") : L("Mỗi chi là một xóm; nhà càng lớn, chi càng đông người. Chạm vào nhà để xem, bấm “Vào xóm” để thấy từng gia đình.", "Each branch is a hamlet; the bigger the house, the more members. Tap a house, then “Enter hamlet” to see each family.", "每一支是一个小村，房子越大，成员越多。点击房子，再点“进入村落”查看各家。"));
+    var bar = D.plain ? '<div class="lh-bar"><button type="button" class="btn small" data-act="lh-back">← ' + L("Toàn làng", "Whole village", "全村") + '</button> <b>' + esc(D.title) + '</b> · ' + D.fams.length + ' ' + L("nhà", "houses", "户") + ' · ' + D.total + ' ' + L("người", "people", "人") + '</div>' : "";
     return { title: t("nav.lang_ho"), after: mount,
-      html: '<header class="pg-hero g-gia-pha"><span class="pg-ico" aria-hidden="true">🏘️</span><div class="pg-tx"><h1>' + esc(t("nav.lang_ho")) + '</h1><p class="pg-sub">' + esc(L("Mỗi chi là một ngôi nhà; nhà càng lớn, chi càng đông người. Chạm vào nhà để xem người trong chi.", "Each branch is a house; the bigger the house, the more members. Tap a house to see its people.", "每一支是一座房子，房子越大，成员越多。点击房子查看该支成员。")) + '</p></div><i class="pg-orn" aria-hidden="true"></i></header>' +
-        '<div class="lh-wrap"><canvas id="lh-cv" tabindex="0" aria-label="' + esc(L("Sa bàn làng họ", "Clan village model", "宗族村落沙盘")) + '"></canvas></div>' +
-        '<div class="lh-chips" id="lh-chips">' + D.chis.map(function (c, i) { return '<button type="button" class="lh-chip" data-act="lh-sel" data-i="' + i + '">🏠 ' + esc(c.name) + ' <b>' + c.mem.length + '</b>' + (c.stars.length ? ' <span class="lh-st">★' + c.stars.length + '</span>' : '') + '</button>'; }).join("") + "</div>" +
-        '<div class="card lh-card" id="lh-card"><p class="muted">' + L("Chạm vào một ngôi nhà để xem chi tiết.", "Tap a house to see details.", "点击一座房子查看详情。") + '</p></div>' };
+      html: '<header class="pg-hero g-gia-pha"><span class="pg-ico" aria-hidden="true">🏘️</span><div class="pg-tx"><h1>' + esc(t("nav.lang_ho")) + '</h1><p class="pg-sub">' + esc(sub) + '</p></div><i class="pg-orn" aria-hidden="true"></i></header>' + tog + bar +
+        (D.chis.length || D.plain ? '' : '<p class="muted">' + L("Chưa có dữ liệu ngoại tộc.", "No in-law data yet.", "暂无外族数据。") + '</p>') +
+        '<div class="lh-wrap"><div class="lh-sc" id="lh-sc"><canvas id="lh-cv" tabindex="0" aria-label="' + esc(L("Sa bàn làng họ", "Clan village model", "宗族村落沙盘")) + '"></canvas></div></div>' +
+        (D.plain ? "" : '<div class="lh-chips" id="lh-chips">' + D.chis.map(function (c, i) { return '<button type="button" class="lh-chip" data-act="lh-sel" data-i="' + i + '">' + (c.ng ? "⚑" : "🏠") + ' ' + esc(c.name) + ' <b>' + c.mem.length + '</b>' + (c.stars.length ? ' <span class="lh-st">★' + c.stars.length + '</span>' : '') + '</button>'; }).join("") + "</div>") +
+        '<p class="muted lh-hint">↔ ' + L("Vuốt ngang để xem hết làng", "Swipe sideways to see the whole village", "左右滑动查看整个村落") + '</p><div class="card lh-card" id="lh-card"><p class="muted">' + L("Chạm vào một ngôi nhà để xem chi tiết.", "Tap a house to see details.", "点击一座房子查看详情。") + '</p></div>' };
   };
   if (U.hubWrap) U.hubWrap("lang-ho");
-  function card(i) {
+  function chip(p) { return '<a class="chip' + (p.con_song === false ? " muted" : "") + '" href="#nguoi-' + esc(p.id) + '">' + (p.gioi_tinh === "nu" ? "👩" : "👨") + " " + esc(nm(p)) + "</a> "; }
+  function famCard(f, box) {
+    var D = ST.D, role = {}, ss = ST.HH.sps(f.a.id); ss.forEach(function (x) { role[x.id] = 1; });
+    var h = '<h2>' + (f.ng ? "⚑ " : "🏠 ") + esc(f.name) + '</h2><p>' + L('Chủ hộ: ', 'Head: ', '户主：') + '<a href="#nguoi-' + esc(f.a.id) + '">' + esc(nm(f.a)) + '</a> · <b>' + f.mem.length + '</b> ' + L('người ở trong nhà', 'living here', '人同住') + (f.g0 ? L(' · đời ', ' · gen. ', ' · 第') + f.g0 + (f.g1 > f.g0 ? "–" + f.g1 : "") : "") + '</p>';
+    h += '<div class="lh-memrow">' + f.mem.map(function (p) { return (p.id === f.a.id ? "" : role[p.id] ? "💍 " : "") + chip(p); }).join("") + '</div>';
+    if (f.o.orig) { var hus = ST.HH.pid[f.out[0] && f.out[0].to]; h += '<p class="muted">' + L("Chưa có cha mẹ trong dữ liệu. Đã về nhà chồng/vợ: ", "Parents not in the data. Now living in: ", "父母不在数据中。现居：") + (hus ? '<a href="#nguoi-' + esc(hus.id) + '">' + esc(nm(hus)) + '</a>' : "") + '</p>'; }
+    if (f.par !== 0 || (f.idx > 0)) { var pf = D.fams[f.par]; if (pf && pf !== f) h += '<p>' + L('Nhà cha mẹ: ', 'Parents\' house: ', '父母之家：') + '<button type="button" class="btn small ghost" data-act="lh-jump" data-i="' + f.par + '">↖ ' + esc(trunc(pf.name, 28)) + '</button></p>'; }
+    if (f.split.length) h += '<p><b>' + L('Đã ra ở riêng', 'Moved out', '已分家') + '</b> (' + f.split.length + ')</p><div class="lh-memrow">' + f.split.map(function (j) { var q = D.fams[j]; return '<button type="button" class="btn small ghost" data-act="lh-jump" data-i="' + j + '">↘ ' + esc(trunc(q.name, 26)) + '</button> '; }).join("") + '</div>';
+    var out = f.out.filter(function (x) { return !f.o.orig; });
+    if (out.length) h += '<p><b>' + L('Con gái đã về nhà chồng', 'Daughters married out', '已出嫁') + '</b></p><div class="lh-memrow">' + out.map(function (x) { var hus = ST.HH.pid[x.to]; return chip(x.p) + (hus ? '<small class="muted">→ ' + esc(nm(hus)) + '</small> ' : ""); }).join("") + '</div>';
+    if (f.stars.length) h += '<div class="lh-stars"><b>★ ' + L('Người nổi bật', 'Notable', '杰出') + '</b><ul>' + f.stars.slice(0, 4).map(function (p) { var j = String(U.honor(p) || '').replace(/\s+/g, ' '); return '<li><a href="#nguoi-' + esc(p.id) + '">' + esc(nm(p)) + '</a>' + (j ? '<br><span class="muted">' + esc(trunc(j, 80)) + '</span>' : '') + '</li>'; }).join('') + '</ul></div>';
+    box.innerHTML = h;
+  }
+  function cardOv(i) {
     var D = ST.D, box = document.getElementById("lh-card"); if (!box) return;
     if (i < 0) { box.innerHTML = '<h2>🏯 ' + L('Từ đường ', 'Ancestral hall ', '祠堂 ') + esc(D.root.ho || "") + '</h2><p>' + L('Thủy tổ: ', 'Founder: ', '始祖：') + '<a href="#nguoi-' + esc(D.root.id) + '">' + esc(nm(D.root)) + '</a> · ' + L('Toàn họ ', 'Whole clan: ', '全族 ') + '<b>' + D.total + '</b> ' + L('người, ', 'people, ', '人，') + '<b>' + D.chis.length + '</b> ' + L('chi.', 'branches.', '支。') + '</p>'; return; }
     var c = D.chis[i], mem = c.mem.slice().sort(function (a, b) { return (U.gen(a) || 99) - (U.gen(b) || 99) || (a.thu_tu_con || 0) - (b.thu_tu_con || 0); });
@@ -41,20 +130,32 @@
     box.innerHTML = '<h2>🏠 ' + esc(c.name) + '</h2><p>' + L('Tổ chi: ', 'Branch head: ', '支祖：') + '<a href="#nguoi-' + esc(c.a.id) + '">' + esc(nm(c.a)) + '</a> · <b>' + c.mem.length + '</b> ' + L('người (còn sống ', 'people (living: ', '人（健在 ') + '<b>' + c.alive + '</b>' + L(')', ')', '）') + (c.g0 ? L(' · đời ', ' · gen. ', ' · 第') + c.g0 + (c.g1 > c.g0 ? "–" + c.g1 : "") : "") + '</p>' + (c.stars.length ? '<div class="lh-stars"><b>★ ' + L('Người nổi bật', 'Notable members', '杰出成员') + '</b><ul>' + c.stars.slice(0, 6).map(function (p) { var j = String(U.honor(p) || '').replace(/\s+/g, ' '); return '<li><a href="#nguoi-' + esc(p.id) + '">' + esc(nm(p)) + '</a>' + (U.gen(p) ? ' <small>(' + L('đời ', 'gen. ', '第') + U.gen(p) + ')</small>' : '') + (j ? '<br><span class="muted">' + esc(j.length > 80 ? j.slice(0, 79) + '…' : j) + '</span>' : '') + '</li>'; }).join('') + '</ul></div>' : '') + '<div class="lh-mem">' + chips + (mem.length > 60 ? ' <span class="muted">… ' + L('và ', 'and ', '还有 ') + (mem.length - 60) + L(' người nữa', ' more', ' 人') + '</span>' : "") + "</div>";
     Array.prototype.forEach.call(document.querySelectorAll(".lh-chip"), function (b, j) { b.classList.toggle("on", j === i); });
   }
+  function card(i) {
+    var D = ST.D, box = document.getElementById("lh-card"); if (!box) return;
+    if (D.plain) { var f = D.fams[i < 0 ? 0 : i + 1]; if (f) famCard(f, box); return; }
+    cardOv(i); if (i < 0) return;
+    var c = D.chis[i], n = c && (c.hs ? c.hs.length : 0);
+    box.insertAdjacentHTML("beforeend", '<p><button type="button" class="btn primary" data-act="lh-zoom" data-i="' + i + '">🔍 ' + L("Vào xóm này", "Enter hamlet", "进入村落") + (n ? " (" + n + " " + L("nhà", "houses", "户") + ")" : "") + '</button></p>');
+  }
   U.acts["lh-sel"] = function (el) { ST.sel = +el.getAttribute("data-i"); card(ST.sel); };
+  U.acts["lh-jump"] = function (el) { ST.sel = +el.getAttribute("data-i") - 1; card(ST.sel); };
+  U.acts["lh-mode"] = function (el) { ST.mode = el.getAttribute("data-m"); ST.zoom = -1; ST.keep = 1; U.rerender(); };
+  U.acts["lh-zoom"] = function (el) { ST.zoom = +el.getAttribute("data-i"); ST.keep = 1; U.rerender(); try { G.scrollTo(0, 0); } catch (e) {} };
+  U.acts["lh-back"] = function () { ST.zoom = -1; ST.keep = 1; U.rerender(); };
   function mount() {
     var cv = document.getElementById("lh-cv"); if (!cv) return; var D = ST.D, ctx = cv.getContext("2d"), W = 0, H = 0, DPR = Math.min(2, G.devicePixelRatio || 1), houses = [], S = 1, OX = 0, OY = 0;
     var RM = G.matchMedia && G.matchMedia("(prefers-reduced-motion: reduce)").matches;
     cancelAnimationFrame(ST.raf);
+    var SY = 0;
     function layout() {
-      var r = cv.parentNode.getBoundingClientRect(); W = Math.max(300, Math.round(r.width)); H = Math.round(Math.min(W * 1.02, 700)); BG = null; SP = {}; cv.width = W * DPR; cv.height = H * DPR; cv.style.width = W + "px"; cv.style.height = H + "px";
-      var lat = []; for (var i = 1; i <= 7; i++) for (var j = 1; j <= 7; j++) lat.push([i, j]);
-      lat.sort(function (a, b) { return (a[0] + a[1]) - (b[0] + b[1]) || Math.abs(a[0] - a[1]) - Math.abs(b[0] - b[1]) || a[0] - b[0]; });
-      houses = [{ gx: 0, gy: 0, k: 1.45, root: true, c: null }]; D.chis.forEach(function (c, n) { var q = lat[n % lat.length], mx = Math.max(1, D.chis.reduce(function (m, x) { return Math.max(m, x.mem.length); }, 1)); houses.push({ gx: q[0] * 3, gy: q[1] * 3, k: .7 + .45 * Math.sqrt(c.mem.length / mx), c: c, i: n, rot: hash(c.name) }); });
-      var xs = [], ys = []; houses.forEach(function (h) { xs.push((h.gx - h.gy) * 48, (h.gx - h.gy) * 48 - 70, (h.gx - h.gy) * 48 + 70); ys.push((h.gx + h.gy) * 24 - 110, (h.gx + h.gy) * 24 + 70); });
-      var x0 = Math.min.apply(0, xs), x1 = Math.max.apply(0, xs), y0 = Math.min.apply(0, ys), y1 = Math.max.apply(0, ys);
-      S = Math.min((W - 24) / (x1 - x0), (H * .56) / (y1 - y0), 1.6); OX = W / 2 - (x0 + x1) / 2 * S; OY = H * .63 - (y0 + y1) / 2 * S;
-      houses.forEach(function (h) { h.x = OX + (h.gx - h.gy) * 48 * S; h.y = OY + (h.gx + h.gy) * 24 * S; });
+      var r = cv.parentNode.getBoundingClientRect(), vw = Math.max(300, Math.round(r.width)), n = D.chis.length, cols = Math.ceil(n / 2), PL = !!D.plain, colW = 158, left = 210;
+      W = Math.max(vw, left + cols * colW + 40); H = vw >= 700 ? 560 : 520; BG = null; SP = {}; cv.width = W * DPR; cv.height = H * DPR; cv.style.width = W + "px"; cv.style.height = H + "px";
+      var mx = Math.max(1, D.chis.reduce(function (m, x) { return Math.max(m, x.mem.length); }, 1));
+      houses = [PL ? { k: .95, root: false, c: D.fams[0], i: -1, rot: hash(D.fams[0].name), par: 0 } : { k: 1.05, root: true, c: null }];
+      D.chis.forEach(function (c, i) { houses.push({ k: .46 + .26 * Math.sqrt(c.mem.length / mx), c: c, i: i, rot: hash(c.name), par: c.par || 0 }); });
+      S = 1; OX = 0; OY = 0; SY = Math.round(H * .64);
+      houses[0].gx = 0; houses[0].gy = 0; houses[0].x = 108; houses[0].y = SY - 6;
+      houses.slice(1).forEach(function (h, m) { var col = Math.floor(m / 2), row = m % 2; h.gx = col * 2 + row; h.gy = col; h.x = left + 70 + col * colW + (row ? colW / 2 : 0); h.y = row ? SY + 112 : SY - 56; });
     }
     // ===== Vẽ tả thực (sơn dầu): nền, nhà, cây đều vẽ thủ tục rồi lưu sẵn (cache) để mượt =====
     function rng(sd) { var a = sd | 0; return function () { a = (a + 0x6D2B79F5) | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -97,15 +198,13 @@
       // cỏ: hàng nghìn nét ngắn
       for (var n = 0; n < 3600; n++) { var gx = R() * W, gy = HZ + H * .16 + R() * (H - HZ - H * .16), sz = 2 + (gy - HZ) / H * 6; c.strokeStyle = hsl(78 + R() * 40, 38 + R() * 20, 24 + R() * 30, .55); c.lineWidth = .8 + R() * .8; c.beginPath(); c.moveTo(gx, gy); c.lineTo(gx + (R() - .5) * 3, gy - sz); c.stroke(); }
       for (var fl = 0; fl < 90; fl++) { var fx2 = R() * W, fy2 = HZ + H * .2 + R() * (H - HZ - H * .22); c.fillStyle = ["#fff6c0", "#f7a8c0", "#ffd24a", "#ffffff"][fl % 4]; c.beginPath(); c.arc(fx2, fy2, 1 + R() * 1.4, 0, 7); c.fill(); }
-      // đường làng chính từ cổng làng (mép dưới) lên từ đường
-      var h0 = houses[0]; ROAD = { x0: W * .5 + 30 * S, y0: H + 10, mx: W * .5 - 20 * S, my: (H + h0.y) / 2 + 10, x1: h0.x, y1: h0.y + 30 * S };
-      [["rgba(70,50,25,.4)", 26 * S + 4], ["#cdb88c", 21 * S + 2], ["#e3d3a9", 13 * S]].forEach(function (q) { c.strokeStyle = q[0]; c.lineWidth = q[1]; c.lineCap = "round"; c.beginPath(); c.moveTo(ROAD.x0, ROAD.y0); c.quadraticCurveTo(ROAD.mx, ROAD.my, ROAD.x1, ROAD.y1); c.stroke(); });
-      // đường đất nối các nhà
-      houses.slice(1).forEach(function (h, i) {
-        var mx = (h0.x + h.x) / 2 + ((i % 2) ? 18 : -18) * S, my = (h0.y + h.y) / 2 + 10 * S;
-        [["rgba(70,50,25,.4)", 20 * S + 3], ["#c9b186", 16 * S + 1], ["#e0cfa4", 9 * S]].forEach(function (q) { c.strokeStyle = q[0]; c.lineWidth = q[1]; c.lineCap = "round"; c.beginPath(); c.moveTo(h0.x, h0.y + 24 * S); c.quadraticCurveTo(mx, my + 16 * S, h.x, h.y + 22 * h.k * S); c.stroke(); });
-      });
-      for (var pd = 0; pd < 400; pd++) { var pa = R(), ph = houses[1 + Math.floor(R() * Math.max(1, houses.length - 1))] || houses[0]; var qx = h0.x + (ph.x - h0.x) * pa + (R() - .5) * 8 * S, qy = h0.y + 24 * S + (ph.y + 22 * S - h0.y - 24 * S) * pa + (R() - .5) * 6 * S + 14 * S * Math.sin(pa * 3.14); c.fillStyle = "rgba(110,85,50," + (.15 + R() * .25) + ")"; c.fillRect(qx, qy, 1.4, 1.4); }
+      // đường làng nằm ngang, mỗi nhà có lối nhỏ ra đường
+      (function () {
+        var y0 = SY, wob = function (x) { return y0 + Math.sin(x / 190) * 7; };
+        [["rgba(70,50,25,.4)", 26], ["#cdb88c", 22], ["#e3d3a9", 14]].forEach(function (q) { c.strokeStyle = q[0]; c.lineWidth = q[1]; c.lineCap = "round"; c.beginPath(); c.moveTo(-10, wob(-10)); for (var x = 0; x <= W + 10; x += 20) c.lineTo(x, wob(x)); c.stroke(); });
+        houses.forEach(function (h) { var gy = h.y + 20 * h.k + 4, ty = wob(h.x); [["rgba(70,50,25,.4)", 15], ["#c9b186", 11], ["#e0cfa4", 6]].forEach(function (q) { c.strokeStyle = q[0]; c.lineWidth = q[1]; c.lineCap = "round"; c.beginPath(); c.moveTo(h.x, gy); c.lineTo(h.x, ty); c.stroke(); }); });
+        for (var pd = 0; pd < Math.round(W / 4); pd++) { c.fillStyle = "rgba(110,85,50," + (.15 + R() * .25) + ")"; c.fillRect(R() * W, y0 + (R() - .5) * 18, 1.4, 1.4); }
+      })();
       // ao sen góc dưới
       var px = W * .13, py = H * .9; var pg = c.createRadialGradient(px, py, 4, px, py, W * .2); pg.addColorStop(0, "#9ccbd8"); pg.addColorStop(1, "#5d97ad"); c.fillStyle = pg; c.beginPath(); c.ellipse(px, py, W * .2, H * .07, 0, 0, 7); c.fill(); c.strokeStyle = "rgba(60,90,50,.6)"; c.lineWidth = 2; c.stroke();
       for (var lp = 0; lp < 16; lp++) { var lx = px + (R() - .5) * W * .32, ly = py + (R() - .5) * H * .09; c.fillStyle = hsl(105 + R() * 20, 45, 30 + R() * 12, 1); c.beginPath(); c.ellipse(lx, ly, 7 + R() * 5, 3 + R() * 2, 0, 0, 6.0); c.fill(); if (lp % 4 === 0) { c.fillStyle = "#f6b3c8"; c.beginPath(); c.arc(lx, ly - 2, 3.2, 0, 7); c.fill(); c.fillStyle = "#fff0a0"; c.beginPath(); c.arc(lx, ly - 2, 1.2, 0, 7); c.fill(); } }
@@ -173,7 +272,7 @@
       var shg = c.createRadialGradient(o.x + 10 * k, o.y + 8 * k, 4, o.x + 10 * k, o.y + 8 * k, a * 1.25); shg.addColorStop(0, "rgba(20,25,10,.45)"); shg.addColorStop(1, "rgba(20,25,10,0)"); c.fillStyle = shg; c.beginPath(); c.ellipse(o.x + 10 * k, o.y + 8 * k, a * 1.25, b * 1.2, 0, 0, 7); c.fill();
       // bệ đá
       var pw = 1.07, pl = [pj(o, -pw, pw, 0), pj(o, pw, pw, 0), pj(o, pw, pw, 5 * k), pj(o, -pw, pw, 5 * k)], pr = [pj(o, pw, pw, 0), pj(o, pw, -pw, 0), pj(o, pw, -pw, 5 * k), pj(o, pw, pw, 5 * k)]; quadFill(c, pl, "#7e7668", "rgba(0,0,0,.4)"); quadFill(c, pr, "#a29a8a", "rgba(0,0,0,.4)");
-      var hue = h.root ? 8 : [10, 14, 20, 205, 8, 24][hash(h.c.name) % 6], pal = h.root ? [8, 52, 30, "#c99a3a"] : (hue === 205 ? [205, 9, 34, "#5b5f62"] : [hue, 55, 33, "#7a3a1c"]);
+      var hue = h.root ? 8 : h.c.ng ? 205 : [10, 14, 20, 205, 8, 24][hash(h.c.name) % 6], pal = h.root ? [8, 52, 30, "#c99a3a"] : (hue === 205 ? [205, 9, 34, "#5b5f62"] : [hue, 55, 33, "#7a3a1c"]);
       var t1 = tier(c, o, .92, 5 * k, Hh, h.root ? 32 * k : 26 * k, pal, R, f, true);
       if (h.root) { var o2 = { x: o.x, y: o.y, a: a * .62, b: b * .62 }; tier(c, o2, .9, 5 * k + Hh + 20 * k, 14 * k, 18 * k, pal, R, f, false); }
       // bậc thềm + chậu cây
@@ -189,7 +288,7 @@
     function bakeTrees() {
       TREES = []; var R = rng(23), n = Math.round(W / 17 + 6);
       function free(x, y) { return houses.every(function (h) { return Math.abs(x - h.x) > 105 * h.k * S || y < h.y - 40 * h.k * S || y > h.y + 62 * h.k * S; }); }
-      var da = houses[0]; TREES.push({ t: "da", sd: 1, x: Math.max(58 * S, da.x - 195 * S), y: da.y + 52 * S, s: Math.max(.8, S) * .95, big: 1 });
+      var da = houses[0]; TREES.push({ t: "da", sd: 1, x: 190, y: SY + 150, s: Math.max(.8, S) * .95, big: 1 });
       for (var i = 0; i < n * 3 && TREES.length < n; i++) { var x = R() * W, y = HZ + H * .2 + R() * (H - HZ - H * .22); if (!free(x, y)) continue; var kind = R(), t = kind < .26 ? "tre" : kind < .5 ? "cau" : kind < .62 ? "chuoi" : "da"; var depth = .5 + .6 * (y - HZ) / (H - HZ); TREES.push({ t: t, sd: 1 + Math.floor(R() * 4), x: x, y: y, s: depth * (t === "da" ? .36 : .62) * Math.max(.7, S) }); }
       for (var j = 0; j < 8; j++) TREES.push({ t: "tre", sd: 1 + j % 4, x: R() * W, y: HZ + H * .185 + R() * 6, s: .5 * Math.max(.7, S) });
     }
@@ -199,7 +298,7 @@
     var LIFE = null, LK = "", WX = "clear", RAIN = [], HIT = [], BUB = null;
     var SAY = { p: [["Chào con cháu họ Tống!", "Hello, family!", "你好，族人！"], ["Hôm nay trời đẹp, ra đồng thôi.", "Lovely day to head out to the fields.", "天气真好，下地去！"], ["Về thăm làng nhé!", "Come visit the village!", "常回家看看！"]], c: [["Cục tác, cục tác!", "Cluck cluck!", "咯咯哒！"]], d: [["Gâu gâu!", "Woof woof!", "汪汪！"]], k: [["Thả diều thôi!", "Let's fly the kite!", "放风筝啦！"], ["Đuổi bắt nào!", "Tag, you're it!", "来捉迷藏！"]], b: [["Ùm ò…", "Moo…", "哞…"]] };
     function hit(kind, x, y, f) { HIT.push([kind, x, y, f]); }
-    function bez(i, t) { var h0 = houses[0], h = houses[i + 1], mx = (h0.x + h.x) / 2 + ((i % 2) ? 18 : -18) * S, my = (h0.y + h.y) / 2 + 10 * S + 16 * S, ax = h0.x, ay = h0.y + 24 * S, bx = h.x, by = h.y + 22 * h.k * S, u = 1 - t; return [u * u * ax + 2 * u * t * mx + t * t * bx, u * u * ay + 2 * u * t * my + t * t * by]; }
+    function bez(i, t) { var h = houses[i + 1], h0 = houses[0], y = SY + (i % 2 ? 9 : -7); return [h0.x + 60 + (h.x - h0.x - 60) * t, y + Math.sin((h.x * t) / 190) * 7]; }
     function buildLife() {
       var r = rng(hash("life" + houses.length)), n = houses.length - 1; LIFE = { w: [], c: [], d: [], k: [], b: 1, rw: [] };
       if (n < 1) return; var cols = ["#9a4a36", "#3b6f78", "#a8802e", "#6b4a80", "#4a7a45", "#b05a44"];
@@ -393,7 +492,7 @@
       items.sort(function (a, b) { return a.y - b.y; }).forEach(function (o) { o.f(); });
       houses.forEach(function (h, i) { var sel = i === ST.sel + 1;
         // bảng tên chi
-        var lab = h.root ? L("Từ đường", "Ancestral hall", "祠堂") : h.c.name + (h.c.stars.length ? " ★" + h.c.stars.length : ""), fs = Math.max(10, Math.min(13, 11 * Math.sqrt(h.k) * S + 3));
+        var lab = h.root ? L("Từ đường", "Ancestral hall", "祠堂") : h.c.pseudo ? (h.c.ng ? "⚑ " : "") + shortLab(h.c) + " · " + h.c.mem.length + (h.c.stars.length ? " ★" : "") : h.c.name + (h.c.stars.length ? " ★" + h.c.stars.length : ""), fs = Math.max(10, Math.min(13, 11 * Math.sqrt(h.k) * S + 3));
         ctx.font = "600 " + fs + "px Be Vietnam Pro,Inter,sans-serif"; var tw = ctx.measureText(lab).width + 14, bx = h.x - tw / 2, by = h.y + 18 * h.k * S + 4;
         var pg = ctx.createLinearGradient(0, by, 0, by + fs + 8); pg.addColorStop(0, sel ? "#f6d27a" : "#6a3a1c"); pg.addColorStop(1, sel ? "#c9972e" : "#4a2410"); ctx.fillStyle = pg; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, by, tw, fs + 8, 5) : ctx.rect(bx, by, tw, fs + 8); ctx.fill(); ctx.strokeStyle = "#d9a441"; ctx.lineWidth = 1; ctx.stroke(); ctx.fillStyle = sel ? "#4a1420" : "#f6e3b4"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(lab, h.x, by + (fs + 8) / 2 + .5);
       });
@@ -410,7 +509,7 @@
     cv.onpointermove = function (e) { var i = pick(e); ST.hov = i; cv.style.cursor = i === -2 ? "default" : "pointer"; };
 
     // ---- âm thanh làng quê: ngày chim hót + gió nhẹ; đêm dế + chuông chùa xa
-    var SN = { ac: null, tm: 0, on: false, nt: 0, bt: 0 }, wrapEl = cv.parentNode, sb = document.createElement("button");
+    var SN = { ac: null, tm: 0, on: false, nt: 0, bt: 0 }, wrapEl = cv.parentNode.parentNode, sb = document.createElement("button");
     function prefOn() { try { return G.localStorage.getItem("gp.lhsnd") !== "0"; } catch (e) { return true; } }
     sb.type = "button"; sb.className = "lh-snd"; sb.setAttribute("aria-label", L("Âm thanh làng quê", "Village sounds", "乡村声音")); sb.textContent = "🔇"; wrapEl.appendChild(sb);
     function snBuild() {
