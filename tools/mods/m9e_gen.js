@@ -7,13 +7,13 @@
   function on() { try { return localStorage.getItem(K) === "1"; } catch (e) { return false; } }
   function bar() {
     var a = on(), lg = COL.map(function (c, i) { return '<span class="gc-k"><i style="background:' + c + '"></i>' + (L("Đời ", "Gen ", "第") + (i + 1) + (i === N - 1 ? "+" : "")) + "</span>"; }).join("");
-    return '<div class="row noprint gc-bar"><button type="button" class="fpill' + (a ? " on" : "") + '" data-act="gc-tog" aria-pressed="' + a + '">🎨 ' + esc(L("Tô màu theo đời", "Colour by generation", "按代着色")) + "</button>" + (a ? '<span class="gc-lg">' + lg + "</span>" : "") + "</div>";
+    return '<div class="row noprint gc-bar"><button type="button" class="fpill' + (a ? " on" : "") + '" data-act="gc-tog" aria-pressed="' + a + '">🎨 ' + esc(L("Tô màu theo đời", "Colour by generation", "按代着色")) + "</button>" + (a ? '<span class="gc-lg">' + lg + '<span class="gc-k"><i class="gc-dk"></i>' + esc(L("Đã mất: màu nhạt", "Deceased: faded", "已故：浅色")) + "</span></span>" : "") + "</div>";
   }
   function paint() {
     var by = (U.view() || {}).by || {}, A = on();
     document.documentElement.classList.toggle("gc-on", A);
     if (!A) return;
-    function mark(el, id) { var p = by[id], g = p && U.gen ? U.gen(p) : 0; if (g) { el.setAttribute("data-gc", Math.min(N, g) - 1); el.style.setProperty("--gc", COL[Math.min(N, g) - 1]); } }
+    function mark(el, id) { var p = by[id], g = p && U.gen ? U.gen(p) : 0; if (g) { el.setAttribute("data-gc", Math.min(N, g) - 1); el.style.setProperty("--gc", COL[Math.min(N, g) - 1]); if (p.con_song === false) el.setAttribute("data-dd", "1"); else el.removeAttribute("data-dd"); } }
     Array.prototype.forEach.call(document.querySelectorAll(".cs-nd[data-id]"), function (e) { mark(e, e.getAttribute("data-id")); });
     Array.prototype.forEach.call(document.querySelectorAll("a.dg-a[href^='#nguoi-']"), function (e) { mark(e, e.getAttribute("href").slice(7)); });
   }
