@@ -26,7 +26,7 @@
       var dt = Math.min(.05, (ts - (last || ts)) / 1000), t = ts / 1000; last = ts; c.clearRect(0, 0, W, H);
       if (kind === "tet-duong") {
         if (t > next) { next = t + .45 + R() * .5; var x = W * (.1 + R() * .8), y = H * (.08 + R() * .35), hue = Math.floor(R() * 360); for (var j = 0; j < 46; j++) { var a = j / 46 * 6.283, s = 50 + R() * 90; B.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, hue: hue }); } }
-        B = B.filter(function (p) { p.life -= dt * .7; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 45 * dt; p.vx *= .99; if (p.life <= 0) return false; c.globalAlpha = p.life; c.fillStyle = "hsl(" + p.hue + ",95%,68%)"; c.beginPath(); c.arc(p.x, p.y, 2.1, 0, 7); c.fill(); return true; });
+        B = B.filter(function (p) { p.life -= dt * .7; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 45 * dt; p.vx *= .99; if (p.life <= 0) return false; c.globalAlpha = Math.min(1, p.life * 1.4); c.strokeStyle = "hsl(" + p.hue + ",95%,70%)"; c.lineWidth = 1 + 1.6 * p.life; c.lineCap = "round"; c.beginPath(); c.moveTo(p.x - p.vx * .09, p.y - p.vy * .09); c.lineTo(p.x, p.y); c.stroke(); return true; });
       } else P.forEach(function (p) {
         p.y += p.v * dt; p.x += Math.sin(t * .9 + p.ph) * 18 * dt; if (p.y > H + 10) { p.y = -10; p.x = R() * W; }
         c.globalAlpha = .85; c.fillStyle = p.col; c.beginPath();
@@ -50,6 +50,7 @@
     function motion() {
       if (calm) return;
       function fail() { fx(el, s.k); }
+      if (s.k === "tet-duong") return fail(); // Tết dương: pháo hoa vẽ trực tiếp
       function run() {
         if (!el.isConnected) return;
         var box = doc.createElement("div"); box.className = "mua-lt"; box.setAttribute("aria-hidden", "true"); el.insertBefore(box, el.querySelector(".sp-in"));
