@@ -16,7 +16,7 @@
   function fx(el, kind) {
     try { if (G.matchMedia("(prefers-reduced-motion: reduce)").matches) return; } catch (e) {}
     var cv = doc.createElement("canvas"), c = cv.getContext("2d"), W, H, P = [], B = [], last = 0, next = 0;
-    cv.className = "mua-fx"; cv.setAttribute("aria-hidden", "true"); el.insertBefore(cv, el.firstChild);
+    cv.className = "mua-fx"; cv.setAttribute("aria-hidden", "true"); el.insertBefore(cv, el.querySelector(".sp-in"));
     function size() { var r = Math.min(2, G.devicePixelRatio || 1); W = el.clientWidth; H = el.clientHeight; cv.width = W * r; cv.height = H * r; c.setTransform(r, 0, 0, r, 0, 0); }
     size(); G.addEventListener("resize", size);
     var R = Math.random;
@@ -39,22 +39,21 @@
   }
   function apply() {
     var el = doc.getElementById("splash"), s = season(new Date(), G.location.search); if (!el || !s || el.getAttribute("data-mua")) return;
-    var img = new Image(), base = "assets/mua/" + s.k + (G.innerWidth > G.innerHeight ? "-ngang" : "-doc"), url = base + ".jpg", calm = false, started = false;
-    try { calm = G.matchMedia("(prefers-reduced-motion: reduce)").matches || !!(G.navigator.connection && G.navigator.connection.saveData); } catch (e) {}
-    function particles() { if (!started) { started = true; fx(el, s.k); } }
-    // Có video thì phát video trên nền ảnh; không có hoặc máy không phát được thì dùng hiệu ứng hạt
-    function movie() {
-      if (calm) return;
-      var v = doc.createElement("video"); v.className = "mua-vd"; v.muted = true; v.defaultMuted = true; v.loop = true; v.autoplay = true; v.preload = "auto";
-      v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("aria-hidden", "true");
-      v.addEventListener("playing", function () { v.classList.add("on"); });
-      v.addEventListener("error", function () { v.remove(); particles(); });
-      v.src = base + ".mp4"; el.insertBefore(v, el.firstChild);
-      var pr = v.play(); if (pr && pr.catch) pr.catch(function () {});
+    var img = new Image(), url = "assets/mua/" + s.k + (G.innerWidth > G.innerHeight ? "-ngang" : "-doc") + ".jpg";
+    function layer(cls) { var d = doc.createElement("div"); d.className = cls; d.setAttribute("aria-hidden", "true"); d.style.backgroundImage = 'url("' + url + '")'; return d; }
+    // Màn rộng hơn hẳn tỉ lệ ảnh (16:9, 21:9): hiện TRỌN ảnh, hai bên là chính ảnh đó làm nhòe; còn lại thì phủ kín
+    function fit() {
+      var wide = img.width > img.height && el.clientWidth / el.clientHeight > img.width / img.height * 1.08;
+      el.classList.toggle("mua-wide", wide);
     }
+    // Ảnh giữ nguyên chất lượng gốc; chuyển động (tuyết, pháo hoa, cánh hoa) vẽ trực tiếp nên mượt và nét
+    img.onload = function () {
+      el.setAttribute("data-mua", s.k); el.setAttribute("data-anh", "1"); fx(el, s.k);
+      var bg = layer("mua-nen"), pic = layer("mua-anh"); el.insertBefore(pic, el.firstChild); el.insertBefore(bg, pic);
+      fit(); G.addEventListener("resize", fit);
+    };
     // Chưa có ảnh thì giữ nguyên màn chờ thường (trừ khi đang xem thử)
-    img.onload = function () { el.style.setProperty("background", 'url("' + url + '") center/cover no-repeat', "important"); el.setAttribute("data-mua", s.k); el.setAttribute("data-anh", "1"); movie(); };
-    img.onerror = function () { if (s.preview) { el.setAttribute("data-mua", s.k); particles(); } };
+    img.onerror = function () { if (s.preview) { el.setAttribute("data-mua", s.k); fx(el, s.k); } };
     img.src = url;
   }
   if (doc) { if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", apply); else G.setTimeout(apply, 0); }
