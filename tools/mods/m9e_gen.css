@@ -15,4 +15,11 @@
 .cs-nd.cv .cs-n .cs-sw{filter:drop-shadow(0 0 4px #fff2b0) drop-shadow(0 0 10px #ffc526)}
 @media (prefers-reduced-motion:reduce){.cs-halo circle.rg{animation:none}}
 .lg-cv{display:inline-block;width:12px;height:12px;border-radius:50%;background:#ffe58a;box-shadow:0 0 7px 3px rgba(255,197,38,.8);margin:0 3px 0 8px;vertical-align:-1px}
+/* thu gọn đời trong danh sách */
+ul.plist#kq>li.gdiv span{padding:0}
+.gfold{display:inline-flex;align-items:center;gap:8px;background:none;border:0;color:inherit;font:inherit;letter-spacing:inherit;cursor:pointer;min-height:44px;padding:4px 18px;border-radius:99px}
+.gfold i{font-style:normal;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1px solid currentColor;font-size:.95rem;line-height:1}
+.gfold small{opacity:.8}
+ul.plist#kq>li.gfall{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;background:none;border:0;padding:0}
+ul.plist#kq>li.gdiv.shut{margin:4px 0}
 /*ENDCSS:gen*/
