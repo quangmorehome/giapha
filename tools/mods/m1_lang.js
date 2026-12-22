@@ -135,7 +135,7 @@
     if (D.plain) { var f = D.fams[i < 0 ? 0 : i + 1]; if (f) famCard(f, box); return; }
     cardOv(i); if (i < 0) return;
     var c = D.chis[i], n = c && (c.hs ? c.hs.length : 0);
-    box.insertAdjacentHTML("beforeend", '<p><button type="button" class="btn primary" data-act="lh-zoom" data-i="' + i + '">🔍 ' + L("Vào xóm này", "Enter hamlet", "进入村落") + (n ? " (" + n + " " + L("nhà", "houses", "户") + ")" : "") + '</button></p>');
+    box.insertAdjacentHTML("afterbegin", '<p><button type="button" class="btn primary" data-act="lh-zoom" data-i="' + i + '">🔍 ' + L("Vào xóm này", "Enter hamlet", "进入村落") + (n ? " (" + n + " " + L("nhà", "houses", "户") + ")" : "") + '</button></p>');
   }
   U.acts["lh-sel"] = function (el) { ST.sel = +el.getAttribute("data-i"); card(ST.sel); };
   U.acts["lh-jump"] = function (el) { ST.sel = +el.getAttribute("data-i") - 1; card(ST.sel); };
@@ -146,16 +146,17 @@
     var cv = document.getElementById("lh-cv"); if (!cv) return; var D = ST.D, ctx = cv.getContext("2d"), W = 0, H = 0, DPR = Math.min(2, G.devicePixelRatio || 1), houses = [], S = 1, OX = 0, OY = 0;
     var RM = G.matchMedia && G.matchMedia("(prefers-reduced-motion: reduce)").matches;
     cancelAnimationFrame(ST.raf);
-    var SY = 0;
+    var SY = 0, ANCH = null;
     function layout() {
       var r = cv.parentNode.getBoundingClientRect(), vw = Math.max(300, Math.round(r.width)), n = D.chis.length, cols = Math.ceil(n / 2), PL = !!D.plain, colW = 158, left = 210;
-      W = Math.max(vw, left + cols * colW + 40); H = vw >= 700 ? 560 : 520; BG = null; SP = {}; cv.width = W * DPR; cv.height = H * DPR; cv.style.width = W + "px"; cv.style.height = H + "px";
+      W = Math.max(vw, left + cols * colW + 270); H = 640; BG = null; SP = {}; cv.width = W * DPR; cv.height = H * DPR; cv.style.width = W + "px"; cv.style.height = H + "px";
       var mx = Math.max(1, D.chis.reduce(function (m, x) { return Math.max(m, x.mem.length); }, 1));
       houses = [PL ? { k: .95, root: false, c: D.fams[0], i: -1, rot: hash(D.fams[0].name), par: 0 } : { k: 1.05, root: true, c: null }];
       D.chis.forEach(function (c, i) { houses.push({ k: .46 + .26 * Math.sqrt(c.mem.length / mx), c: c, i: i, rot: hash(c.name), par: c.par || 0 }); });
-      S = 1; OX = 0; OY = 0; SY = Math.round(H * .64);
+      S = 1; OX = 0; OY = 0; var topY = Math.round(H * .47 + 100); SY = topY + 56;
       houses[0].gx = 0; houses[0].gy = 0; houses[0].x = 108; houses[0].y = SY - 6;
-      houses.slice(1).forEach(function (h, m) { var col = Math.floor(m / 2), row = m % 2; h.gx = col * 2 + row; h.gy = col; h.x = left + 70 + col * colW + (row ? colW / 2 : 0); h.y = row ? SY + 112 : SY - 56; });
+      houses.slice(1).forEach(function (h, m) { var col = Math.floor(m / 2), row = m % 2; h.gx = col * 2 + row; h.gy = col; h.x = left + 70 + col * colW + (row ? colW / 2 : 0); h.y = row ? SY + 112 : topY; });
+      ANCH = { pond: [105, Math.round(H * .93), 105, 24], ka: [275, Math.round(H * .935)], da: [[Math.min(W - 200, left + colW * 1.5), SY + 3], [Math.min(W - 120, left + colW * 3.5), SY + 4]], tree: [W - 52, SY + 140], bu: [W - 160, SY + 112] };
     }
     // ===== Vẽ tả thực (sơn dầu): nền, nhà, cây đều vẽ thủ tục rồi lưu sẵn (cache) để mượt =====
     function rng(sd) { var a = sd | 0; return function () { a = (a + 0x6D2B79F5) | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -206,8 +207,8 @@
         for (var pd = 0; pd < Math.round(W / 4); pd++) { c.fillStyle = "rgba(110,85,50," + (.15 + R() * .25) + ")"; c.fillRect(R() * W, y0 + (R() - .5) * 18, 1.4, 1.4); }
       })();
       // ao sen góc dưới
-      var px = W * .13, py = H * .9; var pg = c.createRadialGradient(px, py, 4, px, py, W * .2); pg.addColorStop(0, "#9ccbd8"); pg.addColorStop(1, "#5d97ad"); c.fillStyle = pg; c.beginPath(); c.ellipse(px, py, W * .2, H * .07, 0, 0, 7); c.fill(); c.strokeStyle = "rgba(60,90,50,.6)"; c.lineWidth = 2; c.stroke();
-      for (var lp = 0; lp < 16; lp++) { var lx = px + (R() - .5) * W * .32, ly = py + (R() - .5) * H * .09; c.fillStyle = hsl(105 + R() * 20, 45, 30 + R() * 12, 1); c.beginPath(); c.ellipse(lx, ly, 7 + R() * 5, 3 + R() * 2, 0, 0, 6.0); c.fill(); if (lp % 4 === 0) { c.fillStyle = "#f6b3c8"; c.beginPath(); c.arc(lx, ly - 2, 3.2, 0, 7); c.fill(); c.fillStyle = "#fff0a0"; c.beginPath(); c.arc(lx, ly - 2, 1.2, 0, 7); c.fill(); } }
+      var px = ANCH.pond[0], py = ANCH.pond[1]; var pg = c.createRadialGradient(px, py, 4, px, py, ANCH.pond[2]); pg.addColorStop(0, "#9ccbd8"); pg.addColorStop(1, "#5d97ad"); c.fillStyle = pg; c.beginPath(); c.ellipse(px, py, ANCH.pond[2], ANCH.pond[3], 0, 0, 7); c.fill(); c.strokeStyle = "rgba(60,90,50,.6)"; c.lineWidth = 2; c.stroke();
+      for (var lp = 0; lp < 16; lp++) { var lx = px + (R() - .5) * ANCH.pond[2] * 1.5, ly = py + (R() - .5) * ANCH.pond[3] * 1.2; c.fillStyle = hsl(105 + R() * 20, 45, 30 + R() * 12, 1); c.beginPath(); c.ellipse(lx, ly, 7 + R() * 5, 3 + R() * 2, 0, 0, 6.0); c.fill(); if (lp % 4 === 0) { c.fillStyle = "#f6b3c8"; c.beginPath(); c.arc(lx, ly - 2, 3.2, 0, 7); c.fill(); c.fillStyle = "#fff0a0"; c.beginPath(); c.arc(lx, ly - 2, 1.2, 0, 7); c.fill(); } }
       BG = B;
     }
     function treeSprite(type, seed, f) {
@@ -287,8 +288,8 @@
     }
     function bakeTrees() {
       TREES = []; var R = rng(23), n = Math.round(W / 17 + 6);
-      function free(x, y) { return houses.every(function (h) { return Math.abs(x - h.x) > 105 * h.k * S || y < h.y - 40 * h.k * S || y > h.y + 62 * h.k * S; }); }
-      var da = houses[0]; TREES.push({ t: "da", sd: 1, x: 190, y: SY + 150, s: Math.max(.8, S) * .95, big: 1 });
+      function free(x, y) { if (Math.abs(y - SY) < 46 || Math.hypot((x - ANCH.pond[0]) / (ANCH.pond[2] + 14), (y - ANCH.pond[1]) / (ANCH.pond[3] + 12)) < 1 || Math.hypot(x - ANCH.ka[0], (y - ANCH.ka[1]) * 1.6) < 80 || Math.hypot(x - ANCH.tree[0], y - ANCH.tree[1]) < 60 || Math.hypot(x - ANCH.bu[0], (y - ANCH.bu[1]) * 1.5) < 60) return false; return houses.every(function (h) { return Math.abs(x - h.x) > 70 * h.k + 36 || y < h.y - 100 * h.k - 22 || y > h.y + 54 * h.k + 78; }); }
+      var da = houses[0]; TREES.push({ t: "da", sd: 1, x: ANCH.tree[0], y: ANCH.tree[1], s: Math.max(.8, S) * .95, big: 1 });
       for (var i = 0; i < n * 3 && TREES.length < n; i++) { var x = R() * W, y = HZ + H * .2 + R() * (H - HZ - H * .22); if (!free(x, y)) continue; var kind = R(), t = kind < .26 ? "tre" : kind < .5 ? "cau" : kind < .62 ? "chuoi" : "da"; var depth = .5 + .6 * (y - HZ) / (H - HZ); TREES.push({ t: t, sd: 1 + Math.floor(R() * 4), x: x, y: y, s: depth * (t === "da" ? .36 : .62) * Math.max(.7, S) }); }
       for (var j = 0; j < 8; j++) TREES.push({ t: "tre", sd: 1 + j % 4, x: R() * W, y: HZ + H * .185 + R() * 6, s: .5 * Math.max(.7, S) });
     }
@@ -303,12 +304,12 @@
       var r = rng(hash("life" + houses.length)), n = houses.length - 1; LIFE = { w: [], c: [], d: [], k: [], b: 1, rw: [] };
       if (n < 1) return; var cols = ["#9a4a36", "#3b6f78", "#a8802e", "#6b4a80", "#4a7a45", "#b05a44"];
       LIFE.rw = []; for (var ri = 0; ri < 2; ri++) LIFE.rw.push({ ln: ri ? 1 : -1, t: r() * 2, sp: .012 + r() * .01, col: cols[(ri + 1) % cols.length], ph: r() * 6, basket: ri % 2 === 0 });
-      LIFE.sw = []; for (var si = 0; si < 12; si++) { for (var tr = 0; tr < 80; tr++) { var bi, zx, sd = si % 2 ? 1 : -1, rx0 = (40 + r() * 55) * S, dy0 = (r() - .5) * 60 * S, bi = (si >> 1), zx = .05 + (bi % 3) * .07 + r() * .04, cx0 = sd < 0 ? W * zx + rx0 : W * (1 - zx) - rx0, cy0 = H * (.6 + ((bi * 2 + (sd < 0 ? 0 : 1)) % 5) * .04 + r() * .03); if (cx0 - rx0 < 6 || cx0 + rx0 > W - 6 || (sd < 0 ? cx0 + rx0 > W * .4 : cx0 - rx0 < W * .6)) continue; if (cy0 + dy0 / 2 > H * .82 || cy0 - dy0 / 2 < H * .56 || nearHouse(cx0 - rx0, cy0 - dy0 / 2, 10 * S) || nearHouse(cx0 + rx0, cy0 + dy0 / 2, 10 * S) || nearHouse(cx0 + rx0, cy0, 10 * S) || nearHouse(cx0, cy0, 10 * S) || hitsHouse(cx0, cy0, 50 * S)) continue; if (LIFE.sw.some(function (o) { return Math.abs(o.cy - cy0) < 34 * S && Math.abs(o.cx - cx0) < o.rx + rx0 + 10 * S; }) || (Math.abs(cy0 - H * .64) < 34 * S && cx0 + rx0 > W * .8 - 60 * S && cx0 - rx0 < W * .8 + 60 * S)) continue; LIFE.sw.push({ cx: cx0, cy: cy0, rx: rx0, dy: dy0, t: r() * 2, sp: .009 + r() * .008, col: cols[(si + 3) % cols.length], ph: r() * 6, basket: r() < .4 }); break; } }
-      LIFE.fw = []; for (var fi = 0; fi < 7; fi++) { for (var ft = 0; ft < 30; ft++) { var fx0 = W * (.04 + r() * .92), fy0 = HZ + H * (.045 + r() * .045); if (hitsHouse(fx0, fy0, 40 * S) || hitsHouse(fx0 + 30 * S, fy0, 40 * S) || hitsHouse(fx0 - 30 * S, fy0, 40 * S)) continue; LIFE.fw.push({ x: fx0, y: fy0, rx: (16 + r() * 22) * S, t: r() * 2, sp: .006 + r() * .006, col: cols[(fi + 1) % cols.length], ph: r() * 6, basket: fi % 3 === 0 }); break; } }
+      LIFE.sw = [];
+      LIFE.fw = []; var nfw = Math.max(5, Math.round(W / 170)); for (var fi = 0; fi < nfw; fi++) { var fx0 = W * (fi + .5) / nfw + (r() - .5) * 40; LIFE.fw.push({ x: fx0, y: HZ + H * (.052 + r() * .04), rx: (26 + r() * 30) * S, t: r() * 2, sp: .016 + r() * .008, col: cols[(fi + 1) % cols.length], ph: r() * 6, basket: fi % 3 === 0 }); }
       var okp = []; for (var pi = 0; pi < n; pi++) { var a1 = bez(pi, .2), a2 = bez(pi, .8); if (Math.hypot(a1[0] - a2[0], a1[1] - a2[1]) > 70 * S) okp.push(pi); }
       for (var i = 0; okp.length && i < Math.min(4, okp.length * 3); i++) LIFE.w.push({ path: okp[i % okp.length], t: r() * 2, sp: .011 + r() * .012, col: cols[i % cols.length], ph: r() * 6, basket: r() < .4 });
-      for (var j = 0; j < Math.min(9, houses.length * 2); j++) { var h = houses[j % houses.length]; LIFE.c.push({ h: h, dx: (r() - .5) * 90 * h.k, dy: 38 + r() * 24, ph: r() * 9, sp: .25 + r() * .4, col: r() < .5 ? "#b0682e" : "#efe4cc", wing: r() < .5 ? "#8a4a1e" : "#cdbf9f" }); }
-      var tk = [[W * .8, H * .64, 46 * S, 14 * S]], ka = pickAnchor(40 * S, 18 * S, tk, 1); tk.push([ka[0], ka[1], 40 * S, 18 * S]); var da1 = pickAnchor(44 * S, 10 * S, tk, -1); tk.push([da1[0], da1[1], 44 * S, 10 * S]); var da2 = pickAnchor(30 * S, 8 * S, tk, 1); LIFE.ka = ka; LIFE.d.push({ cx: da1[0], cy: da1[1], rx: 44, ry: 10, sp: .35, col: "#a8763e", ph: 1 }, { cx: da2[0], cy: da2[1], rx: 30, ry: 8, sp: .5, col: "#e8dec8", ph: 2.4, spot: 1 });
+      for (var j = 0; j < Math.min(9, houses.length * 2); j++) { var h = houses[1 + (j * 2) % Math.max(1, houses.length - 1)] || houses[0]; var up = h.y < SY; LIFE.c.push({ x0: h.x + (r() < .5 ? -1 : 1) * (26 + r() * 22) * Math.max(.6, h.k), y0: up ? SY - 14 : SY + 18, ph: r() * 9, sp: .25 + r() * .4, col: r() < .5 ? "#b0682e" : "#efe4cc", wing: r() < .5 ? "#8a4a1e" : "#cdbf9f" }); }
+      var ka = ANCH.ka; LIFE.ka = ka; LIFE.d.push({ cx: ANCH.da[0][0], cy: ANCH.da[0][1], rx: 46, ry: 3, sp: .3, col: "#a8763e", ph: 1 }, { cx: ANCH.da[1][0], cy: ANCH.da[1][1], rx: 40, ry: 3, sp: .4, col: "#e8dec8", ph: 2.4, spot: 1 });
       for (var q = 0; q < 4; q++) LIFE.k.push({ ph: q * 1.7, col: cols[(q + 2) % cols.length], r: 22 + q * 4, sp: .9 + q * .18, boy: q % 2 });
     }
     function drawPerson(c, x, y, f, w, t0) {
@@ -436,14 +437,14 @@
     function lifeItems(t0, items) {
       var key = W + "x" + houses.length; if (!LIFE || LK !== key) { LK = key; buildLife(); }
       HIT.length = 0; var f = Math.max(.75, S) * 1.95, al = Math.max(0, 1 - NF * 8), rain = WX === "rain";
-      var bx = W * (.8 + Math.sin(t0 * .04) * .02), by = H * .64; hit("b", bx, by - 12 * f, f * 14); items.push({ y: by, f: function () { drawBuffalo(ctx, bx, by, f * 1.05, t0); } });
+      var bx = ANCH.bu[0] + Math.sin(t0 * .04) * 10, by = ANCH.bu[1]; hit("b", bx, by - 12 * f, f * 14); items.push({ y: by, f: function () { drawBuffalo(ctx, bx, by, f * 1.05, t0); } });
       if (al <= .02 || (!LIFE.w.length && !LIFE.c.length)) return; if (rain) al *= .0;
       if (al <= 0) return;
-      LIFE.w.forEach(function (w) { var u = (w.t + t0 * w.sp) % 2, tt = .24 + .52 * (u > 1 ? 2 - u : u), d = u > 1 ? -1 : 1, q = bez(w.path, tt); if (hitsHouse(q[0], q[1], 60 * S)) return; hit("p", q[0], q[1] - 12 * f, f * 9); items.push({ y: q[1], f: function () { ctx.globalAlpha = al; drawPerson(ctx, q[0], q[1], f, { col: w.col, ph: w.ph, basket: w.basket, dir: d }, t0); ctx.globalAlpha = 1; } }); });
-      LIFE.c.forEach(function (k) { var x = k.h.x + k.dx + Math.sin(t0 * k.sp + k.ph) * 14 * S, y = k.h.y + k.dy * k.h.k * S + Math.cos(t0 * k.sp * .7 + k.ph) * 4 * S; hit("c", x, y - 5 * f, f * 8); items.push({ y: y, f: function () { ctx.globalAlpha = al; drawHen(ctx, x, y, f, k, t0); ctx.globalAlpha = 1; } }); });
+      LIFE.w.forEach(function (w) { var u = (w.t + t0 * w.sp) % 2, tt = .24 + .52 * (u > 1 ? 2 - u : u), d = u > 1 ? -1 : 1, q = bez(w.path, tt); hit("p", q[0], q[1] - 12 * f, f * 9); items.push({ y: q[1], f: function () { ctx.globalAlpha = al; drawPerson(ctx, q[0], q[1], f, { col: w.col, ph: w.ph, basket: w.basket, dir: d }, t0); ctx.globalAlpha = 1; } }); });
+      LIFE.c.forEach(function (k) { var x = k.x0 + Math.sin(t0 * k.sp + k.ph) * 16, y = k.y0 + Math.cos(t0 * k.sp * .7 + k.ph) * 2; hit("c", x, y - 5 * f, f * 8); items.push({ y: y, f: function () { ctx.globalAlpha = al; drawHen(ctx, x, y, f, k, t0); ctx.globalAlpha = 1; } }); });
       if (ROAD) LIFE.rw.forEach(function (w) { var u = (w.t + t0 * w.sp) % 2, tt = .08 + .72 * (u > 1 ? 2 - u : u), d = u > 1 ? -1 : 1, v = 1 - tt, q = [v * v * ROAD.x0 + 2 * v * tt * ROAD.mx + tt * tt * ROAD.x1, v * v * ROAD.y0 + 2 * v * tt * ROAD.my + tt * tt * ROAD.y1]; q[0] += (w.ln || 0) * 9 * S; if (hitsHouse(q[0], q[1], 60 * S)) return; hit("p", q[0], q[1] - 12 * f, f * 9); items.push({ y: q[1], f: function () { ctx.globalAlpha = al; drawPerson(ctx, q[0], q[1], f * (.8 + .35 * tt), { col: w.col, ph: w.ph, basket: w.basket, dir: d }, t0); ctx.globalAlpha = 1; } }); });
       (LIFE.sw || []).forEach(function (w) { var u = (w.t + t0 * w.sp) % 2, d = u > 1 ? -1 : 1, e = u > 1 ? 2 - u : u, qx = w.cx + (e * 2 - 1) * w.rx, qy = w.cy + (e * 2 - 1) * (w.dy || 0) / 2 + Math.sin(e * 6.3 + w.ph) * 3 * S; hit("p", qx, qy - 12 * f, f * 9); items.push({ y: qy, f: function () { ctx.globalAlpha = al; drawPerson(ctx, qx, qy, f * (.8 + .3 * qy / H), { col: w.col, ph: w.ph, basket: w.basket, dir: d }, t0); ctx.globalAlpha = 1; } }); });
-      (LIFE.fw || []).forEach(function (w) { var u = (w.t + t0 * w.sp) % 2, d = u > 1 ? -1 : 1, e = u > 1 ? 2 - u : u, qx = w.x + (e * 2 - 1) * w.rx, qy = w.y; hit("p", qx, qy - 9 * f * .6, f * 6); items.push({ y: qy, f: function () { ctx.globalAlpha = al; drawPerson(ctx, qx, qy, f * .6, { col: w.col, ph: w.ph, basket: w.basket, dir: d }, t0 * .6); ctx.globalAlpha = 1; } }); });
+      (LIFE.fw || []).forEach(function (w) { var u = (w.t + t0 * w.sp) % 2, d = u > 1 ? -1 : 1, e = u > 1 ? 2 - u : u, qx = w.x + (e * 2 - 1) * w.rx, qy = w.y; hit("p", qx, qy - 9 * f * .6, f * 6); items.push({ y: qy, f: function () { ctx.globalAlpha = al; drawPerson(ctx, qx, qy, f * .6, { col: w.col, ph: w.ph, basket: w.basket, dir: d }, t0); ctx.globalAlpha = 1; } }); });
       LIFE.d.forEach(function (d) { var a = t0 * d.sp + d.ph, x = d.cx + Math.cos(a) * d.rx * S, y = d.cy + Math.sin(a) * d.ry * S, face = -Math.sin(a) >= 0 ? 1 : -1; hit("d", x, y - 7 * f, f * 11); items.push({ y: y, f: function () { ctx.globalAlpha = al; drawDog(ctx, x, y, f * .85, d, t0, face); ctx.globalAlpha = 1; } }); });
       var ax = LIFE.ka[0], ay = LIFE.ka[1], k0 = null;
       LIFE.k.forEach(function (k, i) { var a = t0 * k.sp * .55 + k.ph, x = ax + Math.cos(a) * k.r * S * 1.1, y = ay + Math.sin(a * 1.3) * k.r * S * .5, face = -Math.sin(a) > 0 ? 1 : -1; if (!i) k0 = [x, y]; hit("k", x, y - 8 * f, f * 8); items.push({ y: y, f: function () { ctx.globalAlpha = al; drawKid(ctx, x, y, f * .95, k, t0, face); ctx.globalAlpha = 1; } }); });
