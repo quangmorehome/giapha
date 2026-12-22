@@ -1,17 +1,21 @@
 /*MODCSS:mua*/
 #splash .mua-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
 #splash[data-mua] .sp-in{position:relative;z-index:1}
-#splash .mua-nen,#splash .mua-anh{position:absolute;inset:0;background:center/cover no-repeat;pointer-events:none;z-index:0}
-#splash .mua-nen{display:none}
-#splash.mua-wide .mua-nen{display:block;filter:blur(28px);transform:scale(1.12)}
-#splash.mua-wide .mua-anh{background-size:contain;-webkit-mask-image:linear-gradient(90deg,transparent calc(50% - 66.7vh),#000 calc(50% - 60vh),#000 calc(50% + 60vh),transparent calc(50% + 66.7vh));mask-image:linear-gradient(90deg,transparent calc(50% - 66.7vh),#000 calc(50% - 60vh),#000 calc(50% + 60vh),transparent calc(50% + 66.7vh))}
-/* nền ảnh sáng: chỉ giữ huy hiệu và chữ, chữ đỏ đậm viền sáng cho dễ đọc */
+#splash .mua-anh,#splash .mua-lt{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+#splash .mua-anh{background:center/cover no-repeat}
+/* chỉ huy hiệu và chữ; hai nút bo viền tròn cho dễ bấm */
 #splash[data-anh]::before,#splash[data-anh]::after,#splash[data-anh] .sp-lan,#splash[data-anh] .sp-glow{display:none}
+#splash[data-anh]{--mc:#7a0c14;--mv:#fff;--mn:rgba(255,255,255,.8)}
+#splash[data-anh][data-toi="1"]{--mc:#ffe29a;--mv:#000;--mn:rgba(20,12,30,.62)}
 #splash[data-anh] .sp-in{width:min(420px,88vw)}
-html #splash[data-anh] h1,html #splash[data-anh] p,html #splash[data-anh] .sp-go,html #splash[data-anh] .sp-go b,html #splash[data-anh] .sp-snd,html #splash[data-anh] .sp-snd .ico2{color:#7a0c14!important;text-shadow:0 0 3px #fff,0 0 8px #fff,0 0 16px rgba(255,255,255,.95)!important}
-html #splash[data-anh] .sp-go,html #splash[data-anh].ring .sp-go,html #splash[data-anh] .sp-snd{background:none!important;border:0!important;box-shadow:none!important;outline-offset:2px}
+html #splash[data-anh] h1,html #splash[data-anh] p{color:var(--mc)!important;text-shadow:0 0 3px var(--mv),0 0 8px var(--mv),0 0 18px var(--mv)!important}
+html #splash[data-anh] .sp-go,html #splash[data-anh].ring .sp-go,html #splash[data-anh] .sp-snd{color:var(--mc)!important;background:var(--mn)!important;border:2px solid var(--mc)!important;border-radius:999px!important;box-shadow:0 6px 18px rgba(0,0,0,.25)!important;text-shadow:none!important;outline:0!important}
+html #splash[data-anh] .sp-go b,html #splash[data-anh] .sp-snd .ico2{color:var(--mc)!important}
+#splash[data-anh] .sp-go{min-width:0;width:min(320px,80vw);min-height:58px}
+html #splash[data-anh] .sp-snd{min-height:44px;padding:10px 20px!important;font-size:.88rem!important;border-width:1.5px!important}
 #splash[data-anh] .sp-go::before,#splash[data-anh] .sp-go::after{display:none}
-#splash[data-anh] .sp-go:focus:not(:focus-visible){outline:none}
-html #splash[data-anh] .sp-go{outline:0!important}
-@media(min-width:900px) and (min-height:700px){#splash[data-anh] .sp-in{width:min(640px,60vw)}html #splash[data-anh] .sp-in .sp-logo{width:220px!important;height:220px!important}html #splash[data-anh] h1{font-size:3.4rem}html #splash[data-anh] p{font-size:1.6rem}#splash[data-anh] .sp-go b{font-size:1.6rem}html #splash[data-anh] .sp-snd{font-size:1rem!important}}
+#splash[data-anh] .sp-go:focus-visible,#splash[data-anh] .sp-snd:focus-visible{outline:3px solid var(--mc)!important;outline-offset:3px}
+@media(min-width:900px) and (min-height:700px){#splash[data-anh] .sp-in{width:min(640px,60vw)}html #splash[data-anh] .sp-in .sp-logo{width:220px!important;height:220px!important}html #splash[data-anh] h1{font-size:3.4rem}html #splash[data-anh] p{font-size:1.6rem}#splash[data-anh] .sp-go b{font-size:1.5rem}#splash[data-anh] .sp-go{width:360px;min-height:68px}html #splash[data-anh] .sp-snd{font-size:1rem!important}}
+html #splash[data-anh][data-toi="1"] h1,html #splash[data-anh][data-toi="1"] p{text-shadow:0 1px 2px #000,0 0 4px #000,0 0 10px #000,0 0 18px #000,0 0 30px #000!important}
+@media(min-width:1800px) and (min-height:1000px){#splash[data-anh] .sp-in{width:900px}html #splash[data-anh] .sp-in .sp-logo{width:300px!important;height:300px!important}html #splash[data-anh] h1{font-size:4.8rem}html #splash[data-anh] p{font-size:2.2rem}#splash[data-anh] .sp-go{width:480px;min-height:88px}#splash[data-anh] .sp-go b{font-size:2rem}html #splash[data-anh] .sp-snd{font-size:1.3rem!important;min-height:58px;padding:12px 28px!important}}
 /*ENDCSS:mua*/
