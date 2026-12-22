@@ -39,11 +39,22 @@
   }
   function apply() {
     var el = doc.getElementById("splash"), s = season(new Date(), G.location.search); if (!el || !s || el.getAttribute("data-mua")) return;
-    var img = new Image(), url = "assets/mua/" + s.k + (G.innerWidth > G.innerHeight ? "-ngang" : "-doc") + ".jpg";
-    function on() { el.setAttribute("data-mua", s.k); fx(el, s.k); }
+    var img = new Image(), base = "assets/mua/" + s.k + (G.innerWidth > G.innerHeight ? "-ngang" : "-doc"), url = base + ".jpg", calm = false, started = false;
+    try { calm = G.matchMedia("(prefers-reduced-motion: reduce)").matches || !!(G.navigator.connection && G.navigator.connection.saveData); } catch (e) {}
+    function particles() { if (!started) { started = true; fx(el, s.k); } }
+    // Có video thì phát video trên nền ảnh; không có hoặc máy không phát được thì dùng hiệu ứng hạt
+    function movie() {
+      if (calm) return;
+      var v = doc.createElement("video"); v.className = "mua-vd"; v.muted = true; v.defaultMuted = true; v.loop = true; v.autoplay = true; v.preload = "auto";
+      v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("aria-hidden", "true");
+      v.addEventListener("playing", function () { v.classList.add("on"); });
+      v.addEventListener("error", function () { v.remove(); particles(); });
+      v.src = base + ".mp4"; el.insertBefore(v, el.firstChild);
+      var pr = v.play(); if (pr && pr.catch) pr.catch(function () {});
+    }
     // Chưa có ảnh thì giữ nguyên màn chờ thường (trừ khi đang xem thử)
-    img.onload = function () { el.style.setProperty("background", 'linear-gradient(rgba(10,6,8,.25),rgba(10,6,8,.55)),url("' + url + '") center/cover no-repeat', "important"); on(); };
-    img.onerror = function () { if (s.preview) on(); };
+    img.onload = function () { el.style.setProperty("background", 'url("' + url + '") center/cover no-repeat', "important"); el.setAttribute("data-mua", s.k); el.setAttribute("data-anh", "1"); movie(); };
+    img.onerror = function () { if (s.preview) { el.setAttribute("data-mua", s.k); particles(); } };
     img.src = url;
   }
   if (doc) { if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", apply); else G.setTimeout(apply, 0); }
