@@ -6,4 +6,7 @@
 .gc-on .cs-nd[data-gc] .cs-lf.d{fill:color-mix(in srgb,var(--gc) 30%,#d6d0c4)!important;stroke:color-mix(in srgb,var(--gc) 55%,#d6d0c4)!important}
 .gc-on a.dg-a[data-dd] .dg-card{stroke:color-mix(in srgb,var(--gc) 45%,var(--muted))!important;stroke-width:2!important;stroke-dasharray:6 4;fill:color-mix(in srgb,var(--gc) 6%,var(--surface))!important}
 .gc-k i.gc-dk{background:#d6d0c4;border:1.5px dashed #6f6a60;box-sizing:border-box}
+/* lá con trai đậm hơn lá con gái */
+.cs-nd:not(.foc) .cs-lf.m{filter:brightness(.72) saturate(1.15)}
+.cs-nd:not(.foc) .cs-lf.m.d{filter:brightness(.84) saturate(1.1)}
 /*ENDCSS:gen*/
