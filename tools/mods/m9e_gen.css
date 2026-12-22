@@ -9,4 +9,10 @@
 /* lá con trai đậm hơn lá con gái */
 .cs-nd:not(.foc) .cs-lf.m{filter:brightness(.72) saturate(1.15)}
 .cs-nd:not(.foc) .cs-lf.m.d{filter:brightness(.84) saturate(1.1)}
+/* lá người có chức vụ: phát sáng + hào quang */
+.cs-halo{pointer-events:none}.cs-halo circle{fill:#ffd34d}.cs-halo circle.rg{fill:none;stroke:#ffe58a;stroke-width:2.5;filter:drop-shadow(0 0 6px #ffc526);animation:cs-halo 2.6s ease-in-out infinite}
+@keyframes cs-halo{0%,100%{opacity:.55}50%{opacity:1}}
+.cs-nd.cv .cs-n .cs-sw{filter:drop-shadow(0 0 4px #fff2b0) drop-shadow(0 0 10px #ffc526)}
+@media (prefers-reduced-motion:reduce){.cs-halo circle.rg{animation:none}}
+.lg-cv{display:inline-block;width:12px;height:12px;border-radius:50%;background:#ffe58a;box-shadow:0 0 7px 3px rgba(255,197,38,.8);margin:0 3px 0 8px;vertical-align:-1px}
 /*ENDCSS:gen*/
