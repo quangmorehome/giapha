@@ -1,0 +1,9 @@
+/*MODCSS:hoi*/
+#hoi-out{margin-top:8px}
+#hoi-f .row .btn.primary{flex:0 0 auto!important;width:auto!important;min-width:0}
+#hoi-f #hoi-q{flex:1 1 0!important;width:100%}
+#mt li{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 0}
+#mt summary,#hoi-tim summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+#bnav span{white-space:nowrap}
+@media print{body.in-mt *{visibility:hidden}body.in-mt #mt,body.in-mt #mt *{visibility:visible;color:#000}body.in-mt #mt{position:absolute;left:0;top:0;width:100%;background:#fff}body.in-mt #mt button,body.in-mt #mt summary::marker{display:none}}
+/*ENDCSS:hoi*/
