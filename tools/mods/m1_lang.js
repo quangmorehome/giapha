@@ -54,22 +54,49 @@
     var stars = res.filter(function (p) { try { return U.honor && U.honor(p); } catch (e) { return false; } });
     return { a: o.head, name: o.pseudo ? L("Nhà ngoại của ", "Birth home of ", "娘家 ") + nm(o.head) : famName(o), mem: res, stars: stars, alive: alive, g0: gens.length ? Math.min.apply(0, gens) : 0, g1: gens.length ? Math.max.apply(0, gens) : 0, ng: !!ng, pseudo: true, o: o, out: o.out, par: 0, split: [] };
   }
-  // nhóm ngoại tộc theo họ của chủ hộ
+  // Ngoại tộc: mỗi làng là MỘT gia đình có quan hệ thật (cha mẹ, con, vợ chồng). Trùng họ không đủ để ở chung làng.
   function ngGroups(D0, HH) {
-    var g = {}, keys = [];
-    function add(o) { var ho = String(o.head.ho || "").trim() || "?"; if (!g[ho]) { g[ho] = []; keys.push(ho); } g[ho].push(o); }
-    HH.order.forEach(function (h) { if (!D0.set[h]) add(HH.H[h]); });
+    var hs0 = [];
+    HH.order.forEach(function (h) { if (!D0.set[h]) hs0.push(HH.H[h]); });
     // vợ/chồng ngoại về nhà chồng/vợ trong họ, chưa có cha mẹ trong dữ liệu: dựng "nhà ngoại" riêng
     Object.keys(HH.pid).forEach(function (id) {
       var p = HH.pid[id]; if (D0.set[id] || HH.head(p) === id) return;
       var hasPar = (p.cha_id && HH.pid[p.cha_id]) || (p.me_id && HH.pid[p.me_id]); if (hasPar) return;
       var hh = HH.head(p); if (!D0.set[hh]) return;
-      add({ id: "ng:" + id, head: p, res: [p], out: [{ p: p, to: hh }], par: null, pseudo: true, orig: p });
+      hs0.push({ id: "ng:" + id, head: p, res: [p], out: [{ p: p, to: hh }], par: null, pseudo: true, orig: p });
     });
-    var chis = keys.map(function (ho) {
-      var hs = g[ho], seen = {}, mem = []; hs.forEach(function (o) { o.res.forEach(function (p) { if (!seen[p.id]) { seen[p.id] = 1; mem.push(p); } }); });
+    var up = hs0.map(function (o, i) { return i; }), at = {};
+    function find(i) { while (up[i] !== i) i = up[i] = up[up[i]]; return i; }
+    function join(a, b) { up[find(a)] = find(b); }
+    hs0.forEach(function (o, i) { o.res.forEach(function (p) { if (!D0.set[p.id]) at[p.id] = i; }); });
+    hs0.forEach(function (o, i) {
+      o.res.concat((o.out || []).map(function (x) { return x.p; })).forEach(function (p) {
+        if (D0.set[p.id]) return; // người trong họ không làm cầu nối giữa hai gia đình ngoại
+        [p.cha_id, p.me_id].forEach(function (a) { if (a && at[a] != null) join(i, at[a]); });
+        HH.sps(p.id).forEach(function (x) { if (at[x.id] != null) join(i, at[x.id]); });
+        if (at[p.id] != null) join(i, at[p.id]);
+      });
+    });
+    var g = {}; hs0.forEach(function (o, i) { var r = find(i); (g[r] = g[r] || []).push(o); });
+    // người trong họ mà gia đình này kết thông gia
+    function link(hs) {
+      var hit = null;
+      hs.forEach(function (o) {
+        o.res.concat((o.out || []).map(function (x) { return x.p; })).forEach(function (p) {
+          if (hit) return;
+          if (D0.set[p.id]) { if (HH.sps(p.id).some(function (x) { return !D0.set[x.id]; })) hit = p; return; }
+          hit = HH.sps(p.id).filter(function (x) { return D0.set[x.id]; })[0] || null;
+        });
+      });
+      return hit;
+    }
+    var chis = Object.keys(g).map(function (r) {
+      var hs = g[r], seen = {}, mem = []; hs.forEach(function (o) { o.res.forEach(function (p) { if (!seen[p.id]) { seen[p.id] = 1; mem.push(p); } }); });
       var gens = mem.map(function (p) { return U.gen(p) || 0; }).filter(Boolean), stars = mem.filter(function (p) { try { return U.honor && U.honor(p); } catch (e) { return false; } });
-      return { a: hs[0].head, name: L("Họ ngoại ", "Maternal/in-law: ", "外族·") + (ho === "?" ? L("khác", "other", "其他") : ho), mem: mem, stars: stars, alive: mem.filter(function (p) { return p.con_song !== false; }).length, g0: gens.length ? Math.min.apply(0, gens) : 0, g1: gens.length ? Math.max.apply(0, gens) : 0, ng: true, hs: hs };
+      var top = hs.filter(function (o) { return !o.par || !hs.some(function (x) { return x.id === o.par; }); }).sort(function (a, b) { return b.res.length - a.res.length; })[0] || hs[0];
+      var ho = String(top.head.ho || "").trim(), lk = link(hs);
+      var name = (ho ? L("Họ ", "Family ", "") + ho : L("Gia đình ", "Family of ", "") + nm(top.head)) + (lk ? L(" · thông gia với ", " · married to ", " · 姻亲 ") + nm(lk) : L(" · chưa rõ quan hệ", " · no link recorded", " · 关系未明"));
+      return { a: top.head, name: name, mem: mem, stars: stars, alive: mem.filter(function (p) { return p.con_song !== false; }).length, g0: gens.length ? Math.min.apply(0, gens) : 0, g1: gens.length ? Math.max.apply(0, gens) : 0, ng: true, hs: hs };
     }).sort(function (a, b) { return b.mem.length - a.mem.length; });
     return { root: D0.root, anchor: D0.anchor, chis: chis, total: chis.reduce(function (n, c) { return n + c.mem.length; }, 0), set: D0.set, ngoai: true };
   }
@@ -124,7 +151,7 @@
   }
   function cardOv(i) {
     var D = ST.D, box = document.getElementById("lh-card"); if (!box) return;
-    if (i < 0) { box.innerHTML = '<h2>🏯 ' + L('Từ đường ', 'Ancestral hall ', '祠堂 ') + esc(D.root.ho || "") + '</h2><p>' + L('Thủy tổ: ', 'Founder: ', '始祖：') + '<a href="#nguoi-' + esc(D.root.id) + '">' + esc(nm(D.root)) + '</a> · ' + L('Toàn họ ', 'Whole clan: ', '全族 ') + '<b>' + D.total + '</b> ' + L('người, ', 'people, ', '人，') + '<b>' + D.chis.length + '</b> ' + L('chi.', 'branches.', '支。') + '</p>'; return; }
+    if (i < 0) { box.innerHTML = '<h2>🏯 ' + L('Từ đường ', 'Ancestral hall ', '祠堂 ') + esc(D.root.ho || "") + '</h2><p>' + L('Thủy tổ: ', 'Founder: ', '始祖：') + '<a href="#nguoi-' + esc(D.root.id) + '">' + esc(nm(D.root)) + '</a> · ' + (D.ngoai ? L('Ngoại tộc: ', 'In-laws: ', '外族 ') : L('Toàn họ ', 'Whole clan: ', '全族 ')) + '<b>' + D.total + '</b> ' + L('người, ', 'people, ', '人，') + '<b>' + D.chis.length + '</b> ' + (D.ngoai ? L('gia đình.', 'families.', '个家庭。') : L('chi.', 'branches.', '支。')) + '</p>'; return; }
     var c = D.chis[i], mem = c.mem.slice().sort(function (a, b) { return (U.gen(a) || 99) - (U.gen(b) || 99) || (a.thu_tu_con || 0) - (b.thu_tu_con || 0); });
     var chips = "", lastG = null; mem.slice(0, 60).forEach(function (p) { var g = U.gen(p) || 0; if (g !== lastG) { chips += (lastG === null ? "" : "</div>") + '<div class="lh-gen"><b>' + (g ? L("Đời ", "Gen. ", "第") + g : "—") + '</b></div><div class="lh-memrow">'; lastG = g; } chips += '<a class="chip' + (p.con_song === false ? " muted" : "") + '" href="#nguoi-' + esc(p.id) + '">' + (p.gioi_tinh === "nu" ? "👩" : "👨") + " " + esc(nm(p)) + "</a> "; }); if (lastG !== null) chips += "</div>";
     box.innerHTML = '<h2>🏠 ' + esc(c.name) + '</h2><p>' + L('Tổ chi: ', 'Branch head: ', '支祖：') + '<a href="#nguoi-' + esc(c.a.id) + '">' + esc(nm(c.a)) + '</a> · <b>' + c.mem.length + '</b> ' + L('người (còn sống ', 'people (living: ', '人（健在 ') + '<b>' + c.alive + '</b>' + L(')', ')', '）') + (c.g0 ? L(' · đời ', ' · gen. ', ' · 第') + c.g0 + (c.g1 > c.g0 ? "–" + c.g1 : "") : "") + '</p>' + (c.stars.length ? '<div class="lh-stars"><b>★ ' + L('Người nổi bật', 'Notable members', '杰出成员') + '</b><ul>' + c.stars.slice(0, 6).map(function (p) { var j = String(U.honor(p) || '').replace(/\s+/g, ' '); return '<li><a href="#nguoi-' + esc(p.id) + '">' + esc(nm(p)) + '</a>' + (U.gen(p) ? ' <small>(' + L('đời ', 'gen. ', '第') + U.gen(p) + ')</small>' : '') + (j ? '<br><span class="muted">' + esc(j.length > 80 ? j.slice(0, 79) + '…' : j) + '</span>' : '') + '</li>'; }).join('') + '</ul></div>' : '') + '<div class="lh-mem">' + chips + (mem.length > 60 ? ' <span class="muted">… ' + L('và ', 'and ', '还有 ') + (mem.length - 60) + L(' người nữa', ' more', ' 人') + '</span>' : "") + "</div>";
