@@ -1,0 +1,9 @@
+/*MODCSS:menu*/
+details.ms-g>summary,details.sg>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}
+details.ms-g>summary::-webkit-details-marker,details.sg>summary::-webkit-details-marker{display:none}
+details.ms-g>summary::after,details.sg>summary::after{content:"▾";margin-left:auto;padding:0 6px}
+details.ms-g:not([open])>summary::after,details.sg:not([open])>summary::after{content:"▸"}
+details.ms-g>summary h3{margin:0}
+details.ms-g[open]>summary{margin-bottom:8px}
+details.ms-g>summary{min-height:44px}
+/*ENDCSS:menu*/
