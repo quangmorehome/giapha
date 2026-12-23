@@ -10,7 +10,7 @@
 *{box-sizing:border-box}body{margin:0;background:#140805;color:#f6e7c8;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .wrap{max-width:720px;margin:0 auto}
 header{text-align:center;padding:10px 14px 6px}h1{margin:0;font:700 21px/1.3 "Times New Roman",serif;color:#ffd98a}header p{margin:2px 0 0;font-size:13px;color:#c9ab86}
-#stage{width:100%;height:min(70svh,640px);min-height:380px;touch-action:pan-y;overflow:hidden}#stage canvas{display:block}
+#stage{width:100%;height:min(76svh,780px);min-height:420px;touch-action:pan-y;overflow:hidden}#stage canvas{display:block}
 .pad{padding:12px 14px calc(28px + env(safe-area-inset-bottom))}
 button,input,textarea,select{font:inherit}
 .main{width:100%;min-height:52px;border:0;border-radius:12px;background:linear-gradient(#f5cd73,#c8902c);color:#2a0c04;font-weight:700;font-size:18px;cursor:pointer}
@@ -33,6 +33,8 @@ details input{margin:6px 0}
 <header><h1 id="title"></h1><p id="sub"></p></header>
 <div id="stage" role="img" aria-label="Bàn thờ gỗ gụ sơn son thếp vàng"></div>
 <div class="pad">
+<div class="chips" id="views" role="group" aria-label="Góc nhìn"><button type="button" data-v="all" aria-pressed="true">Toàn cảnh</button><button type="button" data-v="chu" aria-pressed="false">Hoành phi</button><button type="button" data-v="dong" aria-pressed="false">Đồ đồng</button><button type="button" data-v="anh" aria-pressed="false">Di ảnh</button><button type="button" data-v="le" aria-pressed="false">Mâm lễ</button></div>
+<p class="note" style="margin:8px 0 10px">Hoành phi: 德流光 (Đức lưu quang). Câu đối: Tổ công tông đức thiên niên thịnh · Tử hiếu tôn hiền vạn đại vinh.</p>
 <button class="main" id="light">Thắp hương</button>
 <p id="count" aria-live="polite"></p>
 <label class="row"><input type="checkbox" id="showc" checked> Hiện số con cháu đã thắp hương</label>
@@ -66,6 +68,7 @@ function tally(){$("#count").textContent=$("#showc").checked?"Đã có "+count+"
 function names(){var p=$("#pair").checked,l=[$("#n1").value.trim()||"Cụ ông"];if(p)l.push($("#n2").value.trim()||"Cụ bà");$("#n2").hidden=$("#r2").hidden=!p;$("#title").textContent=l.join(" · ");$("#sub").textContent=$("#gio").value;if(window.BanTho)BanTho.names(l)}
 function set(b,on){b.setAttribute("aria-pressed",on);if(window.BanTho)BanTho.offer(b.getAttribute("data-k"),on)}
 $("#chips").onclick=function(e){var b=e.target.closest("button");if(!b)return;if(b.id==="all"){Array.prototype.forEach.call(document.querySelectorAll("#chips [data-k]"),function(x){if(x.getAttribute("aria-pressed")!=="true")set(x,true)})}else set(b,b.getAttribute("aria-pressed")!=="true");$("#stage").scrollIntoView({behavior:"smooth",block:"nearest"})};
+$("#views").onclick=function(e){var b=e.target.closest("button");if(!b||!window.BanTho)return;BanTho.view(b.getAttribute("data-v"));Array.prototype.forEach.call(this.children,function(x){x.setAttribute("aria-pressed",x===b)});$("#stage").scrollIntoView({behavior:"smooth",block:"nearest"})};
 $("#light").onclick=function(){if(!window.BanTho||!BanTho.light())return;var b=this;b.disabled=true;b.textContent="Hương đang cháy…";if(!offered){offered=true;count++;tally()}$("#stage").scrollIntoView({behavior:"smooth",block:"nearest"});BanTho.onDone=function(){b.disabled=false;b.textContent="Thắp tuần hương nữa"}};
 $("#send").onclick=function(){var m=$("#msg").value.trim();if(!m){$("#msg").focus();return}var d=document.createElement("div"),s=document.createElement("small");d.className="wish";d.textContent=m;s.textContent=($("#who").value.trim()||"Con cháu")+" · "+($("input[name=v]:checked").value==="ho"?"cả họ (chờ duyệt)":"riêng tư");d.appendChild(s);$("#list").prepend(d);$("#msg").value=""};
 ["#pair","#n1","#n2","#gio"].forEach(function(s){$(s).addEventListener("change",names)});$("#showc").onchange=tally;

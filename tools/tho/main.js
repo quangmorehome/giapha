@@ -7,10 +7,12 @@ import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPa
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 
+import HAN from "./han.woff2";
+
 const $ = (s) => document.querySelector(s);
 const box = $("#stage");
 const R = new T.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-R.setPixelRatio(Math.min(devicePixelRatio, 2));
+R.setPixelRatio(Math.min(devicePixelRatio, 2.5));
 R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
 R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
 box.appendChild(R.domElement);
@@ -49,34 +51,98 @@ const cyl = (a, b, h, s = 24) => new T.CylinderGeometry(a, b, h, s);
 const ring = (r, t, mat, x, y, z, p) => { const m = mesh(new T.TorusGeometry(r, t, 10, 48), mat, x, y, z, p); m.rotation.x = Math.PI / 2; return m; };
 const group = (x = 0, y = 0, z = 0) => { const g = new T.Group(); g.position.set(x, y, z); S.add(g); return g; };
 
-/* ---------- chữ thếp vàng ---------- */
+/* ---------- chạm nổi thếp vàng ---------- */
 const FONT = '"Times New Roman", "Noto Serif", serif';
-function frieze(g, x, y, w, h) { g.strokeStyle = "#d9a43c"; g.lineWidth = 7; g.strokeRect(x + 10, y + 10, w - 20, h - 20); g.lineWidth = 2; g.strokeRect(x + 24, y + 24, w - 48, h - 48); }
-function goldText(g) { const gr = g.createLinearGradient(0, 0, 0, g.canvas.height); gr.addColorStop(0, "#ffe9a8"); gr.addColorStop(0.5, "#e6b34a"); gr.addColorStop(1, "#ffdd8a"); return gr; }
 function plaque(w, h, tex, glowK = 0.1) { const g = group(); mesh(rbox(w, h, 0.09), gold, 0, 0, 0, g); const f = mesh(new T.PlaneGeometry(w - 0.07, h - 0.07), new T.MeshStandardMaterial({ map: tex, roughness: 0.55, metalness: 0.15, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: glowK, envMapIntensity: 0.4 }), 0, 0, 0.047, g); f.castShadow = false; return g; }
-const hoanh = plaque(3.0, 0.62, canvas(1280, 264, (g, w, h) => { g.fillStyle = "#5e0906"; g.fillRect(0, 0, w, h); frieze(g, 0, 0, w, h); g.fillStyle = goldText(g); g.font = "bold 128px " + FONT; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("ĐỨC LƯU QUANG", w / 2, h / 2 + 6, w - 130); }));
-hoanh.position.set(0, 3.12, -1.2);
-function couplet(words, x) {
-  const t = canvas(200, 1150, (g, w, h) => { g.fillStyle = "#5e0906"; g.fillRect(0, 0, w, h); frieze(g, 0, 0, w, h); g.fillStyle = goldText(g); g.font = "bold 80px " + FONT; g.textAlign = "center"; g.textBaseline = "middle"; words.split(" ").forEach((s, i, a) => g.fillText(s.toUpperCase(), w / 2, 100 + i * (950 / (a.length - 1)), w - 46)); });
-  plaque(0.42, 2.45, t).position.set(x, 1.45, -1.2);
+function blur(a, W, H, r) {
+  const t = new Float32Array(a.length), o = new Float32Array(a.length), n = 2 * r + 1;
+  for (let y = 0; y < H; y++) { let s = 0; for (let x = -r; x <= r; x++) s += a[y * W + Math.min(W - 1, Math.max(0, x))]; for (let x = 0; x < W; x++) { t[y * W + x] = s / n; s += a[y * W + Math.min(W - 1, x + r + 1)] - a[y * W + Math.max(0, x - r)]; } }
+  for (let x = 0; x < W; x++) { let s = 0; for (let y = -r; y <= r; y++) s += t[Math.min(H - 1, Math.max(0, y)) * W + x]; for (let y = 0; y < H; y++) { o[y * W + x] = s / n; s += t[Math.min(H - 1, y + r + 1) * W + x] - t[Math.max(0, y - r) * W + x]; } }
+  return o;
 }
-couplet("Tổ tiên công đức muôn đời thịnh", -1.78); couplet("Con cháu thảo hiền vạn kiếp vinh", 1.78);
+// Vẽ bản khắc bằng xám (đen = nền sơn son, sáng = phần chạm nổi thếp vàng) rồi dựng thành khối thật
+function relief(w, h, draw, o = {}) {
+  const W = Math.round(w * 420), H = Math.round(h * 420), U = W / w;
+  const c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d", { willReadFrequently: true });
+  g.fillStyle = "#000"; g.fillRect(0, 0, W, H); g.lineCap = g.lineJoin = "round"; draw(g, W, H, U);
+  const src = g.getImageData(0, 0, W, H).data, raw = new Float32Array(W * H);
+  for (let i = 0; i < W * H; i++) raw[i] = src[i * 4] / 255;
+  const soft = blur(blur(raw, W, H, 3), W, H, 2), wide = blur(raw, W, H, 9);
+  const col = g.createImageData(W, H), orm = g.createImageData(W, H), em = g.createImageData(W, H);
+  for (let i = 0; i < W * H; i++) {
+    const k = Math.min(1, Math.max(0, (raw[i] - 0.06) * 5)), sh = Math.max(0.35, Math.min(1.15, 1 + (soft[i] - wide[i]) * 1.6));
+    const gr = [255 * sh, 196 * sh, 84 * sh], lq = k < 1 ? 1 - Math.min(0.5, wide[i] * 0.9) : 1, red = [112 * lq, 9 * lq, 7 * lq];
+    for (let j = 0; j < 3; j++) { const v = Math.min(255, red[j] * (1 - k) + gr[j] * k); col.data[i * 4 + j] = v; em.data[i * 4 + j] = v * (k > 0.5 ? 0.16 : 0.05); }
+    orm.data[i * 4 + 1] = 255 * (0.24 * (1 - k) + 0.3 * k); orm.data[i * 4 + 2] = 255 * 0.92 * k;
+    col.data[i * 4 + 3] = orm.data[i * 4 + 3] = em.data[i * 4 + 3] = 255;
+  }
+  const tex = (d, srgb) => { const x = document.createElement("canvas"); x.width = W; x.height = H; x.getContext("2d").putImageData(d, 0, 0); const t = new T.CanvasTexture(x); if (srgb) t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };
+  const ot = tex(orm);
+  const m = new T.MeshPhysicalMaterial({ map: tex(col, 1), roughnessMap: ot, metalnessMap: ot, roughness: 1, metalness: 1, emissive: 0xffffff, emissiveMap: tex(em, 1), clearcoat: 0.35, clearcoatRoughness: 0.2, side: T.DoubleSide });
+  if (o.cut) { // chạm lộng: chỉ giữ phần trong đường bao
+    const a = document.createElement("canvas"); a.width = W; a.height = H; const q = a.getContext("2d"); q.fillStyle = "#000"; q.fillRect(0, 0, W, H); q.fillStyle = "#fff"; q.beginPath(); o.cut(q, W, H, U); q.fill(); m.alphaMap = new T.CanvasTexture(a); m.alphaTest = 0.5;
+  }
+  const geo = new T.PlaneGeometry(w, h, Math.round(w * 150), Math.round(h * 150)), P = geo.attributes.position, uv = geo.attributes.uv;
+  for (let i = 0; i < P.count; i++) { const x = Math.min(W - 1, Math.floor(uv.getX(i) * W)), y = Math.min(H - 1, Math.floor((1 - uv.getY(i)) * H)); P.setZ(i, soft[y * W + x] * (o.depth || 0.07)); }
+  geo.computeVertexNormals();
+  const M = new T.Mesh(geo, m); M.castShadow = M.receiveShadow = !o.cut; return M;
+}
+const gv = (v) => "rgb(" + v + "," + v + "," + v + ")";
+function spiral(g, x, y, r, dir, lw, v, a0 = 0) { g.strokeStyle = gv(v); for (let k = 0; k < 46; k++) { const p = (j) => { const q = a0 + dir * j * 0.19, rr = r * (1 - j / 52); return [x + Math.cos(q) * rr, y + Math.sin(q) * rr]; }; g.lineWidth = lw * (1 - k / 56); g.beginPath(); g.moveTo(...p(k)); g.lineTo(...p(k + 1)); g.stroke(); } }
+function petal(g, x, y, ang, len, wid, v) { g.save(); g.translate(x, y); g.rotate(ang); g.fillStyle = gv(v); g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(len * 0.3, -wid, len * 0.8, -wid * 0.7, len, 0); g.bezierCurveTo(len * 0.8, wid * 0.7, len * 0.3, wid, 0, 0); g.fill(); g.strokeStyle = gv(Math.round(v * 0.45)); g.lineWidth = Math.max(1.5, wid * 0.12); g.beginPath(); g.moveTo(len * 0.15, 0); g.lineTo(len * 0.78, 0); g.stroke(); g.restore(); }
+function lotus(g, x, y, r) { for (let i = 0; i < 12; i++) petal(g, x, y, (i * Math.PI) / 6, r, r * 0.34, 170); for (let i = 0; i < 8; i++) petal(g, x, y, (i * Math.PI) / 4 + 0.4, r * 0.66, r * 0.27, 235); g.fillStyle = gv(255); g.beginPath(); g.arc(x, y, r * 0.2, 0, 7); g.fill(); }
+function vine(g, x0, y0, x1, y1, amp, n) { // dây lá hoá mây
+  const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, at = (t) => { const s = Math.sin(t * n * Math.PI) * amp; return [x0 + dx * t - uy * s, y0 + dy * t + ux * s]; };
+  g.strokeStyle = gv(190); g.lineWidth = amp * 0.3; g.beginPath(); for (let i = 0; i <= 120; i++) g.lineTo(...at(i / 120)); g.stroke();
+  const an = Math.atan2(uy, ux);
+  for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, [px, py] = at(t), side = i % 2 ? -1 : 1, cx = x0 + dx * t + uy * amp * side * 0.55, cy = y0 + dy * t - ux * amp * side * 0.55; spiral(g, cx, cy, amp * 0.85, side, amp * 0.34, 215, an + side * 1.2); petal(g, px, py, an - side * 0.7, amp * 1.25, amp * 0.34, 165); petal(g, px, py, an + side * 2.3, amp * 1.1, amp * 0.3, 140); }
+}
+function beads(g, x0, y0, x1, y1, r) { const L = Math.hypot(x1 - x0, y1 - y0), n = Math.floor(L / (r * 2.6)); g.fillStyle = gv(220); for (let i = 0; i <= n; i++) { g.beginPath(); g.arc(x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n, r, 0, 7); g.fill(); } }
+function border(g, x, y, w, h, b) {
+  g.strokeStyle = gv(230); g.lineWidth = b * 0.14; g.strokeRect(x + b * 0.08, y + b * 0.08, w - b * 0.16, h - b * 0.16); g.strokeRect(x + b * 0.94, y + b * 0.94, w - b * 1.88, h - b * 1.88);
+  const horiz = Math.max(2, Math.round((w - 2 * b) / (b * 1.5))), vert = Math.max(2, Math.round((h - 2 * b) / (b * 1.5)));
+  for (const yy of [y + b * 0.5, y + h - b * 0.5]) vine(g, x + b, yy, x + w - b, yy, b * 0.22, horiz);
+  for (const xx of [x + b * 0.5, x + w - b * 0.5]) vine(g, xx, y + b, xx, y + h - b, b * 0.22, vert);
+  for (const [cx, cy] of [[x, y], [x + w - b, y], [x, y + h - b], [x + w - b, y + h - b]]) lotus(g, cx + b / 2, cy + b / 2, b * 0.44);
+}
+function han(g, ch, x, y, size) { g.font = size + "px Tho, serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.strokeStyle = gv(120); g.lineWidth = size * 0.07; g.strokeText(ch, x, y); g.fillStyle = gv(255); g.fillText(ch, x, y); }
+function buildCarvings() {
+  // hoành phi: 德流光 đọc từ phải sang trái
+  const hp = group(0, 3.6, -1.17);
+  mesh(rbox(3.12, 0.96, 0.07, 0.03), gold, 0, 0, -0.04, hp);
+  hp.add(relief(3.04, 0.88, (g, W, H, U) => { border(g, 0, 0, W, H, H * 0.19); g.strokeStyle = gv(200); g.lineWidth = 5; g.strokeRect(H * 0.23, H * 0.23, W - H * 0.46, H * 0.54); ["光", "流", "德"].forEach((ch, i) => han(g, ch, W / 2 + (i - 1) * H * 0.66, H * 0.51, H * 0.49)); for (const s of [-1, 1]) { const x = W / 2 + s * H * 1.3; lotus(g, x, H / 2, H * 0.12); spiral(g, x, H * 0.34, H * 0.09, s, H * 0.035, 200, 1.5); spiral(g, x, H * 0.66, H * 0.09, -s, H * 0.035, 200, -1.5); } }, { depth: 0.085 }));
+  // mặt nguyệt và mây trên đỉnh
+  const top = relief(2.2, 0.55, (g, W, H) => { const cx = W / 2, cy = H * 0.62, r = H * 0.25; for (let i = -6; i <= 6; i++) { const a = -Math.PI / 2 + i * 0.29; petal(g, cx + Math.cos(a) * r * 0.9, cy + Math.sin(a) * r * 0.9, a, H * (i % 2 ? 0.24 : 0.34), H * 0.05, 200); } g.fillStyle = gv(230); g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill(); spiral(g, cx, cy, r * 0.72, 1, r * 0.16, 110); for (const s of [-1, 1]) { vine(g, cx + s * r * 1.3, H * 0.8, cx + s * W * 0.47, H * 0.88, H * 0.11, 5); spiral(g, cx + s * r * 1.9, H * 0.6, H * 0.17, s, H * 0.07, 220, 2); } }, { cut: (q, W, H) => { q.moveTo(0, H); q.quadraticCurveTo(W * 0.28, H * 0.55, W * 0.38, H * 0.2); q.quadraticCurveTo(W / 2, -H * 0.2, W * 0.62, H * 0.2); q.quadraticCurveTo(W * 0.72, H * 0.55, W, H); }, depth: 0.07 });
+  top.position.set(0, 4.34, -1.17); S.add(top);
+  // câu đối: vế trên bên phải, vế dưới bên trái
+  [["祖功宗德千年盛", 1.93], ["子孝孫賢萬代榮", -1.93]].forEach(([text, x]) => {
+    const cd = group(x, 2.45, -1.02); mesh(rbox(0.56, 3.1, 0.07, 0.03), gold, 0, 0, -0.04, cd);
+    cd.add(relief(0.5, 3.04, (g, W, H) => { border(g, 0, 0, W, H, W * 0.17); [...text].forEach((ch, i) => { const y = H * 0.1 + (i * H * 0.8) / 6; han(g, ch, W / 2, y, W * 0.52); }); }, { depth: 0.07 }));
+  });
+  // cửa võng chạm lộng
+  const vo = relief(3.3, 1.0, (g, W, H, U) => { g.strokeStyle = gv(230); g.lineWidth = 12; g.strokeRect(4, 4, W - 8, H * 0.1); beads(g, 8, H * 0.165, W - 8, H * 0.165, H * 0.025); vine(g, 20, H * 0.31, W - 20, H * 0.31, H * 0.09, 14); lotus(g, W / 2, H * 0.37, H * 0.15); for (const s of [-1, 1]) { const x = W / 2 + s * W * 0.445; vine(g, x, H * 0.36, x, H * 0.96, H * 0.085, 4); lotus(g, x, H * 0.37, H * 0.1); vine(g, x - s * W * 0.04, H * 0.45, W / 2 + s * W * 0.14, H * 0.36, H * 0.05, 8); } }, { depth: 0.06, cut: (q, W, H) => { q.moveTo(0, 0); q.lineTo(W, 0); q.lineTo(W, H); q.lineTo(W * 0.9, H); q.bezierCurveTo(W * 0.91, H * 0.55, W * 0.8, H * 0.6, W * 0.72, H * 0.44); q.bezierCurveTo(W * 0.66, H * 0.58, W * 0.56, H * 0.38, W * 0.5, H * 0.56); q.bezierCurveTo(W * 0.44, H * 0.38, W * 0.34, H * 0.58, W * 0.28, H * 0.44); q.bezierCurveTo(W * 0.2, H * 0.6, W * 0.09, H * 0.55, W * 0.1, H); q.lineTo(0, H); q.closePath(); } });
+  vo.position.set(0, 2.5, -1.07); S.add(vo);
+}
+new FontFace("Tho", "url(" + HAN + ")").load().then((f) => { document.fonts.add(f); }).catch(() => {}).then(buildCarvings);
 
 /* ---------- vách, bàn thờ, bàn lễ ---------- */
 const wallT = grain("#2a0f08", "rgba(0,0,0,.4)"); wallT.wrapS = wallT.wrapT = T.RepeatWrapping; wallT.repeat.set(2, 2);
 mesh(new T.PlaneGeometry(14, 11), std(0xffffff, 0.75, { map: wallT }), 0, 1.5, -1.36);
-for (const x of [-2.22, 2.22]) { mesh(cyl(0.14, 0.14, 6, 32), lacq, x, 1.2, -1.12); for (const y of [-1.3, 0.05, 3.55]) ring(0.145, 0.022, gold, x, y, -1.12); }
-function carved(w, h) { return canvas(1024, Math.round((1024 * h) / w), (g, W, H) => { g.fillStyle = "#4c0c08"; g.fillRect(0, 0, W, H); frieze(g, 0, 0, W, H); g.strokeStyle = "#e0ad48"; g.lineWidth = 5; const cy = H / 2, a = H * 0.22; for (let i = 0; i < 9; i++) { const x = 90 + (i * (W - 180)) / 8; g.beginPath(); for (let k = 0; k < 60; k++) { const q = k / 9, r = a * (1 - k / 66); g.lineTo(x + Math.cos(q) * r * (i % 2 ? -1 : 1), cy + Math.sin(q) * r); } g.stroke(); } g.fillStyle = "#e0ad48"; g.beginPath(); g.arc(W / 2, cy, H * 0.27, 0, 7); g.fill(); g.fillStyle = "#5e0906"; g.font = "bold " + Math.round(H * 0.34) + "px " + FONT; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("壽", W / 2, cy + 3); }); }
+for (const x of [-2.4, 2.4]) { mesh(cyl(0.16, 0.16, 7.5, 40), lacq, x, 1.8, -1.12); for (const y of [-1.3, -1.18, 0.05, 3.55, 3.68]) ring(0.165, 0.022, gold, x, y, -1.12); mesh(lathe([[0, 0], [0.3, 0], [0.3, 0.1], [0.2, 0.22], [0, 0.22]]), std(0x55504a, 0.8), x, -1.9, -1.12); }
 function table(w, d, top, floor, z) {
   mesh(rbox(w, 0.11, d, 0.03), wood, 0, top - 0.055, z);
-  mesh(rbox(w - 0.1, 0.025, 0.02), gold, 0, top - 0.11, z + d / 2 - 0.02);
-  const pt = carved(w - 0.3, 0.36);
-  mesh(new T.PlaneGeometry(w - 0.3, 0.36), new T.MeshStandardMaterial({ map: pt, roughness: 0.4, metalness: 0.35 }), 0, top - 0.31, z + d / 2 - 0.07);
+  mesh(rbox(w - 0.06, 0.03, 0.03), gold, 0, top - 0.115, z + d / 2 - 0.02);
+  const fw = w - 0.3;
+  const ap = relief(fw, 0.4, (g, W, H) => { border(g, 0, 0, W, H, H * 0.2); for (const s of [-1, 1]) { vine(g, W / 2 + s * H * 0.45, H / 2, W / 2 + s * (W / 2 - H * 0.4), H / 2, H * 0.14, 6); } g.fillStyle = "#000"; g.beginPath(); g.arc(W / 2, H / 2, H * 0.34, 0, 7); g.fill(); g.strokeStyle = gv(230); g.lineWidth = H * 0.04; g.stroke(); g.fillStyle = gv(255); g.font = H * 0.46 + "px Tho, serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("壽", W / 2, H / 2); }, { depth: 0.045 });
+  ap.position.set(0, top - 0.33, z + d / 2 - 0.09); S.add(ap);
   const lh = top - 0.1 - floor;
-  for (const x of [-1, 1]) for (const k of [-1, 1]) { mesh(rbox(0.17, lh, 0.17, 0.05), wood, x * (w / 2 - 0.14), floor + lh / 2, z + k * (d / 2 - 0.13)); mesh(rbox(0.24, 0.1, 0.24, 0.05), gold, x * (w / 2 - 0.14), floor + 0.05, z + k * (d / 2 - 0.13)); }
+  for (const x of [-1, 1]) for (const k of [-1, 1]) { const px = x * (w / 2 - 0.14), pz = z + k * (d / 2 - 0.13); mesh(rbox(0.17, lh, 0.17, 0.05), wood, px, floor + lh / 2, pz); for (const yy of [top - 0.56, floor + 0.3]) mesh(rbox(0.2, 0.05, 0.2, 0.02), gold, px, yy, pz); mesh(rbox(0.26, 0.13, 0.26, 0.06), gold, px, floor + 0.065, pz); }
 }
+const tables = () => {
 table(3.9, 1.5, 0, -1.9, -0.45);
 table(3.0, 0.95, -0.82, -1.9, 0.9);
+};
+document.fonts.load("20px Tho"); setTimeout(tables, 0);
 mesh(new T.PlaneGeometry(14, 8), std(0x1d0b06, 0.5), 0, -1.9, 1).rotation.x = -Math.PI / 2;
 mesh(rbox(2.3, 0.84, 0.5), wood, 0, 0.42, -0.98); mesh(rbox(2.32, 0.03, 0.52), gold, 0, 0.83, -0.98);
 
@@ -102,37 +168,75 @@ function portraits(names) {
   xs.forEach((x, i) => { const f = plaque(0.78, 1.0, drawFrame(names[i], photos[i]), 0.02); f.position.set(x, 1.36, -0.92); f.rotation.x = -0.05; frames.push(f); });
 }
 
-/* ---------- đồ thờ ---------- */
-// đỉnh đồng
-{ const g = group(0, 0, -0.42);
-  mesh(rbox(0.46, 0.07, 0.34), wood, 0, 0.035, 0, g);
-  for (let i = 0; i < 3; i++) { const a = (i * Math.PI * 2) / 3 + Math.PI / 2; mesh(cyl(0.035, 0.02, 0.14), bronze, Math.cos(a) * 0.13, 0.13, Math.sin(a) * 0.13, g); }
-  mesh(lathe([[0, 0.16], [0.14, 0.17], [0.22, 0.25], [0.23, 0.33], [0.17, 0.4], [0.2, 0.42], [0.18, 0.45], [0.12, 0.5], [0.06, 0.55], [0.02, 0.57], [0, 0.57]]), bronze, 0, 0, 0, g);
-  ring(0.225, 0.012, gold, 0, 0.31, 0, g); mesh(ball(0.045), gold, 0, 0.6, 0, g);
-  for (const x of [-0.24, 0.24]) mesh(new T.TorusGeometry(0.06, 0.016, 8, 24), bronze, x, 0.35, 0, g);
+/* ---------- bộ đồ đồng 7 món ---------- */
+function leaf(len, wid, mat, p) { const s = new T.Shape(); s.moveTo(0, 0); s.quadraticCurveTo(wid, len * 0.45, 0, len); s.quadraticCurveTo(-wid, len * 0.45, 0, 0); const m = mesh(new T.ShapeGeometry(s, 12), mat, 0, 0, 0, p); return m; }
+const brassT = canvas(512, 512, (g, w, h) => { g.fillStyle = "#c8913c"; g.fillRect(0, 0, w, h); for (let i = 0; i < 1400; i++) { g.fillStyle = rnd() < 0.5 ? "rgba(90,50,10,.07)" : "rgba(255,225,150,.06)"; g.beginPath(); g.arc(rnd() * w, rnd() * h, 1 + rnd() * 7, 0, 7); g.fill(); } });
+const bumpT = canvas(1024, 256, (g, w, h) => { g.fillStyle = "#666"; g.fillRect(0, 0, w, h); g.lineCap = "round"; for (const y of [h * 0.18, h * 0.82]) { beads(g, 0, y, w, y, 7); } for (let i = 0; i < 6; i++) { const x = (i + 0.5) * (w / 6); lotus(g, x, h / 2, h * 0.2); spiral(g, x + w / 12, h / 2, h * 0.16, i % 2 ? 1 : -1, 12, 220); } });
+bumpT.colorSpace = T.NoColorSpace; bumpT.wrapS = T.RepeatWrapping;
+const brass = new T.MeshPhysicalMaterial({ map: brassT, metalness: 1, roughness: 0.24, clearcoat: 0.5, clearcoatRoughness: 0.15, envMapIntensity: 1.7 });
+const chased = brass.clone(); chased.bumpMap = bumpT; chased.bumpScale = 6;
+const tube = (pts, r0, r1, mat, g, seg = 40) => { const c = new T.CatmullRomCurve3(pts.map((p) => new T.Vector3(...p))), geo = new T.TubeGeometry(c, seg, 1, 14), P = geo.attributes.position, v = new T.Vector3(), q = new T.Vector3(); for (let i = 0; i <= seg; i++) { c.getPointAt(i / seg, q); const r = r0 + (r1 - r0) * (i / seg); for (let j = 0; j <= 14; j++) { const k = i * 15 + j; v.fromBufferAttribute(P, k).sub(q).multiplyScalar(r).add(q); P.setXYZ(k, v.x, v.y, v.z); } } return mesh(geo, mat, 0, 0, 0, g); };
+// 1. đỉnh đồng, nghê chầu trên nắp
+{ const g = group(0, 0, -0.45);
+  mesh(rbox(0.62, 0.06, 0.4), wood, 0, 0.03, 0, g); mesh(rbox(0.54, 0.05, 0.34), gold, 0, 0.085, 0, g);
+  for (let i = 0; i < 3; i++) { const a = (i * Math.PI * 2) / 3 + Math.PI / 2, c = Math.cos(a), z = Math.sin(a); tube([[c * 0.15, 0.36, z * 0.15], [c * 0.22, 0.27, z * 0.22], [c * 0.17, 0.17, z * 0.17], [c * 0.21, 0.12, z * 0.21]], 0.055, 0.028, brass, g, 20); mesh(ball(0.045), brass, c * 0.19, 0.3, z * 0.19, g); }
+  mesh(lathe([[0, 0.26], [0.15, 0.27], [0.25, 0.34], [0.29, 0.44], [0.26, 0.53], [0.2, 0.58], [0.2, 0.62], [0.255, 0.65], [0.26, 0.68], [0.22, 0.69]], 96), chased, 0, 0, 0, g);
+  for (const y of [0.34, 0.58, 0.66]) ring(y === 0.34 ? 0.25 : y === 0.58 ? 0.205 : 0.262, 0.012, gold, 0, y, 0, g);
+  mesh(lathe([[0.23, 0.68], [0.2, 0.74], [0.13, 0.81], [0.06, 0.85], [0.06, 0.88], [0, 0.88]], 96), chased, 0, 0, 0, g);
+  for (const s of [-1, 1]) { tube([[s * 0.24, 0.54, 0], [s * 0.37, 0.6, 0], [s * 0.39, 0.73, 0], [s * 0.3, 0.79, 0], [s * 0.26, 0.69, 0]], 0.036, 0.022, brass, g); mesh(ball(0.03), brass, s * 0.39, 0.73, 0, g); }
+  // nghê
+  mesh(ball(0.065), brass, 0, 0.93, -0.01, g).scale.set(1, 0.85, 1.25); mesh(ball(0.048), brass, 0, 1.0, 0.07, g); mesh(ball(0.026), brass, 0, 0.985, 0.115, g);
+  for (const s of [-1, 1]) { mesh(new T.ConeGeometry(0.016, 0.05, 10), brass, s * 0.03, 1.052, 0.06, g).rotation.z = -s * 0.5; tube([[s * 0.04, 0.93, 0.05], [s * 0.05, 0.875, 0.09]], 0.022, 0.018, brass, g, 8); }
+  tube([[0, 0.94, -0.08], [0, 1.02, -0.13], [0, 1.08, -0.08]], 0.028, 0.008, brass, g, 16);
+}
+// 2, 3. đôi hạc đứng trên lưng rùa
+for (const s of [-1, 1]) {
+  const g = group(s * 0.82, 0, -0.3); g.scale.set(s < 0 ? 1 : -1, 1, 1); // đầu hạc quay vào giữa
+  mesh(rbox(0.42, 0.05, 0.28), wood, 0, 0.025, 0, g);
+  mesh(new T.SphereGeometry(0.15, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2), chased, -0.01, 0.07, 0, g).scale.set(1.15, 0.6, 0.85); ring(0.15, 0.014, brass, -0.01, 0.07, 0, g).scale.set(1.15, 0.85, 1);
+  tube([[0.13, 0.085, 0], [0.2, 0.1, 0], [0.235, 0.15, 0]], 0.032, 0.026, brass, g, 12); mesh(ball(0.035), brass, 0.245, 0.16, 0, g).scale.set(1.3, 0.9, 1);
+  for (const [a, c] of [[0.1, 0.11], [-0.1, 0.11], [0.1, -0.11], [-0.1, -0.11]]) mesh(ball(0.035), brass, a, 0.07, c, g).scale.y = 0.6;
+  for (const z of [-0.045, 0.045]) { tube([[0.02, 0.15, z], [-0.035, 0.37, z], [0, 0.6, z]], 0.015, 0.022, brass, g, 16); for (const d of [-0.04, 0, 0.04]) tube([[0.02, 0.165, z], [0.085, 0.15, z + d]], 0.01, 0.004, brass, g, 6); }
+  mesh(ball(0.13), chased, -0.03, 0.66, 0, g).scale.set(1.25, 0.82, 0.8);
+  for (const z of [-1, 1]) for (let k = 0; k < 6; k++) { const f = leaf(0.3 - k * 0.018, 0.05, brass, g); f.position.set(0.03 - k * 0.012, 0.73 - k * 0.028, z * (0.095 + k * 0.004)); f.rotation.z = 1.85 + k * 0.1; f.rotation.y = z * 0.12; }
+  for (let k = -2; k <= 2; k++) tube([[-0.14, 0.66, k * 0.02], [-0.27, 0.62, k * 0.04], [-0.34, 0.5 + Math.abs(k) * 0.02, k * 0.055]], 0.022, 0.004, brass, g, 16);
+  tube([[0.06, 0.69, 0], [0.18, 0.8, 0], [0.11, 0.93, 0], [0.07, 1.05, 0], [0.12, 1.13, 0]], 0.052, 0.022, brass, g, 48);
+  mesh(ball(0.037), brass, 0.13, 1.14, 0, g).scale.x = 1.3; tube([[0.16, 1.138, 0], [0.3, 1.1, 0]], 0.017, 0.003, brass, g, 10);
+  for (const z of [-0.028, 0.028]) mesh(ball(0.008), std(0x1a0d05, 0.2), 0.145, 1.15, z, g);
+  tube([[0.11, 1.175, 0], [0.06, 1.2, 0], [0.01, 1.18, 0]], 0.009, 0.003, brass, g, 10);
+  for (let k = 0; k < 5; k++) { const h = new T.Group(); h.position.set(0.3, 1.09, 0); h.rotation.y = k * 1.26; g.add(h); leaf(0.085, 0.035, brass, h).rotation.x = 0.5; } mesh(ball(0.018), gold, 0.3, 1.11, 0, g);
+}
+// 4, 5. đôi ống hương
+for (const x of [-1.5, 1.5]) {
+  const g = group(x, 0, -0.66);
+  mesh(lathe([[0, 0], [0.13, 0], [0.135, 0.04], [0.085, 0.08], [0.082, 0.5], [0.115, 0.58], [0.12, 0.6], [0.095, 0.6], [0.075, 0.52]], 64), chased, 0, 0, 0, g);
+  for (const y of [0.09, 0.3, 0.48]) ring(0.087, 0.009, gold, 0, y, 0, g);
+  for (let i = 0; i < 9; i++) { const a = i * 2.4, r = 0.015 + (i % 3) * 0.018; const t = mesh(cyl(0.005, 0.005, 0.45, 6), std(0x8c5a2c, 0.9), Math.cos(a) * r, 0.68, Math.sin(a) * r, g); t.rotation.set(Math.sin(a) * r * 1.4, 0, -Math.cos(a) * r * 1.4); }
 }
 // bát hương
 const BH = new T.Vector3(0, 0, 0.02);
 { const g = group(BH.x, 0, BH.z);
-  const t = canvas(1024, 256, (c, w, h) => { c.fillStyle = "#eef0ec"; c.fillRect(0, 0, w, h); c.strokeStyle = c.fillStyle = "#1d3f8c"; c.lineWidth = 9; for (const y of [30, 226]) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); } c.font = "bold 120px " + FONT; c.textAlign = "center"; c.textBaseline = "middle"; for (let i = 0; i < 4; i++) { c.fillText(i % 2 ? "福" : "壽", i * 256 + 128, 132); c.lineWidth = 6; c.beginPath(); c.arc(i * 256 + 256, 128, 34, 0, 7); c.stroke(); } });
+  const t = canvas(1024, 256, (c, w, h) => { c.fillStyle = "#eef0ec"; c.fillRect(0, 0, w, h); c.strokeStyle = c.fillStyle = "#1d3f8c"; c.lineWidth = 9; for (const y of [30, 226]) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); } c.font = "bold 120px " + FONT; c.textAlign = "center"; c.textBaseline = "middle"; for (let i = 0; i < 4; i++) { c.fillText(i % 2 ? "福" : "壽", i * 256 + 128, 132); c.lineWidth = 6; } });
   mesh(lathe([[0, 0], [0.15, 0], [0.17, 0.04], [0.25, 0.13], [0.26, 0.22], [0.23, 0.3], [0.25, 0.33], [0.215, 0.33], [0.2, 0.29], [0, 0.29]], 64), new T.MeshPhysicalMaterial({ map: t, roughness: 0.14, clearcoat: 1 }), 0, 0, 0, g);
+  g.children[0].rotation.y = -Math.PI / 4;
   mesh(cyl(0.2, 0.2, 0.02, 48), std(0x8d8579, 1), 0, 0.29, 0, g);
 }
 // chân nến
 const flames = [];
 const flameT = canvas(64, 128, (g) => { const r = g.createRadialGradient(32, 86, 2, 32, 76, 52); r.addColorStop(0, "rgba(255,255,230,1)"); r.addColorStop(0.3, "rgba(255,200,80,.95)"); r.addColorStop(0.65, "rgba(255,110,20,.45)"); r.addColorStop(1, "rgba(255,80,0,0)"); g.fillStyle = r; g.beginPath(); g.moveTo(32, 4); g.bezierCurveTo(44, 46, 62, 70, 56, 96); g.bezierCurveTo(48, 128, 16, 128, 8, 96); g.bezierCurveTo(2, 70, 20, 46, 32, 4); g.fill(); });
-for (const x of [-1.18, 1.18]) {
-  const g = group(x, 0, -0.3);
-  mesh(lathe([[0, 0], [0.17, 0], [0.16, 0.04], [0.06, 0.09], [0.035, 0.2], [0.075, 0.28], [0.035, 0.36], [0.03, 0.55], [0.11, 0.6], [0.11, 0.63], [0, 0.63]]), bronze, 0, 0, 0, g);
-  mesh(cyl(0.055, 0.058, 0.42), std(0xb3120c, 0.45, { emissive: 0x2a0200 }), 0, 0.84, 0, g);
-  const f = new T.Sprite(new T.SpriteMaterial({ map: flameT, blending: T.AdditiveBlending, depthWrite: false, color: 0xffc890 })); f.center.set(0.5, 0.15); f.position.set(0, 1.055, 0); f.scale.set(0.1, 0.22, 1); g.add(f);
-  const l = new T.PointLight(0xffa040, 1.6, 5, 1.8); l.position.set(0, 1.2, 0.15); g.add(l); flames.push({ f, l, p: x });
+// 6, 7. đôi đèn nến
+for (const x of [-1.2, 1.2]) {
+  const g = group(x, 0, -0.18);
+  mesh(lathe([[0, 0], [0.18, 0], [0.185, 0.03], [0.15, 0.06], [0.16, 0.09], [0.07, 0.14], [0.035, 0.22], [0.055, 0.27], [0.095, 0.33], [0.09, 0.38], [0.04, 0.44], [0.03, 0.52], [0.05, 0.56], [0.03, 0.6], [0.035, 0.66], [0.13, 0.71], [0.135, 0.735], [0.11, 0.735], [0, 0.72]], 80), brass, 0, 0, 0, g);
+  for (const [r, y] of [[0.165, 0.05], [0.095, 0.355], [0.133, 0.728]]) ring(r, 0.01, gold, 0, y, 0, g);
+  mesh(cyl(0.056, 0.06, 0.46, 32), std(0xb3120c, 0.35, { emissive: 0x2a0200 }), 0, 0.96, 0, g); mesh(cyl(0.004, 0.004, 0.04, 6), std(0x222222, 1), 0, 1.21, 0, g);
+  const f = new T.Sprite(new T.SpriteMaterial({ map: flameT, blending: T.AdditiveBlending, depthWrite: false, color: 0xffc890 })); f.center.set(0.5, 0.15); f.position.set(0, 1.21, 0); f.scale.set(0.1, 0.22, 1); g.add(f);
+  const l = new T.PointLight(0xffa040, 1.6, 5, 1.8); l.position.set(0, 1.35, 0.2); g.add(l); flames.push({ f, l, p: x });
 }
 
 /* ---------- lễ vật ---------- */
 const O = {};
 const offer = (key, build) => { const g = new T.Group(); build(g); g.visible = false; S.add(g); O[key] = { g, t: 0 }; };
-function leaf(len, wid, mat, p) { const s = new T.Shape(); s.moveTo(0, 0); s.quadraticCurveTo(wid, len * 0.45, 0, len); s.quadraticCurveTo(-wid, len * 0.45, 0, 0); const m = mesh(new T.ShapeGeometry(s, 12), mat, 0, 0, 0, p); return m; }
 const green = std(0x2f6b2a, 0.55, { side: T.DoubleSide });
 offer("hoa", (g) => {
   const x = -1.66, z = -0.1;
@@ -264,7 +368,8 @@ function bell() {
 S.add(new T.HemisphereLight(0xffe2c0, 0x1a0804, 0.55));
 const sun = new T.DirectionalLight(0xffd9a8, 1.7); sun.position.set(2.2, 4.5, 4); sun.castShadow = true; sun.shadow.mapSize.set(1536, 1536); sun.shadow.bias = -0.0006; sun.shadow.radius = 4;
 Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4.5, bottom: -3, near: 1, far: 14 }); S.add(sun);
-const comp = new EffectComposer(R); comp.addPass(new RenderPass(S, C));
+const comp = new EffectComposer(R, new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, samples: 4 }));
+comp.setPixelRatio(R.getPixelRatio()); comp.addPass(new RenderPass(S, C));
 const bloom = new UnrealBloomPass(new T.Vector2(256, 256), 0.28, 0.45, 0.97); comp.addPass(bloom); comp.addPass(new OutputPass());
 let mx = 0, my = 0, smx = 0, smy = 0;
 box.addEventListener("pointermove", (e) => { const b = box.getBoundingClientRect(); mx = (e.clientX - b.left) / b.width - 0.5; my = (e.clientY - b.top) / b.height - 0.5; });
@@ -273,12 +378,19 @@ function size() {
   C.aspect = w / h; C.updateProjectionMatrix();
 }
 new ResizeObserver(size).observe(box); size();
+// khung xem: [x, y, z, nửa rộng, nửa cao]
+const VIEWS = { dong: [0, 0.6, -0.3, 1.45, 0.75], le: [0, -0.45, 0.6, 1.6, 0.8], chu: [0, 3.35, -1.1, 1.75, 1.2], anh: [0, 1.35, -0.9, 1.05, 0.7] };
+let view = "all", zoom = 0; const look = new T.Vector3(0, 1.25, -0.3), goal = new T.Vector3();
 let last = performance.now();
 function frame(ms) {
   const dt = Math.min(0.05, (ms - last) / 1000); last = ms; now = ms / 1000;
-  const tv = Math.tan((C.fov * Math.PI) / 360), d = Math.max(2.75 / tv, 2.04 / (tv * C.aspect));
+  const tv = Math.tan((C.fov * Math.PI) / 360), d = Math.max(3.35 / tv, 2.45 / (tv * C.aspect));
   smx += (mx - smx) * 0.04; smy += (my - smy) * 0.04;
-  const cy = 0.72; C.position.set(smx * 0.9 + Math.sin(now * 0.13) * 0.08, cy + d * 0.14 - smy * 0.4, d * 0.99); C.lookAt(0, cy, -0.3);
+  const V = VIEWS[view] || [0, 1.25, -0.3, 0, 0];
+  const dist = view === "all" ? d : Math.max(V[4] / tv, V[3] / (tv * C.aspect));
+  look.lerp(goal.set(V[0], V[1], V[2]), 0.08); zoom = zoom ? zoom + (dist - zoom) * 0.08 : dist;
+  const sway = view === "all" ? 1 : 0.35;
+  C.position.set(look.x + (smx * 0.9 + Math.sin(now * 0.13) * 0.08) * sway, look.y + zoom * 0.1 - smy * 0.4 * sway, look.z + zoom); C.lookAt(look);
   flames.forEach((v) => { const k = 1 + Math.sin(now * 13 + v.p * 4) * 0.07 + Math.sin(now * 23 + v.p) * 0.05; v.f.scale.set(0.1 / k, 0.22 * k, 1); v.l.intensity = 1.5 * k; });
   for (const key in O) { const o = O[key]; if (o.g.visible && o.t < 1) { o.t = Math.min(1, o.t + dt * 1.4); o.g.position.y = Math.pow(1 - o.t, 3) * 0.35; } }
   incense(); smoke(dt); comp.render(); requestAnimationFrame(frame);
@@ -290,6 +402,7 @@ const api = (window.BanTho = {
   light() { if (this.burning) return false; this.burning = true; burnAt = now; bell(); return true; },
   offer(k, on) { const o = O[k]; if (!o) return; o.g.visible = on; o.t = 0; if (on) o.g.position.y = 0.35; },
   names(list) { portraits(list); },
+  view(v) { view = v; },
   photo(i, img) { photos[i] = img; },
 });
 document.dispatchEvent(new Event("bantho"));
