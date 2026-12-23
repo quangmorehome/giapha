@@ -173,6 +173,7 @@
     var cv = document.getElementById("lh-cv"); if (!cv) return; var D = ST.D, ctx = cv.getContext("2d"), W = 0, H = 0, DPR = Math.min(2, G.devicePixelRatio || 1), houses = [], S = 1, OX = 0, OY = 0;
     var RM = G.matchMedia && G.matchMedia("(prefers-reduced-motion: reduce)").matches;
     cancelAnimationFrame(ST.raf);
+    var GEN = ST.gen = (ST.gen || 0) + 1; ST.vis = true; ST.lt = 0; // mỗi lần dựng lại làng là một vòng hoạt cảnh riêng
     var SY = 0, ANCH = null, PROPS = [], MKT = { shop: [], eat: [] };
     function layout() {
       var r = cv.parentNode.getBoundingClientRect(), vw = Math.max(300, Math.round(r.width)), n = D.chis.length, cols = Math.ceil(n / 2), PL = !!D.plain, colW = 158, left = 430;
@@ -566,6 +567,7 @@
       }
     }
     function draw(ts) {
+      if (GEN !== ST.gen || !cv.isConnected) return;
       if (!RM && (document.hidden || ST.vis === false || (ST.lt && ts - ST.lt < (G.GP && G.GP.eco && G.GP.eco.on ? 90 : 30)))) { ST.raf = requestAnimationFrame(draw); return; } ST.lt = ts;
       NF += (NFT - NF) * .05; if (Math.abs(NFT - NF) < .002) NF = NFT;
       var t0 = ts / 1000; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H);
@@ -677,9 +679,9 @@
     sb.onclick = function (e) { e.stopPropagation(); var on = !SN.on; try { G.localStorage.setItem("gp.lhsnd", on ? "1" : "0"); } catch (x) {} snOn(on); };
     cv.addEventListener("pointerdown", function () { if (!SN.on && prefOn()) snOn(true); }, { passive: true });
     document.addEventListener("visibilitychange", function () { if (!SN.ac) return; if (document.hidden) SN.ac.suspend(); else if (SN.on) SN.ac.resume(); });
-    layout(); ST.drawn = 0; card(-1); try { if (G.IntersectionObserver) new IntersectionObserver(function (en) { ST.vis = en[0].isIntersecting; }).observe(cv); } catch (e) { } ST.raf = requestAnimationFrame(draw);
+    layout(); ST.drawn = 0; card(-1); try { if (G.IntersectionObserver) new IntersectionObserver(function (en) { if (GEN === ST.gen && cv.isConnected) ST.vis = en[en.length - 1].isIntersecting; }).observe(cv); } catch (e) { } ST.raf = requestAnimationFrame(draw);
     G.addEventListener("resize", function () { if (cv.isConnected) layout(); });
-    var chk = setInterval(function () { if (!cv.isConnected) { cancelAnimationFrame(ST.raf); clearInterval(chk); snStop(); } }, 1500);
+    var chk = setInterval(function () { if (GEN !== ST.gen) clearInterval(chk); else if (!cv.isConnected) { cancelAnimationFrame(ST.raf); clearInterval(chk); snStop(); } }, 1500);
   }
   function toHub(id, key) { var H = U.HUBS && U.HUBS["coi-nguon"]; if (!H) return; if (!H.members.some(function (m) { return m[0] === id; })) H.members.push([id, key]); U.HUB_OF[id] = "coi-nguon"; U.navMap[id] = "coi-nguon"; U.hubWrap(id); }
   GP.mods = GP.mods || {};
