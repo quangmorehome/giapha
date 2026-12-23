@@ -50,7 +50,15 @@
     function motion() {
       if (calm) return;
       function fail() { fx(el, s.k); }
-      if (s.k === "tet-duong") return fail(); // Tết dương: pháo hoa vẽ trực tiếp
+      // Tết dương: có video pháo hoa nền đen (phao-hoa.mp4) thì chồng lên ảnh; chưa có thì tạm dùng pháo hoa vẽ
+      if (s.k === "tet-duong") {
+        var v = doc.createElement("video"); v.className = "mua-phao"; v.muted = true; v.loop = true; v.autoplay = true;
+        v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("aria-hidden", "true");
+        v.onerror = function () { v.remove(); fail(); };
+        v.src = dir + "phao-hoa.mp4"; el.insertBefore(v, el.querySelector(".sp-in"));
+        var pr = v.play(); if (pr && pr.catch) pr.catch(function () {});
+        return;
+      }
       function run() {
         if (!el.isConnected) return;
         var box = doc.createElement("div"); box.className = "mua-lt"; box.setAttribute("aria-hidden", "true"); el.insertBefore(box, el.querySelector(".sp-in"));
