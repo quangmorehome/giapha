@@ -1,98 +1,47 @@
 /*MOD:hoi*/
-// Hỏi gia phả (gộp xưng hô + tìm họ hàng) và danh sách mừng thọ trong trang Thiệp
+// Xưng hô & họ hàng gọn một chỗ, và danh sách mừng thọ trong trang Thiệp
 (function (root) {
   "use strict";
   var GP = root.GP, U = GP.ui, P = U.pages, esc = U.esc;
   function L(v, e, z) { return U.lang === "en" ? e : U.lang === "zh" ? z : v; }
-  ["vi", "en", "zh"].forEach(function (l, i) { (GP.STR[l] = GP.STR[l] || {})["nav.hoi"] = ["Hỏi xưng hô, tìm người", "Ask kinship", "询问称谓"][i]; });
-  function nz(s) { return String(s || "").toLowerCase().replace(/đ/g, "d").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim(); }
+  ["vi", "en", "zh"].forEach(function (l, i) { (GP.STR[l] = GP.STR[l] || {})["nav.hoi"] = ["Xưng hô", "Kinship", "称谓"][i]; });
   function people() { return U.view().list.filter(function (p) { return p.level !== "hidden"; }); }
   function byId(id) { return people().filter(function (p) { return p.id === id; })[0]; }
-  function me() { var id = GP.store.S.viewer.person_id || (U.lsGet && U.lsGet("gp.hoi.toi")); return id && byId(id) ? id : null; }
-  function aliases(p) {
-    var a = [U.fullName(p), [p.ten_dem, p.ten].filter(Boolean).join(" "), p.ten_thuong_goi, p.ten_huy, p.ten];
-    return a.map(nz).filter(Boolean);
-  }
-  // Tìm tên dài nhất xuất hiện trong câu; trả về mọi người cùng khớp tên đó
-  function findName(q) {
-    var best = "", hit = [];
-    people().forEach(function (p) {
-      aliases(p).forEach(function (a) {
-        if ((" " + q + " ").indexOf(" " + a + " ") < 0) return;
-        if (a.length > best.length) { best = a; hit = [p]; } else if (a === best && hit.indexOf(p) < 0) hit.push(p);
-      });
-    });
-    return best ? { name: best, list: hit, rest: (" " + q + " ").replace(" " + best + " ", " | ").trim() } : null;
-  }
   function who(p) { var g = U.gen(p); return U.link(p.id) + (g ? ' <small class="muted">' + L("đời ", "gen ", "第") + g + "</small>" : ""); }
-  function ul(a) { return a.length ? '<ul class="plain">' + a.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul>" : '<p class="muted">' + L("Gia phả chưa ghi.", "Not recorded.", "未记录。") + "</p>"; }
-  function dates(q, loai) {
-    var LU = GP.lunar, td = U.today(), end = LU.jdToDate(LU.jdFromDate(td[0], td[1], td[2]) + 400), m = q.match(/thang (\d{1,2})\b/), title, keep;
-    var ev = GP.io.upcoming(U.view().list, [1, td[1], td[2]], end, { gioThieu: GP.store.S.data.settings.gio_thang_thieu }).filter(function (e) { return e.loai === loai; });
-    var nm = td[1] % 12 + 1, ny = td[2] + (td[1] === 12 ? 1 : 0);
-    if (/thang sau|thang toi/.test(q)) { title = L("Tháng sau (dương lịch)", "Next month", "下个月"); keep = function (e) { return e.ngay[1] === nm && e.ngay[2] === ny; }; }
-    else if (m) { var n = +m[1]; title = L("Tháng " + n + " âm lịch", "Lunar month " + n, "农历" + n + "月"); keep = function (e) { return LU.solarToLunar(e.ngay[0], e.ngay[1], e.ngay[2]).month === n; }; }
-    else { title = L("Tháng này (dương lịch)", "This month", "本月"); keep = function (e) { return e.ngay[1] === td[1] && e.ngay[2] === td[2]; }; }
-    var seen = {}, out = ev.filter(keep).filter(function (e) { if (seen[e.id]) return false; seen[e.id] = 1; return true; }).map(function (e) {
-      var l = LU.solarToLunar(e.ngay[0], e.ngay[1], e.ngay[2]);
-      return U.link(e.id) + " — " + e.ngay[0] + "/" + e.ngay[1] + "/" + e.ngay[2] + " (" + l.day + "/" + l.month + L(" âm", " lunar", " 农历") + ")";
-    });
-    return "<h3>" + esc((loai === "gio" ? L("Ngày giỗ · ", "Memorials · ", "忌日 · ") : L("Sinh nhật · ", "Birthdays · ", "生日 · ")) + title) + "</h3>" + ul(out);
+  // Gia đình của người đang hỏi: cha mẹ, vợ/chồng, con, anh chị em
+  function family(id) {
+    var p = byId(id); if (!p) return "";
+    var all = people(), sp = U.view().spouses.map(function (s) { return s.person_id === id ? s.spouse_person_id : s.spouse_person_id === id ? s.person_id : null; });
+    var rows = [
+      [L("Cha mẹ", "Parents", "父母"), [p.cha_id, p.me_id].map(function (i) { return i && byId(i); })],
+      [L("Vợ/chồng", "Spouse", "配偶"), sp.map(function (i) { return i && byId(i); })],
+      [L("Con", "Children", "子女"), all.filter(function (c) { return c.cha_id === id || c.me_id === id; })],
+      [L("Anh chị em", "Siblings", "兄弟姐妹"), all.filter(function (c) { return c.id !== id && ((p.cha_id && c.cha_id === p.cha_id) || (p.me_id && c.me_id === p.me_id)); })]
+    ];
+    return '<div class="card"><h2>' + L("Gia đình của ", "Family of ", "家人：") + who(p) + '</h2><dl class="hoi-gd">' + rows.map(function (r) { var a = r[1].filter(Boolean); return "<dt>" + r[0] + "</dt><dd>" + (a.length ? a.map(function (x) { return U.link(x.id); }).join(" · ") : '<span class="muted">' + L("chưa ghi", "not recorded", "未记录") + "</span>") + "</dd>"; }).join("") + "</dl></div>";
   }
-  function relation(a, b) {
-    var x = U.kinTerm(a, b), y = U.kinTerm(b, a);
-    if (!x) return "<p>" + U.link(a) + " · " + U.link(b) + ": " + L("chưa tìm thấy quan hệ trong gia phả.", "no relation found.", "未找到关系。") + "</p>";
-    return "<p>" + U.link(a) + L(" gọi ", " calls ", " 称呼 ") + U.link(b) + L(" là ", ": ", "：") + '<b class="term">' + esc(x) + "</b></p><p>" + U.link(b) + L(" gọi ", " calls ", " 称呼 ") + U.link(a) + L(" là ", ": ", "：") + '<b class="term">' + esc(y) + "</b></p>";
-  }
-  function answer(raw, forced) {
-    var q = nz(raw); if (!q) return "";
-    var n1 = findName(q), rest = n1 ? n1.rest : q;
-    if (!forced && !n1) {
-      if (/\bgio\b/.test(q)) return dates(q, "gio");
-      if (/sinh nhat/.test(q)) return dates(q, "sinh");
-    }
-    if (!forced && !n1) return "<p>" + L("Mình chưa nhận ra tên nào trong câu. Hãy gõ đúng tên trong gia phả, ví dụ: “tôi gọi Mẫu Tám là gì”, “con của …”, “giỗ tháng này”.", "No name recognised.", "未识别到姓名。") + "</p>";
-    if (!forced && n1.list.length > 1) return "<p>" + L("Có nhiều người tên này, bạn chọn:", "Several people match:", "有多位同名：") + '</p><div class="row">' + n1.list.slice(0, 12).map(function (p) { return '<button type="button" class="chip" data-act="hoi-pick" data-id="' + esc(p.id) + '">' + esc(U.fullName(p)) + (U.gen(p) ? " · " + L("đời ", "gen ", "第") + U.gen(p) : "") + "</button>"; }).join("") + "</div>";
-    var p = forced ? byId(forced) : n1.list[0]; if (!p) return "";
-    var all = people(), r = " " + rest.replace("|", " ") + " ";
-    var kids = all.filter(function (c) { return c.cha_id === p.id || c.me_id === p.id; });
-    var sps = U.view().spouses.map(function (s) { return s.person_id === p.id ? s.spouse_person_id : s.spouse_person_id === p.id ? s.person_id : null; }).filter(function (id) { return id && byId(id); });
-    if (/ (con|cac con|con cai) cua /.test(r)) return "<h3>" + L("Con của ", "Children of ", "子女：") + who(p) + "</h3>" + ul(kids.map(who));
-    if (/ (cha|bo|ba|me|cha me|bo me) cua /.test(r)) return "<h3>" + L("Cha mẹ của ", "Parents of ", "父母：") + who(p) + "</h3>" + ul([p.cha_id, p.me_id].filter(function (i) { return i && byId(i); }).map(function (i) { return who(byId(i)); }));
-    if (/ (vo|chong) cua /.test(r)) return "<h3>" + L("Vợ/chồng của ", "Spouse of ", "配偶：") + who(p) + "</h3>" + ul(sps.map(function (i) { return who(byId(i)); }));
-    if (/ (anh em|chi em|anh chi em) (ruot )?cua /.test(r)) return "<h3>" + L("Anh chị em của ", "Siblings of ", "兄弟姐妹：") + who(p) + "</h3>" + ul(all.filter(function (c) { return c.id !== p.id && ((p.cha_id && c.cha_id === p.cha_id) || (p.me_id && c.me_id === p.me_id)); }).map(who));
-    var n2 = n1 && findName(rest.replace("|", " ").trim());
-    if (n2 && n2.list[0].id !== p.id) return relation(p.id, n2.list[0].id);
-    var m = me();
-    if (m && m !== p.id) return relation(m, p.id);
-    if (!m) return "<p>" + who(p) + "</p><p>" + L("Để biết cách xưng hô, cho mình biết bạn là ai:", "Who are you?", "请选择您本人：") + '</p><select class="inp" data-on="hoi-toi" data-id="' + esc(p.id) + '"><option value="">…</option>' + all.map(function (x) { return '<option value="' + esc(x.id) + '">' + esc(U.fullName(x)) + (U.gen(x) ? " · " + L("đời ", "gen ", "第") + U.gen(x) : "") + "</option>"; }).join("") + "</select>";
-    return "<p>" + who(p) + "</p>";
-  }
-  var last = "", picked = null, openTim = false;
-  function show() { var o = document.getElementById("hoi-out"); if (o) o.innerHTML = answer(last, picked); }
-  U.acts["hoi-pick"] = function (el) { picked = el.getAttribute("data-id"); show(); };
-  U.acts["hoi-mau"] = function (el) { var i = document.getElementById("hoi-q"); if (!i) return; i.value = el.textContent; last = i.value; picked = null; show(); };
-  U.ons["hoi-toi"] = function (el) { if (!el.value) return; if (U.lsSet) U.lsSet("gp.hoi.toi", el.value); picked = el.getAttribute("data-id"); show(); };
+  var openTim = false;
   var oldDx = P["danh-xung"], timRaw = P["tim-ho-hang"];
   P["danh-xung"] = function (a) {
     var o = oldDx.apply(this, arguments); if (!o || typeof o.html !== "string") return o;
-    var tpl = document.createElement("template"); tpl.innerHTML = o.html;
+    var tpl = document.createElement("template"); tpl.innerHTML = o.html; var d = tpl.content;
+    var title = L("Xưng hô & họ hàng", "Kinship & relatives", "称谓与亲属");
+    var h1 = d.querySelector("h1"); if (h1) { h1.textContent = title; var mo = h1.nextElementSibling; if (mo && mo.tagName === "P") mo.textContent = L("Chọn người muốn hỏi để xem cách xưng hô và gia đình của người đó.", "Pick a person to see how to address them and their family.", "选择一人查看称谓与家人。"); }
+    var labs = d.querySelectorAll(".filters2 > div > label.lab"); if (labs.length > 1) { labs[0].textContent = L("Bạn là", "You are", "您是"); labs[1].textContent = L("Muốn hỏi về", "Ask about", "想问"); }
+    var qu = d.querySelector("#kin-qu"), rules = d.querySelector("details.card"); if (qu && rules) rules.appendChild(qu.parentNode);
+    var out = d.querySelector("#kin-out"); if (out) { var fam = document.createElement("div"); fam.id = "hoi-gd"; out.after(fam); }
     var tim = timRaw && timRaw(), t2 = document.createElement("template"); t2.innerHTML = (tim && tim.html) || "";
-    var h1 = tpl.content.querySelector("h1"), box = document.createElement("div");
-    box.innerHTML = '<form class="card" id="hoi-f" autocomplete="off"><label class="lab" for="hoi-q">' + esc(L("Hỏi gia phả", "Ask the family tree", "询问家谱")) + '</label><div class="row"><input class="inp" id="hoi-q" style="flex:1;min-width:0" value="' + esc(last) + '" placeholder="' + esc(L("VD: tôi gọi Mẫu Tám là gì", "e.g. a name", "例如：姓名")) + '"><button class="btn primary">' + L("Hỏi", "Ask", "问") + '</button></div><div class="row"><button type="button" class="chip" data-act="hoi-mau">giỗ tháng này</button><button type="button" class="chip" data-act="hoi-mau">giỗ tháng sau</button></div><div id="hoi-out" aria-live="polite"></div></form><h2>' + esc(L("Xưng hô giữa hai người", "Between two people", "两人之间的称谓")) + "</h2>";
-    if (h1) { h1.textContent = L("Xưng hô & họ hàng", "Kinship & relatives", "称谓与亲属"); h1.after.apply(h1, Array.prototype.slice.call(box.childNodes)); }
-    var f = t2.content.querySelector("#th-form"), out = t2.content.querySelector("#th-out");
-    if (f && out) { var d = document.createElement("details"); d.className = "card"; d.id = "hoi-tim"; if (openTim) d.open = true; d.innerHTML = "<summary>" + esc(L("Người cần tìm chưa có trong gia phả? Dò theo tên cha, quê, năm sinh", "Not in the tree? Search by father, hometown, year", "按父名、籍贯、出生年查找")) + "</summary>"; f.classList.remove("card"); d.appendChild(f); d.appendChild(out); tpl.content.appendChild(d); }
+    var f = t2.content.querySelector("#th-form"), res = t2.content.querySelector("#th-out");
+    if (f && res) { var box = document.createElement("details"); box.className = "card"; box.id = "hoi-tim"; if (openTim) box.open = true; box.innerHTML = "<summary>" + esc(L("Không thấy người cần hỏi trong gia phả?", "Person not in the tree?", "家谱中没有此人？")) + "</summary>"; f.classList.remove("card"); box.appendChild(f); box.appendChild(res); d.appendChild(box); }
     var af = o.after;
-    return Object.assign({}, o, { title: L("Xưng hô & họ hàng", "Kinship & relatives", "称谓与亲属"), html: tpl.innerHTML, after: function () {
+    return Object.assign({}, o, { title: title, html: tpl.innerHTML, after: function () {
       if (af) af.apply(this, arguments);
       if (tim && tim.after) tim.after();
-      var fm = document.getElementById("hoi-f"); if (fm) fm.onsubmit = function (e) { e.preventDefault(); last = document.getElementById("hoi-q").value; picked = null; show(); };
-      if (last) show();
+      var k = document.getElementById("kin-out"), g = document.getElementById("hoi-gd");
+      if (k && g) { var draw = function () { var id = U.pkVal("kb"), h = id ? family(id) : ""; if (g.__h !== h) { g.__h = h; g.innerHTML = h; } }; new MutationObserver(draw).observe(k, { childList: true }); draw(); }
       openTim = false;
     } });
   };
-  // đường link cũ "Tìm họ hàng" mở trang gộp, mở sẵn phần dò tìm
   P["tim-ho-hang"] = function () { openTim = true; return P["danh-xung"](); };
 
   // ---------- Mừng thọ ----------

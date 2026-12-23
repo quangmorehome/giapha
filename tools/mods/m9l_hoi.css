@@ -1,7 +1,6 @@
 /*MODCSS:hoi*/
-#hoi-out{margin-top:8px}
-#hoi-f .row .btn.primary{flex:0 0 auto!important;width:auto!important;min-width:0}
-#hoi-f #hoi-q{flex:1 1 0!important;width:100%}
+.kline b.term{margin-left:.3em}
+.hoi-gd dt{font-weight:700;margin-top:8px}.hoi-gd dd{margin:2px 0 0}
 #mt li{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 0}
 #mt summary,#hoi-tim summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 #bnav span{white-space:nowrap}
