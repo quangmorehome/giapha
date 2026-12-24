@@ -1,4 +1,5 @@
 import * as T from "three";
+import { NHE } from "./muc.js";
 export const FONT = '"Times New Roman", "Noto Serif", serif';
 let seed = 11; export const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 function blur(a, W, H, r) {
@@ -9,12 +10,12 @@ function blur(a, W, H, r) {
 }
 // Vẽ bản khắc bằng xám (đen = nền sơn son, sáng = phần chạm nổi thếp vàng) rồi dựng thành khối thật
 export function relief(w, h, draw, o = {}) {
-  const W = Math.round(w * 420), H = Math.round(h * 420), U = W / w;
+  const W = Math.round(w * (NHE ? 230 : 380)), H = Math.round(h * (NHE ? 230 : 380)), U = W / w;
   const c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d", { willReadFrequently: true });
   g.fillStyle = "#000"; g.fillRect(0, 0, W, H); g.lineCap = g.lineJoin = "round"; draw(g, W, H, U);
   const src = g.getImageData(0, 0, W, H).data, raw = new Float32Array(W * H);
   for (let i = 0; i < W * H; i++) raw[i] = src[i * 4] / 255;
-  const soft = blur(blur(raw, W, H, 3), W, H, 2), wide = blur(raw, W, H, 9);
+  const soft = blur(blur(raw, W, H, NHE ? 2 : 3), W, H, NHE ? 1 : 2), wide = blur(raw, W, H, NHE ? 5 : 8);
   const col = g.createImageData(W, H), orm = g.createImageData(W, H), em = g.createImageData(W, H);
   for (let i = 0; i < W * H; i++) {
     const k = Math.min(1, Math.max(0, (raw[i] - 0.06) * 5)), sh = Math.max(0.35, Math.min(1.15, 1 + (soft[i] - wide[i]) * 1.6));
@@ -29,7 +30,7 @@ export function relief(w, h, draw, o = {}) {
   if (o.cut) { // chạm lộng: chỉ giữ phần trong đường bao
     const a = document.createElement("canvas"); a.width = W; a.height = H; const q = a.getContext("2d"); q.fillStyle = "#000"; q.fillRect(0, 0, W, H); q.fillStyle = "#fff"; q.beginPath(); o.cut(q, W, H, U); q.fill(); m.alphaMap = new T.CanvasTexture(a); m.alphaTest = 0.5;
   }
-  const geo = new T.PlaneGeometry(w, h, Math.round(w * 150), Math.round(h * 150)), P = geo.attributes.position, uv = geo.attributes.uv;
+  const geo = new T.PlaneGeometry(w, h, Math.round(w * (NHE ? 45 : 110)), Math.round(h * (NHE ? 45 : 110))), P = geo.attributes.position, uv = geo.attributes.uv;
   for (let i = 0; i < P.count; i++) { const x = Math.min(W - 1, Math.floor(uv.getX(i) * W)), y = Math.min(H - 1, Math.floor((1 - uv.getY(i)) * H)); P.setZ(i, soft[y * W + x] * (o.depth || 0.07)); }
   geo.computeVertexNormals();
   const M = new T.Mesh(geo, m); M.castShadow = M.receiveShadow = !o.cut; return M;

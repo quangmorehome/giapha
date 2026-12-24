@@ -12,10 +12,13 @@ import HAN from "./han2.woff2";
 import { noiThat } from "./noithat.js";
 import { tuongTac } from "./tuongtac.js";
 import { diBo } from "./dibo.js";
+import { makeDragon } from "./rong.js";
+import { gop } from "./gop.js";
+import { NHE, MUC } from "./muc.js";
 
 const box = document.querySelector("#stage");
-const R = new T.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-R.setPixelRatio(Math.min(devicePixelRatio, 2));
+const R = new T.WebGLRenderer({ antialias: !NHE, powerPreference: "high-performance" });
+R.setPixelRatio(Math.min(devicePixelRatio, NHE ? 1.35 : 2));
 R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap;
 R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 0.95;
 box.appendChild(R.domElement);
@@ -41,11 +44,11 @@ S.add(new T.Mesh(new T.SphereGeometry(300, 48, 24), skyMat));
   S.environment = new T.PMREMGenerator(R).fromScene(es, 0.02).texture; S.environmentIntensity = 0.55; }
 S.add(new T.HemisphereLight(0xcfe0f5, 0x7a5a40, 0.7));
 const hemi = S.children[S.children.length - 1];
-const sun = new T.DirectionalLight(0xffe2b8, 2.8); sun.position.copy(sunDir).multiplyScalar(60); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
+const sun = new T.DirectionalLight(0xffe2b8, 2.8); sun.position.copy(sunDir).multiplyScalar(60); sun.castShadow = true; sun.shadow.mapSize.set(NHE ? 1024 : 2048, NHE ? 1024 : 2048); R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = true; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
 Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 34, bottom: -30, near: 10, far: 140 }); S.add(sun);
 
 /* ---------- vật liệu ---------- */
-function cv(w, h, draw, rx = 1, ry = 1, srgb = true) { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const t = new T.CanvasTexture(c); if (srgb) t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 16; return t; }
+function cv(w, h, draw, rx = 1, ry = 1, srgb = true) { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const t = new T.CanvasTexture(c); if (srgb) t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = NHE ? 4 : 16; return t; }
 const speck = (g, w, h, n, a) => { for (let i = 0; i < n; i++) { const v = rnd() < 0.5 ? 0 : 255; g.fillStyle = "rgba(" + v + "," + v + "," + v + "," + rnd() * a + ")"; g.beginPath(); g.arc(rnd() * w, rnd() * h, 0.5 + rnd() * 3, 0, 7); g.fill(); } };
 function bricks(rx, ry, base, mortar, nx, ny, offset) {
   const paint = (bump) => (g, w, h) => { g.fillStyle = bump ? "#333" : mortar; g.fillRect(0, 0, w, h); const bw = w / nx, bh = h / ny; for (let j = 0; j < ny; j++) for (let i = -1; i <= nx; i++) { const x = i * bw + (offset && j % 2 ? bw / 2 : 0), k = rnd(); g.fillStyle = bump ? "#bbb" : base(k); g.fillRect(x + 3, j * bh + 3, bw - 6, bh - 6); } speck(g, w, h, 2600, bump ? 0.25 : 0.16); };
@@ -68,25 +71,25 @@ const lime = M({ map: stoneT, color: 0xd9d2bd, roughness: 0.9 });
 const darkLime = M({ map: stoneT, color: 0x8a7a68, roughness: 0.8 });
 
 function mesh(geo, mat, x = 0, y = 0, z = 0, p = S) { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; p.add(m); return m; }
-const rb = (w, h, d, r = 0.04) => new RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2.1, h / 2.1, d / 2.1));
+const rb = (w, h, d, r = 0.04) => NHE && Math.min(w, h, d) < 0.16 ? new T.BoxGeometry(w, h, d) : new RoundedBoxGeometry(w, h, d, NHE ? 1 : 2, Math.min(r, w / 2.1, h / 2.1, d / 2.1));
 const bx = (w, h, d, mat, x, y, z, p) => mesh(rb(w, h, d), mat, x, y, z, p);
 const cyl = (a, b, h, s = 24) => new T.CylinderGeometry(a, b, h, s);
 const lathe = (pts, s = 48) => new T.LatheGeometry(pts.map((p) => new T.Vector2(p[0], p[1])), s);
-const ball = (r) => new T.SphereGeometry(r, 20, 14);
-function tube(pts, r0, r1, mat, p = S, seg = 48, radial = 12) { const c = new T.CatmullRomCurve3(pts.map((a) => V3(...a))), geo = new T.TubeGeometry(c, seg, 1, radial), P = geo.attributes.position, v = V3(), q = V3(); for (let i = 0; i <= seg; i++) { c.getPointAt(i / seg, q); const r = r0 + (r1 - r0) * (i / seg); for (let j = 0; j <= radial; j++) { const k = i * (radial + 1) + j; v.fromBufferAttribute(P, k).sub(q).multiplyScalar(r).add(q); P.setXYZ(k, v.x, v.y, v.z); } } return mesh(geo, mat, 0, 0, 0, p); }
+const ball = (r) => new T.SphereGeometry(r, NHE ? 12 : 20, NHE ? 9 : 14);
+function tube(pts, r0, r1, mat, p = S, seg = 48, radial = 12) { if (NHE) { seg = Math.max(2, Math.ceil(seg * 0.6)); radial = Math.max(4, Math.ceil(radial * 0.6)); } const c = new T.CatmullRomCurve3(pts.map((a) => V3(...a))), geo = new T.TubeGeometry(c, seg, 1, radial), P = geo.attributes.position, v = V3(), q = V3(); for (let i = 0; i <= seg; i++) { c.getPointAt(i / seg, q); const r = r0 + (r1 - r0) * (i / seg); for (let j = 0; j <= radial; j++) { const k = i * (radial + 1) + j; v.fromBufferAttribute(P, k).sub(q).multiplyScalar(r).add(q); P.setXYZ(k, v.x, v.y, v.z); } } return mesh(geo, mat, 0, 0, 0, p); }
 const inst = (geo, mat, list, cast = true) => { const m = new T.InstancedMesh(geo, mat, list.length), o = new T.Object3D(), c = new T.Color(); list.forEach((it, i) => { o.position.copy(it.p); o.scale.set(...(it.s || [1, 1, 1])); if (it.q) o.quaternion.copy(it.q); else o.rotation.set(...(it.r || [0, 0, 0])); o.updateMatrix(); m.setMatrixAt(i, o.matrix); if (it.c !== undefined) m.setColorAt(i, c.setHex(it.c)); }); m.castShadow = cast; m.receiveShadow = true; S.add(m); return m; };
 
 /* ---------- đất, sân ---------- */
 const grassT = cv(512, 512, (g, w, h) => { g.fillStyle = "#56672f"; g.fillRect(0, 0, w, h); for (let i = 0; i < 9000; i++) { const x = rnd() * w, y = rnd() * h; g.strokeStyle = "hsl(" + (70 + rnd() * 30) + ",40%," + (20 + rnd() * 30) + "%)"; g.beginPath(); g.moveTo(x, y); g.lineTo(x + rnd() * 6 - 3, y - 3 - rnd() * 8); g.stroke(); } }, 40, 40);
 mesh(new T.PlaneGeometry(260, 260), M({ map: grassT, roughness: 1 }), 0, -0.02, 0).rotation.x = -Math.PI / 2;
-mesh(new T.PlaneGeometry(26, 44), yardM, 0, 0.01, 0).rotation.x = -Math.PI / 2;
+mesh(new T.PlaneGeometry(26, 46), yardM, 0, 0.01, -1).rotation.x = -Math.PI / 2;
 bx(3.2, 0.04, 17, stone, 0, 0.02, 12.5); // đường thần đạo
 for (const x of [-1.75, 1.75]) bx(0.3, 0.1, 17, stone, x, 0.05, 12.5);
 
 /* ---------- mái ngói mũi hài, đầu đao cong ---------- */
 const tileShape = new T.Shape(); tileShape.moveTo(-0.1, 0.11); tileShape.lineTo(0.1, 0.11); tileShape.lineTo(0.1, -0.05); tileShape.quadraticCurveTo(0.07, -0.13, 0, -0.16); tileShape.quadraticCurveTo(-0.07, -0.13, -0.1, -0.05); tileShape.closePath();
-const tileG = new T.ExtrudeGeometry(tileShape, { depth: 0.028, bevelEnabled: true, bevelSize: 0.008, bevelThickness: 0.008, bevelSegments: 1, curveSegments: 4 });
-const tileM = M({ map: stoneT, color: 0xffffff, roughness: 0.78 });
+const tileG = NHE ? new T.ShapeGeometry(tileShape, 2).scale(1.3, 1.3, 1) : new T.ExtrudeGeometry(tileShape, { depth: 0.028, bevelEnabled: true, bevelSize: 0.008, bevelThickness: 0.008, bevelSegments: 1, curveSegments: 4 });
+const tileM = M({ map: stoneT, color: 0xffffff, roughness: 0.78, side: NHE ? T.DoubleSide : T.FrontSide });
 const tileCols = [0x9c4a2e, 0x8a3e28, 0xa85634, 0x7d3a28, 0x934a33, 0x6f3a2c, 0xa0603c];
 function roof(cx, cz, y0, ridgeHalf, eaveHalf, depthHalf, H, lift) {
   const curve = (v) => y0 + H * Math.pow(1 - v, 1.45);
@@ -98,9 +101,9 @@ function roof(cx, cz, y0, ridgeHalf, eaveHalf, depthHalf, H, lift) {
     for (let j = 0; j <= NV; j++) for (let i = 0; i <= NU; i++) { const p = f((i / NU) * 2 - 1, j / NV); pos.push(p.x, p.y - 0.06, p.z); }
     for (let j = 0; j < NV; j++) for (let i = 0; i < NU; i++) { const a = j * (NU + 1) + i, b = a + NU + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
     const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); mesh(g, under);
-    const rows = Math.ceil(Math.hypot(depthHalf, H) / 0.14);
+    const rows = Math.ceil(Math.hypot(depthHalf, H) / (NHE ? 0.19 : 0.14));
     for (let j = 0; j <= rows; j++) {
-      const v = 0.02 + (j / rows) * 0.98, w = f(-1, v).distanceTo(f(1, v)), n = Math.max(1, Math.round(w / 0.2));
+      const v = 0.02 + (j / rows) * 0.98, w = f(-1, v).distanceTo(f(1, v)), n = Math.max(1, Math.round(w / (NHE ? 0.27 : 0.2)));
       for (let i = 0; i < n; i++) {
         const u = -1 + ((i + 0.5 + (j % 2) * 0.5) / n) * 2; if (u > 1) continue;
         const p = f(u, v), tu = f(Math.min(1, u + 0.01), v).sub(f(Math.max(-1, u - 0.01), v)).normalize(), tv = f(u, Math.min(1, v + 0.01)).sub(f(u, Math.max(0, v - 0.01))).normalize();
@@ -111,7 +114,7 @@ function roof(cx, cz, y0, ridgeHalf, eaveHalf, depthHalf, H, lift) {
       }
     }
   }
-  inst(tileG, tileM, tiles);
+  inst(tileG, tileM, tiles, !NHE);
   const top = y0 + H;
   // bờ nóc
   bx(ridgeHalf * 2 + 0.2, 0.34, 0.26, darkLime, cx, top + 0.12, cz); bx(ridgeHalf * 2 + 0.4, 0.08, 0.34, lime, cx, top + 0.32, cz); bx(ridgeHalf * 2 + 0.3, 0.06, 0.32, lime, cx, top - 0.02, cz);
@@ -130,17 +133,11 @@ function roof(cx, cz, y0, ridgeHalf, eaveHalf, depthHalf, H, lift) {
   }
   return top;
 }
-function dragon(cx, y, z, dir, len) { // rồng chầu: thân uốn, vây lưng, đầu có sừng
-  const x = (t) => cx + dir * len * t, pts = [];
-  for (let k = 0; k <= 12; k++) { const t = k / 12; pts.push([x(1 - t), y + 0.2 + Math.abs(Math.sin(t * Math.PI * 2.5)) * 0.34 * (0.45 + t * 0.55) + (t > 0.86 ? (t - 0.86) * 2.6 : 0), z]); }
-  tube(pts, 0.035, 0.14, mossStone, S, 90);
-  const c = new T.CatmullRomCurve3(pts.map((a) => V3(...a)));
-  for (let i = 1; i < 34; i++) { const p = c.getPointAt(i / 36), r = 0.035 + 0.105 * (i / 36); const f = mesh(new T.ConeGeometry(r * 0.55, r * 1.7, 4), mossStone, p.x, p.y + r * 1.4, p.z); f.rotation.z = dir * 0.45; }
-  const h = V3(...pts[12]);
-  mesh(ball(0.19), mossStone, h.x - dir * 0.04, h.y + 0.05, z).scale.set(1.25, 0.95, 0.85);
-  mesh(rb(0.3, 0.09, 0.17), mossStone, h.x - dir * 0.24, h.y + 0.07, z).rotation.z = -dir * 0.15; mesh(rb(0.24, 0.05, 0.15), mossStone, h.x - dir * 0.21, h.y - 0.08, z).rotation.z = dir * 0.3;
-  for (const s of [-1, 1]) { tube([[h.x, h.y + 0.17, z + s * 0.08], [h.x + dir * 0.18, h.y + 0.34, z + s * 0.12], [h.x + dir * 0.36, h.y + 0.36, z + s * 0.14]], 0.035, 0.006, mossStone, S, 10, 6); tube([[h.x - dir * 0.3, h.y + 0.08, z + s * 0.08], [h.x - dir * 0.5, h.y + 0.2, z + s * 0.2], [h.x - dir * 0.44, h.y + 0.38, z + s * 0.26]], 0.018, 0.004, mossStone, S, 12, 5); mesh(ball(0.045), lime, h.x - dir * 0.14, h.y + 0.13, z + s * 0.13); }
-  for (const t of [0.22, 0.6]) for (const s of [-1, 1]) { const p = c.getPointAt(t); tube([[p.x, p.y, z + s * 0.08], [p.x - dir * 0.12, p.y - 0.14, z + s * 0.2], [p.x + dir * 0.02, y + 0.14, z + s * 0.2]], 0.05, 0.025, mossStone, S, 10, 6); }
+const stoneRong = M({ map: stoneT, color: 0xc9bfa6, bumpMap: stoneT, bumpScale: 2, roughness: 0.82 });
+const rong = makeDragon({ mesh, rnd, mat: stoneRong, eyeMat: M({ color: 0xf1ead8, roughness: 0.4 }), pearlMat: M({ color: 0xc8202a, roughness: 0.25, metalness: 0.2 }) });
+function dragon(cx, y, z, dir, len) { // lưỡng long chầu nguyệt
+  const at = (t, h) => [cx + dir * len * t, y + h, z];
+  rong({ path: [at(0, 0.62), at(0.1, 0.28), at(0.24, 0.62), at(0.4, 0.2), at(0.56, 0.66), at(0.72, 0.22), at(0.84, 0.45), at(0.9, 0.78)], r: 0.14, headDir: [dir, 0.1, 0], headScale: 0.7, legs: [0.4, 0.72], parent: S });
 }
 function moon(x, y, z) { mesh(cyl(0.34, 0.34, 0.14, 40), lacq, x, y, z).rotation.x = Math.PI / 2; mesh(new T.TorusGeometry(0.35, 0.05, 10, 40), gold, x, y, z); for (let i = -5; i <= 5; i++) { const a = Math.PI / 2 + i * 0.36, r = 0.44; tube([[x + Math.cos(a) * r, y + Math.sin(a) * r, z], [x + Math.cos(a + 0.12) * (r + 0.14), y + Math.sin(a + 0.12) * (r + 0.14), z], [x + Math.cos(a) * (r + 0.3), y + Math.sin(a) * (r + 0.3), z]], 0.05, 0.004, gold, S, 12, 6); } bx(0.6, 0.2, 0.3, darkLime, x, y - 0.45, z); }
 
@@ -154,20 +151,20 @@ function door(x, y, z, w, h, ry = 0) { const g = new T.Group(); g.position.set(x
   for (let i = 0; i < 6; i++) bx(0.028, h * 0.44, 0.035, wood, -w * 0.4 + (w * 0.8 * i) / 5, h * 0.71, 0.056, g);
   for (let i = 0; i < 7; i++) bx(w * 0.8, 0.028, 0.03, wood, 0, h * 0.5 + (h * 0.42 * i) / 6, 0.056, g);
 }
-function hall({ z, floor, hw, hd, H, roofH, bays, open }) {
+function hall({ z, floor, hw, hd, H, roofH, bays, open, mo }) {
   // nền đá bó vỉa
   bx(hw * 2 + 1.4, floor, hd * 2 + 1.4, brickM, 0, floor / 2, z); bx(hw * 2 + 1.6, 0.14, hd * 2 + 1.6, stone, 0, floor, z);
   const fl = floor + 0.07, bw = (hw * 2) / bays;
-  for (let i = 0; i <= bays; i++) { const x = -hw + i * bw; column(x, fl, z + hd, H); column(x, fl, z + hd - 1.1, H); column(x, fl, z - hd, H); }
+  for (let i = 0; i <= bays; i++) { const x = -hw + i * bw; column(x, fl, z + hd, H); column(x, fl, z + hd - 1.1, H); column(x, fl, z - hd, H); if (hd > 3) column(x, fl, z - 0.2, H); }
   // tường hồi và tường hậu
-  for (const s of [-1, 1]) { bx(0.35, H + 0.3, hd * 2, brickM, s * (hw + 0.02), fl + H / 2 + 0.15, z); const w = new T.Group(); w.position.set(s * (hw + 0.21), fl + H * 0.55, z); w.rotation.y = s * Math.PI / 2; S.add(w); mesh(new T.TorusGeometry(0.55, 0.08, 10, 40), lime, 0, 0, 0, w); mesh(new T.CircleGeometry(0.55, 40), M({ color: 0x1c100a }), 0, 0, -0.01, w); for (const a of [0, 1, 2, 3]) bx(1.05, 0.07, 0.05, lime, 0, 0, 0.02, w).rotation.z = (a * Math.PI) / 4; }
-  if (!open) bx(hw * 2, H + 0.3, 0.3, brickM, 0, fl + H / 2 + 0.15, z - hd - 0.05);
+  for (const s of [-1, 1]) { bx(0.3, H + 0.3, hd * 2 + 0.5, brickM, s * (hw + 0.48), fl + H / 2 + 0.15, z); const w = new T.Group(); w.position.set(s * (hw + 0.65), fl + H * 0.55, z); w.rotation.y = s * Math.PI / 2; S.add(w); mesh(new T.TorusGeometry(0.55, 0.08, 10, 40), lime, 0, 0, 0, w); mesh(new T.CircleGeometry(0.55, 40), M({ color: 0x1c100a }), 0, 0, -0.01, w); for (const a of [0, 1, 2, 3]) bx(1.05, 0.07, 0.05, lime, 0, 0, 0.02, w).rotation.z = (a * Math.PI) / 4; }
+  if (!open) bx(hw * 2 + 1.2, H + 0.3, 0.3, brickM, 0, fl + H / 2 + 0.15, z - hd - 0.5);
   // cửa bức bàn: gian giữa mở
   const dz = z + hd - 1.1, mid = (bays - 1) / 2;
   for (let i = 0; i < bays; i++) {
     const x0 = -hw + i * bw, n = 4, pw = (bw - 0.4) / n;
     for (let k = 0; k < n; k++) {
-      if (i === mid) { if (k === 0 || k === 3) door(x0 + 0.2 + (k === 0 ? 0 : bw - 0.4), fl, dz - pw / 2, pw, H - 0.45, k === 0 ? Math.PI / 2 : -Math.PI / 2); }
+      if (mo.includes(i)) { if (k === 0 || k === 3) door(x0 + 0.2 + (k === 0 ? 0 : bw - 0.4), fl, dz - pw / 2, pw, H - 0.45, k === 0 ? Math.PI / 2 : -Math.PI / 2); }
       else door(x0 + 0.2 + pw * (k + 0.5), fl, dz, pw - 0.015, H - 0.45);
     }
     bx(bw - 0.2, 0.16, 0.16, wood, x0 + bw / 2, fl + H - 0.28, dz);
@@ -181,13 +178,30 @@ function hall({ z, floor, hw, hd, H, roofH, bays, open }) {
   dragon(-hw + 0.6, top + 0.3, z, 1, hw - 1.3); dragon(hw - 0.6, top + 0.3, z, -1, hw - 1.3); moon(0, top + 0.95, z);
   return fl;
 }
-const HALLS = [{ z: 0, floor: 0.6, hw: 8, hd: 2.6, H: 2.7, roofH: 2.3, bays: 5, open: true }, { z: -8.2, floor: 1.15, hw: 6.6, hd: 2.3, H: 2.9, roofH: 2.3, bays: 5, open: true }, { z: -15.8, floor: 1.7, hw: 5.2, hd: 2.4, H: 3.1, roofH: 2.5, bays: 3 }];
+const HALLS = [{ z: 1.6, floor: 0.6, hw: 9.2, hd: 4.2, H: 2.8, roofH: 2.7, bays: 5, open: true, mo: [1, 2, 3] }, { z: -8.2, floor: 1.15, hw: 7.8, hd: 2.8, H: 2.95, roofH: 2.4, bays: 5, open: true, mo: [1, 2, 3] }, { z: -17, floor: 1.7, hw: 6.4, hd: 3, H: 3.15, roofH: 2.6, bays: 3, mo: [0, 1, 2] }];
 for (const h of HALLS) hall(h);
-// bậc thềm lên ba cấp, rồng đá hai bên
-function steps(z, y0, y1, w) { const n = Math.ceil((y1 - y0) / 0.15); for (let i = 0; i < n; i++) bx(w, ((y1 - y0) / n) * (i + 1), 0.34, stone, 0, y0 + ((y1 - y0) / n) * (i + 1) / 2, z + (n - 1 - i) * 0.32);
-  for (const s of [-1, 1]) { const x = s * (w / 2 + 0.28), L = n * 0.32; const pts = [[x, y1 + 0.3, z - 0.1], [x + s * 0.03, y0 + (y1 - y0) * 0.75 + 0.42, z + L * 0.3], [x, y0 + (y1 - y0) * 0.45 + 0.2, z + L * 0.55], [x, y0 + 0.38, z + L * 0.8], [x, y0 + 0.62, z + L + 0.12]]; tube(pts, 0.2, 0.15, mossStone, S, 48); mesh(ball(0.24), mossStone, x, y0 + 0.66, z + L + 0.16).scale.z = 1.25; bx(0.3, 0.1, 0.24, mossStone, x, y0 + 0.6, z + L + 0.44); for (const t of [-1, 1]) { tube([[x + t * 0.12, y0 + 0.82, z + L + 0.1], [x + t * 0.2, y0 + 1.06, z + L - 0.12]], 0.045, 0.008, mossStone, S, 8, 6); mesh(ball(0.055), lime, x + t * 0.14, y0 + 0.74, z + L + 0.36); } for (let k = 1; k < 12; k++) { const c = new T.CatmullRomCurve3(pts.map((a) => V3(...a))).getPointAt(k / 12); mesh(new T.ConeGeometry(0.08, 0.2, 4), mossStone, c.x, c.y + 0.22, c.z).rotation.x = -0.6; } } }
-steps(3.5, 0, 0.67, 3.4); steps(-5.2, 0.67, 1.22, 2.6); steps(-12.4, 1.22, 1.77, 2.4);
-bx(2.6, 0.67, 1.2, stone, 0, 0.335, -3.85); bx(2.4, 1.22, 1.6, stone, 0, 0.61, -11.95);
+// bậc thềm giữa (rồng đá) và hai lối bên
+function steps(z, y0, y1, w, x = 0, rongDa = true) {
+  const n = Math.ceil((y1 - y0) / 0.14), rise = (y1 - y0) / n;
+  for (let i = 0; i < n; i++) bx(w, rise * (i + 1), 0.34, stone, x, y0 + (rise * (i + 1)) / 2, z + (n - 1 - i) * 0.32);
+  if (!rongDa) return;
+  const L = n * 0.32, H = y1 - y0;
+  for (const s of [-1, 1]) {
+    const px = x + s * (w / 2 + 0.28);
+    // bệ đá liền khối đỡ thân rồng
+    const sh = new T.Shape(); sh.moveTo(-0.45, 0); sh.lineTo(-0.45, H + 0.16); sh.lineTo(0.05, H + 0.16); sh.lineTo(L, 0.24); sh.lineTo(L + 0.62, 0.24); sh.lineTo(L + 0.62, 0);
+    const wedge = mesh(new T.ExtrudeGeometry(sh, { depth: 0.44, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 2 }), stone, px + 0.22, y0, z - 0.17); wedge.rotation.y = -Math.PI / 2;
+    const at = (t, up) => [px, y0 + H + 0.16 - (H - 0.08) * t + up, z - 0.17 + 0.05 + (L - 0.05) * t];
+    rong({ path: [[px, y0 + H + 0.3, z - 0.55], at(0.05, 0.2), at(0.25, 0.12), at(0.45, 0.28), at(0.65, 0.14), at(0.84, 0.3), [px, y0 + 0.55, z + L - 0.1], [px, y0 + 0.98, z + L + 0.08]], r: 0.135, headDir: [s * 0.14, 0.12, 1], headScale: 0.84, legs: [0.36, 0.7], parent: S });
+  }
+}
+// thềm trước tiền đường
+steps(6.68, 0, 0.67, 3.0); for (const x of [-3.68, 3.68]) steps(6.68, 0, 0.67, 2.2, x, false);
+// sân trong giữa các toà và bậc lên cấp trên
+bx(12.4, 0.67, 1.7, stone, 0, 0.335, -3.95); bx(12.4, 1.22, 1.9, stone, 0, 0.61, -12.55);
+steps(-4.53, 0.67, 1.22, 2.6); for (const x of [-3.5, 3.5]) steps(-4.53, 0.67, 1.22, 2.0, x, false);
+steps(-13.13, 1.22, 1.77, 2.6); for (const x of [-3.5, 3.5]) steps(-13.13, 1.22, 1.77, 2.0, x, false);
+
 /* ---------- cổng, tường bao, bình phong ---------- */
 function pillar(x, z, h, w) { bx(w + 0.3, 0.5, w + 0.3, stone, x, 0.25, z); bx(w, h, w, wallM, x, h / 2 + 0.4, z); for (const y of [0.7, h - 0.2, h + 0.4]) bx(w + 0.16, 0.14, w + 0.16, lime, x, y, z); bx(w + 0.06, 0.5, w + 0.06, darkLime, x, h + 0.75, z); bx(w + 0.24, 0.1, w + 0.24, lime, x, h + 1.05, z);
   // đỉnh trụ: đế sen và búp sen
@@ -198,7 +212,7 @@ function couplet(text, x, y, z, w, h) { mesh(rb(w + 0.08, h + 0.08, 0.06), stone
 function smallRoof(x, z, y, hw, hd) { roof(x, z, y, hw * 0.6, hw, hd, 0.75, 0.35); }
 function wallSeg(x0, z0, x1, z1) { const L = Math.hypot(x1 - x0, z1 - z0), a = -Math.atan2(z1 - z0, x1 - x0), x = (x0 + x1) / 2, z = (z0 + z1) / 2; bx(L, 1.5, 0.3, wallM, x, 0.75, z).rotation.y = a; bx(L, 0.3, 0.36, brickM, x, 0.15, z).rotation.y = a; bx(L, 0.16, 0.5, darkLime, x, 1.58, z).rotation.y = a; bx(L, 0.1, 0.3, lime, x, 1.71, z).rotation.y = a; const n = Math.floor(L / 3.2); for (let i = 1; i < n; i++) { const t = i / n; bx(0.46, 1.9, 0.46, wallM, x0 + (x1 - x0) * t, 0.95, z0 + (z1 - z0) * t); mesh(lathe([[0, 0], [0.3, 0], [0.34, 0.1], [0.1, 0.3], [0, 0.4]], 16), darkLime, x0 + (x1 - x0) * t, 1.9, z0 + (z1 - z0) * t); } }
 const GZ = 21.5;
-wallSeg(-13, GZ, -5.6, GZ); wallSeg(5.6, GZ, 13, GZ); wallSeg(-13, -21, -13, GZ); wallSeg(13, -21, 13, GZ); wallSeg(-13, -21, 13, -21);
+wallSeg(-13, GZ, -5.6, GZ); wallSeg(5.6, GZ, 13, GZ); wallSeg(-13, -23.5, -13, GZ); wallSeg(13, -23.5, 13, GZ); wallSeg(-13, -23.5, 13, -23.5);
 function gate() {
   for (const s of [-1, 1]) {
     pillar(s * 2.25, GZ, 4.2, 0.95); pillar(s * 5.2, GZ, 2.9, 0.75);
@@ -232,16 +246,16 @@ function urn(x, z) {
   inst(cyl(0.012, 0.012, 0.66, 6), M({ color: 0x8c5326, roughness: 0.9 }), st); inst(ball(0.022), M({ color: 0xff5a14, emissive: 0xff4a08, emissiveIntensity: 5 }), st.map((o) => ({ p: V3(o.p.x + Math.sin(o.r[2]) * -0.33, o.p.y + 0.33, o.p.z + Math.sin(o.r[0]) * 0.33) })), false);
   smokeSrc.push(V3(x, 2.5, z));
 }
-urn(0, 9);
+urn(0, 11.2);
 function stele(x, z, ry) { const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = ry; S.add(g); bx(1.7, 0.2, 0.9, stone, 0, 0.1, 0, g); mesh(ball(0.6), mossStone, 0, 0.42, 0, g).scale.set(1.15, 0.5, 0.75); mesh(ball(0.2), mossStone, 0, 0.5, 0.56, g).scale.set(0.9, 0.8, 1.4); bx(1.1, 1.6, 0.22, stone, 0, 1.45, 0, g); mesh(cyl(0.55, 0.55, 0.22, 32, 1), stone, 0, 2.25, 0, g).rotation.x = Math.PI / 2;
   const t = cv(512, 768, (c, w, h) => { c.fillStyle = "#77736a"; c.fillRect(0, 0, w, h); speck(c, w, h, 3000, 0.25); c.strokeStyle = "#3b372f"; c.lineWidth = 10; c.strokeRect(20, 20, w - 40, h - 40); c.fillStyle = "#2c2821"; c.textAlign = "center"; c.font = "90px Tho, serif"; c.fillText("功德", w / 2, 120); c.font = "30px Tho, serif"; for (let i = 0; i < 9; i++) for (let j = 0; j < 14; j++) c.fillText("祖德流芳千載盛兒孫積善萬年榮"[(rnd() * 14) | 0], 70 + i * 47, 210 + j * 37); });
   mesh(new T.PlaneGeometry(0.95, 1.45), M({ map: t, roughness: 0.8 }), 0, 1.45, 0.115, g); }
 function burner(x, z) { bx(1.5, 0.3, 1.5, stone, x, 0.15, z); bx(1.15, 1.2, 1.15, brickM, x, 0.9, z); bx(0.55, 0.6, 1.18, M({ color: 0x0d0604 }), x, 0.72, z); mesh(ball(0.16), M({ color: 0xff7a20, emissive: 0xff5a08, emissiveIntensity: 3 }), x, 0.5, z + 0.45).scale.y = 0.5; bx(1.35, 0.12, 1.35, lime, x, 1.56, z); roof(x, z, 1.65, 0.2, 0.85, 0.85, 0.7, 0.3); mesh(lathe([[0, 0], [0.14, 0], [0.18, 0.12], [0.06, 0.24], [0.1, 0.32], [0, 0.44]], 16), mossStone, x, 2.4, z); }
 function lantern(x, z) { bx(0.55, 0.2, 0.55, stone, x, 0.1, z); mesh(cyl(0.12, 0.17, 0.9, 8), mossStone, x, 0.65, z); bx(0.5, 0.1, 0.5, stone, x, 1.15, z); bx(0.34, 0.36, 0.34, M({ color: 0xffe2a8, emissive: 0xffb050, emissiveIntensity: 0.9 }), x, 1.38, z); for (const a of [-1, 1]) for (const b of [-1, 1]) bx(0.07, 0.4, 0.07, stone, x + a * 0.18, 1.38, z + b * 0.18); mesh(new T.ConeGeometry(0.48, 0.34, 4), mossStone, x, 1.76, z).rotation.y = Math.PI / 4; mesh(ball(0.09), mossStone, x, 1.97, z); }
-for (const s of [-1, 1]) for (const z of [6, 12.5]) lantern(s * 2.6, z);
+for (const s of [-1, 1]) for (const z of [9, 14.2]) lantern(s * 5.0, z);
 // chậu cây cảnh
 const bush = [];
-for (const s of [-1, 1]) for (const x of [3.6, 6, 8.4]) { const z = 4.6; mesh(lathe([[0, 0], [0.26, 0], [0.42, 0.22], [0.36, 0.46], [0.4, 0.52], [0, 0.48]], 24), M({ color: 0x2f4a6b, roughness: 0.2 }), s * x, 0, z); tube([[s * x, 0.45, z], [s * x + 0.14, 0.75, z], [s * x - 0.08, 1.0, z], [s * x, 1.2, z]], 0.07, 0.025, wood, S, 16, 6); for (const [dx, y, r] of [[0.22, 0.8, 0.22], [-0.24, 1.02, 0.2], [0, 1.28, 0.25]]) for (let i = 0; i < 150; i++) { const a = rnd() * 6.28, q = Math.sqrt(rnd()) * r; bush.push({ p: V3(s * x + dx + Math.cos(a) * q, y + (rnd() - 0.5) * 0.1 + (r - q) * 0.25, z + Math.sin(a) * q), r: [rnd() * 0.8 - 0.4, rnd() * 6, 0], c: [0x3d6b28, 0x4d7d2e, 0x345c22][(rnd() * 3) | 0] }); } }
+for (const s of [-1, 1]) for (const x of [5.6, 7.4, 9.2]) { const z = 7.6; mesh(lathe([[0, 0], [0.26, 0], [0.42, 0.22], [0.36, 0.46], [0.4, 0.52], [0, 0.48]], 24), M({ color: 0x2f4a6b, roughness: 0.2 }), s * x, 0, z); tube([[s * x, 0.45, z], [s * x + 0.14, 0.75, z], [s * x - 0.08, 1.0, z], [s * x, 1.2, z]], 0.07, 0.025, wood, S, 16, 6); for (const [dx, y, r] of [[0.22, 0.8, 0.22], [-0.24, 1.02, 0.2], [0, 1.28, 0.25]]) for (let i = 0; i < 150; i++) { const a = rnd() * 6.28, q = Math.sqrt(rnd()) * r; bush.push({ p: V3(s * x + dx + Math.cos(a) * q, y + (rnd() - 0.5) * 0.1 + (r - q) * 0.25, z + Math.sin(a) * q), r: [rnd() * 0.8 - 0.4, rnd() * 6, 0], c: [0x3d6b28, 0x4d7d2e, 0x345c22][(rnd() * 3) | 0] }); } }
 /* ---------- cây cau, cây đại, luỹ tre ---------- */
 function leafGeo(len, wid, droop) { const g = new T.PlaneGeometry(wid, len, 2, 8); g.translate(0, len / 2, 0); const P = g.attributes.position; for (let i = 0; i < P.count; i++) { const t = P.getY(i) / len; P.setX(i, P.getX(i) * Math.sin(Math.PI * (0.06 + t * 0.92))); P.setZ(i, -droop * t * t * len - Math.abs(P.getX(i)) * 0.35); } g.computeVertexNormals(); return g; }
 const leafM = M({ color: 0xffffff, roughness: 0.65, side: T.DoubleSide });
@@ -264,23 +278,23 @@ function frangipani(x, z) {
       for (let f = 0; f < 6; f++) { const o = e.clone().add(V3(rnd() * 0.3 - 0.15, 0.2 + rnd() * 0.12, rnd() * 0.3 - 0.15)); for (let k = 0; k < 5; k++) petals5.push({ p: o, r: [-1.25, k * 1.2566, 0], c: 0xfdf6e4 }); mesh(ball(0.022), M({ color: 0xf2c53a, emissive: 0x3a2800 }), o.x, o.y + 0.012, o.z); } } };
   branch(V3(x, 0, z), V3(0.05, 1, 0).normalize(), 1.2, 0.26, 2);
 }
-frangipani(-7.6, 9.5); frangipani(7.8, 14.5);
+frangipani(-10, 10); frangipani(8.6, 15);
 burner(9.6, 9.5);
 const lettered = () => { stele(-9.2, 13.5, Math.PI / 2.4); screen(16.6); gate(); };
 inst(new T.PlaneGeometry(0.09, 0.06), leafM, bush);
 // luỹ tre, cây làng phía sau
 const clumps = [];
-for (let i = 0; i < 75; i++) { const side = i % 3, x = side === 0 ? -15 - rnd() * 14 : side === 1 ? 15 + rnd() * 14 : rnd() * 46 - 23, z = side === 2 ? -24 - rnd() * 14 : rnd() * 52 - 24, h = 3 + rnd() * 4.5;
+for (let i = 0; i < 75; i++) { const side = i % 3, x = side === 0 ? -15 - rnd() * 14 : side === 1 ? 15 + rnd() * 14 : rnd() * 46 - 23, z = side === 2 ? -27 - rnd() * 14 : rnd() * 52 - 24, h = 3 + rnd() * 4.5;
   if (side === 1 && z < 14) continue; // chừa tầm nhìn bên hông cho điểm "Ba cấp nhà"
   tube([[x, 0, z], [x + rnd() - 0.5, h * 0.6, z + rnd() - 0.5]], 0.16, 0.06, wood, S, 4, 5);
-  for (let k = 0; k < 300; k++) { const a = rnd() * 6.28, b = Math.acos(rnd() * 2 - 1), r = Math.cbrt(rnd()) * (1.3 + h * 0.18); clumps.push({ p: V3(x + Math.sin(b) * Math.cos(a) * r, h * 0.72 + Math.cos(b) * r * 0.8, z + Math.sin(b) * Math.sin(a) * r), r: [rnd() * 3, rnd() * 3, rnd() * 3], c: [0x2f5220, 0x416a28, 0x56802f, 0x2a481c][(rnd() * 4) | 0] }); } }
-inst(new T.PlaneGeometry(0.34, 0.16), leafM, clumps);
+  for (let k = 0; k < (NHE ? 90 : 300); k++) { const a = rnd() * 6.28, b = Math.acos(rnd() * 2 - 1), r = Math.cbrt(rnd()) * (1.3 + h * 0.18); clumps.push({ p: V3(x + Math.sin(b) * Math.cos(a) * r, h * 0.72 + Math.cos(b) * r * 0.8, z + Math.sin(b) * Math.sin(a) * r), r: [rnd() * 3, rnd() * 3, rnd() * 3], c: [0x2f5220, 0x416a28, 0x56802f, 0x2a481c][(rnd() * 4) | 0] }); } }
+inst(new T.PlaneGeometry(0.34, 0.16).scale(NHE ? 1.8 : 1, NHE ? 1.8 : 1, 1), leafM, clumps, !NHE);
 inst(leafGeo(0.55, 0.11, 0.25), leafM, leaflets);
 inst(leafGeo(0.1, 0.065, -0.25), M({ color: 0xffffff, roughness: 0.5, side: T.DoubleSide, emissive: 0x2a281c }), petals5, false);
 
 /* ---------- hồ bán nguyệt ---------- */
 { const Z = GZ + 3.2, Rr = 7.5;
-  const water = new Reflector(new T.CircleGeometry(Rr, 64, Math.PI, Math.PI), { textureWidth: 1024, textureHeight: 1024, color: 0x50685c });
+  const water = NHE ? new T.Mesh(new T.CircleGeometry(Rr, 48, Math.PI, Math.PI), M({ color: 0x1f3b33, roughness: 0.05, metalness: 0.6 })) : new Reflector(new T.CircleGeometry(Rr, 64, Math.PI, Math.PI), { textureWidth: 512, textureHeight: 512, color: 0x50685c });
   water.rotation.x = -Math.PI / 2; water.position.set(0, 0.04, Z); S.add(water);
   const rim = []; for (let i = 0; i <= 64; i++) { const a = (i / 64) * Math.PI; rim.push([Math.cos(a) * Rr, 0.14, Z + Math.sin(a) * Rr]); }
   tube(rim, 0.22, 0.22, stone, S, 120); bx(Rr * 2 + 0.4, 0.32, 0.4, stone, 0, 0.14, Z);
@@ -294,22 +308,26 @@ const smokeT = cv(128, 128, (g) => { for (let i = 0; i < 26; i++) { const x = 34
 const puffs = Array.from({ length: 140 }, (_, i) => { const s = new T.Sprite(new T.SpriteMaterial({ map: smokeT, transparent: true, depthWrite: false, opacity: 0, color: 0xe6e2de })); S.add(s); return { s, a: (i / 140) * 6 }; });
 
 /* ---------- hậu kỳ, điểm dừng ---------- */
-const comp = new EffectComposer(R, new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, samples: 4 })); comp.setPixelRatio(R.getPixelRatio());
+const comp = NHE ? { render: () => R.render(S, C), setSize() {}, setPixelRatio() {}, addPass() {} } : new EffectComposer(R, new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, samples: 4 })); comp.setPixelRatio(R.getPixelRatio());
+if (!NHE) {
 comp.addPass(new RenderPass(S, C));
 comp.addPass(new UnrealBloomPass(new T.Vector2(512, 512), 0.18, 0.5, 0.96)); comp.addPass(new OutputPass());
+}
 // [mắt x,y,z, nhìn x,y,z, nửa rộng cần thấy]
 const STOPS = {
-  toancanh: [21, 19, 40, 0, 1.5, -1, 16],
+  toancanh: [23, 21, 43, 0, 1.5, -1, 16],
   cong: [0, 4.2, 37, 0, 3.4, 21, 6.4],
-  san: [0, 4.4, 15.4, 0, 2.6, 0, 9],
-  luhuong: [3.6, 3.2, 13.8, -0.2, 1.7, 8.5, 2.2],
-  tienduong: [0, 3.1, 9.2, 0, 2.5, -8, 5],
-  tdtrong: [0, 2.7, 3.6, 0, 1.75, -1.2, 2.6, 1.1],
-  chiengtrong: [1.2, 2.7, 0.8, 4.9, 1.65, -1.15, 1.7, 1.0],
-  trongchuong: [-1.2, 2.7, 0.8, -4.9, 1.65, -1.0, 1.7, 1.0],
-  trungduong: [0, 3.2, -5.6, 0, 2.55, -9.6, 2.2, 1.25],
-  haucung: [0, 3.55, -13.3, 0, 3.25, -17.8, 1.45, 1.15],
-  bacap: [27, 9, -5, 0, 2.6, -8, 13],
+  san: [0, 4.8, 18.8, 0, 2.6, 2, 9.5],
+  luhuong: [3.6, 3.2, 16, -0.2, 1.7, 10.7, 2.2],
+  tienduong: [0, 3.2, 11.5, 0, 2.4, -6, 5.5],
+  tdtrong: [0, 2.45, 4.1, 0, 1.6, -1, 2.8, 1.05],
+  chiengtrong: [2.7, 2.8, 1.8, 5.9, 1.7, -1.5, 1.7, 1.0],
+  trongchuong: [-2.7, 2.8, 1.8, -5.9, 1.7, -1.5, 1.7, 1.0],
+  trungduong: [0, 3.2, -5.6, 0, 2.55, -9.2, 2.2, 1.2],
+  haucung: [0, 3.55, -14.7, 0, 3.25, -19.3, 1.45, 1.1],
+  phan: [4.3, 3.1, 4.1, 8.2, 1.85, 1.1, 1.8, 1.0],
+  banda: [-3.6, 3.2, 20.2, -8.0, 0.6, 16.0, 2.0, 1.1],
+  bacap: [31, 11, -5, 0, 2.6, -8, 13],
 };
 let stop = "cong", yaw = 0, pitch = 0, first = true;
 const eye = V3(0, 0, 0), aim = V3(0, 0, 0), e2 = V3(0, 0, 0), a2 = V3(0, 0, 0);
@@ -339,9 +357,12 @@ function frame(ms) {
 }
 new FontFace("Tho", "url(" + HAN + ")").load().then((f) => document.fonts.add(f)).catch(() => {}).then(() => {
   // chữ Hán chỉ dựng sau khi phông đã nạp
-  lettered(); noiThat({ S, mesh, bx, cyl, lathe, ball, tube, rb, inst, wood, lacq, gold, bronze, M, V3 }); TT = tuongTac({ S, C, R, box, sun, hemi, skyMat, smokeT, sunDir }); window.NhaTho.ready = true; requestAnimationFrame(frame);
+  lettered(); noiThat({ S, mesh, bx, cyl, lathe, ball, tube, rb, inst, wood, lacq, gold, bronze, M, V3 }); gop(S, new Set()); R.shadowMap.needsUpdate = true; TT = tuongTac({ S, C, R, box, sun, hemi, skyMat, smokeT, sunDir }); window.NhaTho.ready = true; requestAnimationFrame(frame);
 });
 window.NhaTho = { view(v, jump) { if (!STOPS[v]) return; if (walk.on) { walk.set(false); first = true; } stop = v; yaw = pitch = 0; if (jump) first = true; if (TT) TT.stop(v); },
-  mode(m) { if (TT) TT.mode(m); },
+  mode(m) { if (TT) TT.mode(m); R.shadowMap.needsUpdate = true; },
+  muc: MUC,
+  cam(e, a) { walk.set(false); stop = "_"; STOPS._ = [...e, ...a, 0.1, 1]; first = true; },
+  get info() { R.info.autoReset = false; R.info.reset(); R.render(S, C); const i = { calls: R.info.render.calls, tris: R.info.render.triangles }; R.info.autoReset = true; return i; },
   walk(v) { walk.set(v, stop); px = null; if (!v) first = true; if (TT) TT.stop(null); },
   get pos() { return walk.pos; }, ready: false };

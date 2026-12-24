@@ -3,13 +3,13 @@ const R0 = 0.26, EYE = 1.65;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 export function floorAt(x, z) {
-  const ax = Math.abs(x);
-  if (ax <= 8.7 && z >= -3.3 && z <= 3.3) return 0.67;
-  if (ax <= 7.3 && z >= -11.2 && z <= -5.2) return 1.22;
-  if (ax <= 5.9 && z >= -18.9 && z <= -12.7) return 1.77;
-  if (ax <= 1.7 && z > 3.3 && z <= 4.95) return (0.67 * (4.95 - z)) / 1.65;
-  if (ax <= 1.3 && z > -5.2 && z < -3.3) return 0.67 + 0.55 * clamp((-3.9 - z) / 1.3, 0, 1);
-  if (ax <= 1.2 && z > -12.7 && z < -11.2) return 1.22 + 0.55 * clamp((-11.2 - z) / 1.4, 0, 1);
+  const ax = Math.abs(x), loi = (w, ben, wb) => ax <= w || Math.abs(ax - ben) <= wb; // bậc giữa hoặc hai bên
+  if (ax <= 9.9 && z >= -3.1 && z <= 6.5) return 0.67;
+  if (ax <= 8.5 && z >= -11.6 && z <= -4.7) return 1.22;
+  if (ax <= 7.1 && z >= -20.7 && z <= -13.3) return 1.77;
+  if (z > 6.5 && z < 8.1) return loi(1.5, 3.68, 1.1) ? (0.67 * (8.1 - z)) / 1.6 : 0;
+  if (ax <= 6.2 && z > -4.7 && z < -3.1) return loi(1.3, 3.5, 1.0) ? 0.67 + 0.55 * clamp((-3.3 - z) / 1.4, 0, 1) : 0.67;
+  if (ax <= 6.2 && z > -13.3 && z < -11.6) return loi(1.3, 3.5, 1.0) ? 1.22 + 0.55 * clamp((-11.7 - z) / 1.6, 0, 1) : 1.22;
   return 0;
 }
 
@@ -17,26 +17,27 @@ const rects = [], circles = [];
 const rect = (x0, x1, z0, z1) => rects.push([x0, x1, z0, z1]);
 const at = (x, z, w, d) => rect(x - w / 2, x + w / 2, z - d / 2, z + d / 2);
 const dot = (x, z, r) => circles.push([x, z, r]);
-// ba toà nhà: cột, cửa, tường
-for (const h of [{ z: 0, hw: 8, hd: 2.6, bays: 5, open: true }, { z: -8.2, hw: 6.6, hd: 2.3, bays: 5, open: true }, { z: -15.8, hw: 5.2, hd: 2.4, bays: 3 }]) {
-  const bw = (h.hw * 2) / h.bays, dz = h.z + h.hd - 1.1, gap = bw / 2 - 0.22;
-  for (let i = 0; i <= h.bays; i++) for (const zz of [h.z + h.hd, dz, h.z - h.hd]) dot(-h.hw + i * bw, zz, 0.22);
-  rect(-h.hw, -gap, dz - 0.08, dz + 0.08); rect(gap, h.hw, dz - 0.08, dz + 0.08);
-  for (const s of [-1, 1]) at(s * (h.hw + 0.02), h.z, 0.4, h.hd * 2);
-  if (!h.open) rect(-h.hw, h.hw, h.z - h.hd - 0.25, h.z - h.hd + 0.12);
+// ba toà nhà: cột, cửa đóng, tường
+for (const h of [{ z: 1.6, hw: 9.2, hd: 4.2, bays: 5, mo: [1, 2, 3] }, { z: -8.2, hw: 7.8, hd: 2.8, bays: 5, mo: [1, 2, 3] }, { z: -17, hw: 6.4, hd: 3, bays: 3, mo: [0, 1, 2], kin: true }]) {
+  const bw = (h.hw * 2) / h.bays, dz = h.z + h.hd - 1.1;
+  for (let i = 0; i <= h.bays; i++) for (const zz of [h.z + h.hd, dz, h.z - h.hd, ...(h.hd > 3 ? [h.z - 0.2] : [])]) dot(-h.hw + i * bw, zz, 0.22);
+  for (let i = 0; i < h.bays; i++) if (!h.mo.includes(i)) rect(-h.hw + i * bw, -h.hw + (i + 1) * bw, dz - 0.08, dz + 0.08);
+  for (const s of [-1, 1]) at(s * (h.hw + 0.48), h.z, 0.34, h.hd * 2 + 0.5);
+  if (h.kin) rect(-h.hw - 0.6, h.hw + 0.6, h.z - h.hd - 0.65, h.z - h.hd - 0.3);
 }
 // tường bao, cổng
 rect(-13, -1.75, 21.2, 21.8); rect(1.75, 13, 21.2, 21.8); dot(-2.25, 21.5, 0.6); dot(2.25, 21.5, 0.6);
 // sân
-dot(0, 9, 1.3); at(0, 16.6, 4.4, 0.9); dot(-9.2, 13.5, 1.0); dot(9.6, 9.5, 1.0); dot(-7.6, 9.5, 0.35); dot(7.8, 14.5, 0.35);
-for (const s of [-1, 1]) { dot(s * 2.6, 6, 0.35); dot(s * 2.6, 12.5, 0.35); for (const x of [3.6, 6, 8.4]) dot(s * x, 4.6, 0.42); dot(s * 11.3, 7, 0.25); dot(s * 10.6, 12, 0.25); dot(s * 11.6, 17.5, 0.25); }
+dot(0, 11.2, 1.3); at(0, 16.6, 4.4, 0.9); dot(-9.2, 13.5, 1.0); dot(9.6, 9.5, 1.0); dot(-10, 10, 0.35); dot(8.6, 15, 0.35);
+for (const s of [-1, 1]) { dot(s * 5, 9, 0.35); dot(s * 5, 14.2, 0.35); for (const x of [5.6, 7.4, 9.2]) dot(s * x, 7.6, 0.42); dot(s * 11.3, 7, 0.25); dot(s * 10.6, 12, 0.25); dot(s * 11.6, 17.5, 0.25); }
+dot(-8.2, 17.2, 1.35); dot(8.4, 18.2, 1.35); at(-7.4, 12, 2.2, 1.2); at(7.2, 12.4, 2.2, 1.2);
 // đồ trong nhà
-at(0, -1.0, 2.3, 0.85); at(0, 0.25, 2.05, 0.75);
-for (const s of [-1, 1]) { dot(s * 1.55, -0.9, 0.4); dot(s * 2.55, -2.0, 0.22); dot(s * 3.05, -2.0, 0.22); dot(s * 5.9, -0.6, 0.75); dot(s * 3.9, -1.6, 0.65); dot(s * 6.9, -1.35, 0.65); at(s * 4.6, -9.6, 1.7, 0.8); dot(s * 1.75, -9.2, 0.45); at(s * 2.6, -17.4, 0.95, 0.65); }
-at(0, -9.45, 3.6, 1.35); at(0, -17.55, 2.3, 1.5);
+at(0, -0.6, 2.3, 0.85);
+for (const s of [-1, 1]) { dot(s * 1.6, -0.5, 0.4); dot(s * 2.15, -2.15, 0.2); dot(s * 2.65, -2.15, 0.2); dot(s * 6.7, -1.45, 0.75); dot(s * 4.95, -1.8, 0.65); at(s * 8.72, 1.7, 0.4, 3.6); at(s * 7.2, 1.85, 2.3, 3.95); at(s * 6.2, -9.2, 1.7, 0.8); dot(s * 1.75, -8.8, 0.45); at(s * 3.0, -19.0, 0.95, 0.65); }
+at(0, -9.05, 3.6, 1.35); at(0, -19.05, 2.3, 1.5);
 
 export function blocked(x, z) {
-  if (x < -12.6 || x > 12.6 || z < -20.5 || z > 24.2) return true;
+  if (x < -12.6 || x > 12.6 || z < -23 || z > 24.2) return true;
   for (const [a, b, c, d] of rects) if (x > a - R0 && x < b + R0 && z > c - R0 && z < d + R0) return true;
   for (const [a, b, r] of circles) if ((x - a) ** 2 + (z - b) ** 2 < (r + R0) ** 2) return true;
   return false;
@@ -50,7 +51,7 @@ export function step(p, dx, dz) {
   }
 }
 
-const SPAWN = { luhuong: [0, 14], san: [0, 14], tienduong: [0, 6.2], tdtrong: [0, 2.3], chiengtrong: [2.6, 0.8], trongchuong: [-2.6, 0.8], trungduong: [0, -7.6], haucung: [0, -14.2] };
+const SPAWN = { luhuong: [0, 14.2], san: [0, 14.2], tienduong: [3.68, 9.5], tdtrong: [0, 2.6], chiengtrong: [3.4, 0.6], trongchuong: [-3.4, 0.6], phan: [4.4, 3.6], banda: [-5.6, 17], trungduong: [0, -6.2], haucung: [0, -15.4] };
 
 export function diBo({ C, box }) {
   const joy = document.getElementById("joy"), knob = joy.firstElementChild;
