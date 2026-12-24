@@ -12,6 +12,7 @@ import HAN from "./han2.woff2";
 import { noiThat } from "./noithat.js";
 import { tuongTac } from "./tuongtac.js";
 import { diBo } from "./dibo.js";
+import { makeKhung } from "./mai.js";
 import { makeDragon } from "./rong.js";
 import { gop } from "./gop.js";
 import { NHE, MUC } from "./muc.js";
@@ -90,17 +91,19 @@ for (const x of [-1.75, 1.75]) bx(0.3, 0.1, 17, stone, x, 0.05, 12.5);
 const tileShape = new T.Shape(); tileShape.moveTo(-0.1, 0.11); tileShape.lineTo(0.1, 0.11); tileShape.lineTo(0.1, -0.05); tileShape.quadraticCurveTo(0.07, -0.13, 0, -0.16); tileShape.quadraticCurveTo(-0.07, -0.13, -0.1, -0.05); tileShape.closePath();
 const tileG = NHE ? new T.ShapeGeometry(tileShape, 2).scale(1.3, 1.3, 1) : new T.ExtrudeGeometry(tileShape, { depth: 0.028, bevelEnabled: true, bevelSize: 0.008, bevelThickness: 0.008, bevelSegments: 1, curveSegments: 4 });
 const tileM = M({ map: stoneT, color: 0xffffff, roughness: 0.78, side: NHE ? T.DoubleSide : T.FrontSide });
+const lotT = cv(256, 256, (g, w, h) => { g.fillStyle = "#4a2414"; g.fillRect(0, 0, w, h); for (let j = 0; j < 6; j++) for (let i = 0; i < 6; i++) { const k = rnd(); g.fillStyle = "rgb(" + (132 + k * 36 | 0) + "," + (62 + k * 20 | 0) + "," + (38 + k * 12 | 0) + ")"; g.fillRect((i * w) / 6 + 2, (j * h) / 6 + 2, w / 6 - 4, h / 6 - 4); } });
+const lotM = M({ map: lotT, emissiveMap: lotT, emissive: 0x3a3a3a, roughness: 0.95, side: T.DoubleSide });
 const tileCols = [0x9c4a2e, 0x8a3e28, 0xa85634, 0x7d3a28, 0x934a33, 0x6f3a2c, 0xa0603c];
 function roof(cx, cz, y0, ridgeHalf, eaveHalf, depthHalf, H, lift) {
   const curve = (v) => y0 + H * Math.pow(1 - v, 1.45);
   const slope = (s) => (u, v) => V3(cx + u * (ridgeHalf + (eaveHalf - ridgeHalf) * v), curve(v) + lift * v * v * v * Math.pow(Math.abs(u), 5), cz + s * v * depthHalf);
   const end = (s) => (u, v) => V3(cx + s * (ridgeHalf + (eaveHalf - ridgeHalf) * v), curve(v) + lift * v * v * v * Math.pow(Math.abs(u), 5), cz - s * u * depthHalf * v);
-  const tiles = [], under = M({ color: 0x3a2014, roughness: 0.9, side: T.DoubleSide });
+  const tiles = [], under = lotM;
   for (const [f, flip, len] of [[slope(1), 1, ridgeHalf + eaveHalf], [slope(-1), -1, ridgeHalf + eaveHalf], [end(1), 1, depthHalf], [end(-1), -1, depthHalf]]) {
-    const NU = 48, NV = 20, pos = [], idx = [];
-    for (let j = 0; j <= NV; j++) for (let i = 0; i <= NU; i++) { const p = f((i / NU) * 2 - 1, j / NV); pos.push(p.x, p.y - 0.06, p.z); }
+    const NU = 48, NV = 20, pos = [], idx = [], uv = [];
+    for (let j = 0; j <= NV; j++) for (let i = 0; i <= NU; i++) { const p = f((i / NU) * 2 - 1, j / NV); pos.push(p.x, p.y - 0.06, p.z); uv.push(((i / NU) * len * 2) / 1.2, ((j / NV) * Math.hypot(depthHalf, H)) / 1.2); }
     for (let j = 0; j < NV; j++) for (let i = 0; i < NU; i++) { const a = j * (NU + 1) + i, b = a + NU + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
-    const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); mesh(g, under);
+    const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); mesh(g, under).castShadow = false;
     const rows = Math.ceil(Math.hypot(depthHalf, H) / (NHE ? 0.19 : 0.14));
     for (let j = 0; j <= rows; j++) {
       const v = 0.02 + (j / rows) * 0.98, w = f(-1, v).distanceTo(f(1, v)), n = Math.max(1, Math.round(w / (NHE ? 0.27 : 0.2)));
@@ -133,8 +136,11 @@ function roof(cx, cz, y0, ridgeHalf, eaveHalf, depthHalf, H, lift) {
   }
   return top;
 }
-const stoneRong = M({ map: stoneT, color: 0xc9bfa6, bumpMap: stoneT, bumpScale: 2, roughness: 0.82 });
-const rong = makeDragon({ mesh, rnd, mat: stoneRong, eyeMat: M({ color: 0xf1ead8, roughness: 0.4 }), pearlMat: M({ color: 0xc8202a, roughness: 0.25, metalness: 0.2 }) });
+const conT = cv(512, 512, (g, w, h) => { g.fillStyle = "#a3a29d"; g.fillRect(0, 0, w, h); speck(g, w, h, 6000, 0.16); });
+const beTong = M({ map: conT, bumpMap: conT, bumpScale: 1.2, roughness: 0.93 });
+const vayT = cv(512, 512, (g, w, h) => { g.fillStyle = "#777"; g.fillRect(0, 0, w, h); for (let j = -1; j <= 8; j++) for (let i = -1; i <= 8; i++) { const x = i * 64 + (j % 2) * 32, y = j * 64; const gr = g.createRadialGradient(x + 14, y + 32, 4, x + 14, y + 32, 46); gr.addColorStop(0, "#ddd"); gr.addColorStop(1, "#555"); g.fillStyle = gr; g.beginPath(); g.arc(x, y + 32, 40, -Math.PI / 2, Math.PI / 2); g.fill(); g.strokeStyle = "#222"; g.lineWidth = 5; g.stroke(); } }, 44, 3, false);
+const vay = M({ map: conT, bumpMap: vayT, bumpScale: 5, roughness: 0.93 });
+const rong = makeDragon({ mesh, rnd, mat: beTong, bodyMat: vay });
 function dragon(cx, y, z, dir, len) { // lưỡng long chầu nguyệt
   const at = (t, h) => [cx + dir * len * t, y + h, z];
   rong({ path: [at(0, 0.62), at(0.1, 0.28), at(0.24, 0.62), at(0.4, 0.2), at(0.56, 0.66), at(0.72, 0.22), at(0.84, 0.45), at(0.9, 0.78)], r: 0.14, headDir: [dir, 0.1, 0], headScale: 0.7, legs: [0.4, 0.72], parent: S });
@@ -142,7 +148,7 @@ function dragon(cx, y, z, dir, len) { // lưỡng long chầu nguyệt
 function moon(x, y, z) { mesh(cyl(0.34, 0.34, 0.14, 40), lacq, x, y, z).rotation.x = Math.PI / 2; mesh(new T.TorusGeometry(0.35, 0.05, 10, 40), gold, x, y, z); for (let i = -5; i <= 5; i++) { const a = Math.PI / 2 + i * 0.36, r = 0.44; tube([[x + Math.cos(a) * r, y + Math.sin(a) * r, z], [x + Math.cos(a + 0.12) * (r + 0.14), y + Math.sin(a + 0.12) * (r + 0.14), z], [x + Math.cos(a) * (r + 0.3), y + Math.sin(a) * (r + 0.3), z]], 0.05, 0.004, gold, S, 12, 6); } bx(0.6, 0.2, 0.3, darkLime, x, y - 0.45, z); }
 
 /* ---------- ba toà nhà ---------- */
-const column = (x, y, z, h) => { mesh(lathe([[0, 0], [0.33, 0], [0.34, 0.07], [0.27, 0.16], [0.22, 0.2], [0, 0.2]]), stone, x, y, z); mesh(lathe([[0, 0], [0.19, 0], [0.21, h * 0.35], [0.19, h * 0.75], [0.165, h], [0, h]], 32), wood, x, y + 0.2, z); bx(0.46, 0.12, 0.46, wood, x, y + h + 0.24, z); };
+const { column, khung, lim } = makeKhung({ S, mesh, bx, lathe, tube, inst, wood, stone, gold, lacq, relief, vine, lotus, gv });
 const bars = [];
 function door(x, y, z, w, h, ry = 0) { const g = new T.Group(); g.position.set(x, y, z); g.rotation.y = ry; S.add(g);
   bx(w, h, 0.07, wood, 0, h / 2, 0, g);
@@ -171,9 +177,10 @@ function hall({ z, floor, hw, hd, H, roofH, bays, open, mo }) {
   }
   // xà, kẻ hiên, diềm
   for (const zz of [z + hd, z + hd - 1.1, z - hd]) bx(hw * 2 + 0.5, 0.26, 0.2, wood, 0, fl + H + 0.33, zz);
-  for (let i = 0; i <= bays; i++) { const x = -hw + i * bw; bx(0.16, 0.26, hd * 2, wood, x, fl + H + 0.1, z); tube([[x, fl + H - 0.1, z + hd], [x, fl + H + 0.3, z + hd + 0.45], [x, fl + H + 0.2, z + hd + 0.9]], 0.11, 0.05, wood, S, 20, 8); }
+  for (let i = 0; i <= bays; i++) { const x = -hw + i * bw; tube([[x, fl + H - 0.1, z + hd], [x, fl + H + 0.3, z + hd + 0.45], [x, fl + H + 0.2, z + hd + 0.9]], 0.11, 0.05, wood, S, 20, 8); }
   const fr = relief(hw * 2, 0.34, (g, W, H2) => { vine(g, 8, H2 / 2, W - 8, H2 / 2, H2 * 0.24, bays * 8); g.strokeStyle = gv(220); g.lineWidth = 8; g.strokeRect(4, 4, W - 8, H2 - 8); }, { depth: 0.04 });
   fr.position.set(0, fl + H + 0.02, z + hd + 0.11); S.add(fr);
+  khung({ z, fl, hw, hd, H, roofH, bays });
   const top = roof(0, z, fl + H + 0.45, hw - 0.3, hw + 1.35, hd + 1.35, roofH, 0.75);
   dragon(-hw + 0.6, top + 0.3, z, 1, hw - 1.3); dragon(hw - 0.6, top + 0.3, z, -1, hw - 1.3); moon(0, top + 0.95, z);
   return fl;
@@ -190,7 +197,7 @@ function steps(z, y0, y1, w, x = 0, rongDa = true) {
     const px = x + s * (w / 2 + 0.28);
     // bệ đá liền khối đỡ thân rồng
     const sh = new T.Shape(); sh.moveTo(-0.45, 0); sh.lineTo(-0.45, H + 0.16); sh.lineTo(0.05, H + 0.16); sh.lineTo(L, 0.24); sh.lineTo(L + 0.62, 0.24); sh.lineTo(L + 0.62, 0);
-    const wedge = mesh(new T.ExtrudeGeometry(sh, { depth: 0.44, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 2 }), stone, px + 0.22, y0, z - 0.17); wedge.rotation.y = -Math.PI / 2;
+    const wedge = mesh(new T.ExtrudeGeometry(sh, { depth: 0.44, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 2 }), beTong, px + 0.22, y0, z - 0.17); wedge.rotation.y = -Math.PI / 2;
     const at = (t, up) => [px, y0 + H + 0.16 - (H - 0.08) * t + up, z - 0.17 + 0.05 + (L - 0.05) * t];
     rong({ path: [[px, y0 + H + 0.3, z - 0.55], at(0.05, 0.2), at(0.25, 0.12), at(0.45, 0.28), at(0.65, 0.14), at(0.84, 0.3), [px, y0 + 0.55, z + L - 0.1], [px, y0 + 0.98, z + L + 0.08]], r: 0.135, headDir: [s * 0.14, 0.12, 1], headScale: 0.84, legs: [0.36, 0.7], parent: S });
   }
@@ -327,6 +334,7 @@ const STOPS = {
   haucung: [0, 3.55, -14.7, 0, 3.25, -19.3, 1.45, 1.1],
   phan: [4.3, 3.1, 4.1, 8.2, 1.85, 1.1, 1.8, 1.0],
   banda: [-3.6, 3.2, 20.2, -8.0, 0.6, 16.0, 2.0, 1.1],
+  maigo: [0, 1.9, 4.5, 0, 4.1, -0.4, 1.2, 1.0],
   bacap: [31, 11, -5, 0, 2.6, -8, 13],
 };
 let stop = "cong", yaw = 0, pitch = 0, first = true;

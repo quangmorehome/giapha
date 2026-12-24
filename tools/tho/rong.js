@@ -2,7 +2,7 @@
 import * as T from "three";
 import { NHE } from "./muc.js";
 
-export function makeDragon({ mesh, rnd, mat, eyeMat, pearlMat }) {
+export function makeDragon({ mesh, rnd, mat, bodyMat }) {
   const V = (a) => new T.Vector3(...a);
   // ống thuôn dần theo đường cong
   function taper(pts, rad, m, g, seg = 32, radial = 12) {
@@ -24,9 +24,13 @@ export function makeDragon({ mesh, rnd, mat, eyeMat, pearlMat }) {
     taper([[0.0, -0.06, 0], [0.2, -0.17, 0], [0.38, -0.23, 0], [0.5, -0.2, 0]], (t) => 0.11 - t * 0.065, mat, g); // hàm dưới há
     lock([[0.18, -0.13, 0], [0.32, -0.15, 0], [0.42, -0.11, 0], [0.47, -0.14, 0]], 0.04, mat, g);            // lưỡi
     for (const s of [-1, 1]) {
-      for (let i = 0; i < 5; i++) { const x = 0.17 + i * 0.07; const up = mesh(new T.ConeGeometry(0.018, i === 3 ? 0.11 : 0.055, 7), eyeMat, x, i === 3 ? -0.075 : -0.045, s * (0.105 - i * 0.008), g); up.rotation.z = Math.PI; if (i < 4) mesh(new T.ConeGeometry(0.014, i === 2 ? 0.085 : 0.045, 7), eyeMat, x + 0.02, -0.14 - i * 0.018, s * (0.075 - i * 0.006), g); }
+      // nanh đúc liền hàm
+      lock([[0.44, 0.0, s * 0.08], [0.47, -0.07, s * 0.095], [0.45, -0.13, s * 0.09]], 0.026, mat, g);
+      lock([[0.4, -0.2, s * 0.05], [0.44, -0.14, s * 0.065], [0.43, -0.09, s * 0.062]], 0.018, mat, g);
       lock([[0.1, 0.0, s * 0.15], [0.3, -0.015, s * 0.14], [0.48, -0.01, s * 0.09], [0.55, 0.04, s * 0.06]], 0.028, mat, g); // viền môi
-      ball(0.068, eyeMat, 0.14, 0.15, s * 0.145, g); ball(0.034, mat, 0.185, 0.157, s * 0.188, g);                    // mắt lồi
+      ball(0.052, mat, 0.15, 0.135, s * 0.15, g);                                   // mắt chạm nổi dưới mày
+      const vanh = mesh(new T.TorusGeometry(0.058, 0.016, 6, 20), mat, 0.165, 0.135, s * 0.178, g); vanh.rotation.y = s * 0.3;
+      ball(0.02, mat, 0.17, 0.135, s * 0.198, g);
       lock([[0.25, 0.17, s * 0.13], [0.13, 0.26, s * 0.17], [0.0, 0.25, s * 0.2], [-0.12, 0.33, s * 0.24]], 0.055, mat, g); // lông mày lửa
       // sừng gạc nai
       taper([[0.02, 0.2, s * 0.09], [-0.14, 0.36, s * 0.13], [-0.34, 0.45, s * 0.16], [-0.52, 0.43, s * 0.18]], (t) => 0.045 * (1 - t) + 0.008, mat, g, 24, 8);
@@ -37,7 +41,7 @@ export function makeDragon({ mesh, rnd, mat, eyeMat, pearlMat }) {
       lock([[0.52, 0.09, s * 0.1], [0.62, -0.02, s * 0.24], [0.52, -0.17, s * 0.34], [0.34, -0.2, s * 0.36], [0.26, -0.1, s * 0.34]], 0.022, mat, g); // râu dài
     }
     for (let i = -2; i <= 2; i++) lock([[0.3 - Math.abs(i) * 0.04, -0.24, i * 0.045], [0.24, -0.38, i * 0.08], [0.08, -0.44, i * 0.11], [0.04, -0.36, i * 0.12]], 0.042, mat, g); // chòm râu cằm
-    ball(0.07, pearlMat, 0.41, -0.085, 0, g);                                    // ngọc ngậm
+    ball(0.052, mat, 0.41, -0.09, 0, g);                                         // ngọc ngậm, liền khối
   }
   function leg(g, at, side, k) {
     const [x, y, z] = at, p = (a, b, c) => [x + a * k, y + b * k, z + c * k * side];
@@ -49,14 +53,13 @@ export function makeDragon({ mesh, rnd, mat, eyeMat, pearlMat }) {
   return function dragon({ path, r, headDir, headScale, legs = [0.3, 0.72], parent }) {
     const g = new T.Group(); parent.add(g);
     const radius = (t) => r * (t < 0.55 ? 0.18 + 1.5 * t : 1.005 - (t - 0.55) * 0.35);
-    const c = taper(path, radius, mat, g, 140, 18);
+    const c = taper(path, radius, bodyMat, g, 140, 18);
     const L = c.getLength(), n = Math.floor(L / (r * 0.95)), up = new T.Vector3(0, 1, 0);
     for (let i = 1; i < n; i++) { // vây lưng và ngấn bụng
       const t = i / n, p = c.getPointAt(t), tan = c.getTangentAt(t), side = new T.Vector3().crossVectors(tan, up).normalize(), nor = new T.Vector3().crossVectors(side, tan).normalize();
       if (nor.y < 0) { nor.negate(); side.negate(); }
       const rr = radius(t), q = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(tan, nor, new T.Vector3().crossVectors(tan, nor)));
       const f = mesh(finG, mat, 0, 0, 0, g); f.position.copy(p).addScaledVector(nor, rr * 0.86); f.quaternion.copy(q); f.scale.setScalar(rr * (i % 2 ? 0.95 : 1.25));
-      const ring = mesh(new T.TorusGeometry(rr * 0.99, rr * 0.075, NHE ? 4 : 6, NHE ? 12 : 24), mat, 0, 0, 0, g); ring.position.copy(p); ring.quaternion.setFromUnitVectors(new T.Vector3(0, 0, 1), tan);
     }
     const tail = c.getPointAt(0), back = c.getTangentAt(0).negate();
     for (let i = 0; i < 6; i++) { const a = i * 1.05, d = new T.Vector3(Math.cos(a) * 0.35, Math.sin(a) * 0.9 + 0.3, Math.sin(a * 2) * 0.45); lock([tail.toArray(), tail.clone().addScaledVector(back, r * 2).addScaledVector(d, r * 1.4).toArray(), tail.clone().addScaledVector(back, r * 3.4).addScaledVector(d, r * 3).toArray()], r * 0.45, mat, g); }
