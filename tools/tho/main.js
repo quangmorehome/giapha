@@ -1,5 +1,6 @@
 // Bàn thờ 3D (bản thử) — đóng gói bằng esbuild thành assets/tho/app.js
 import * as T from "three";
+import { batHuongDong } from "./bathuong.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
@@ -213,12 +214,9 @@ for (const x of [-1.5, 1.5]) {
   for (const y of [0.09, 0.3, 0.48]) ring(0.087, 0.009, gold, 0, y, 0, g);
   for (let i = 0; i < 9; i++) { const a = i * 2.4, r = 0.015 + (i % 3) * 0.018; const t = mesh(cyl(0.005, 0.005, 0.45, 6), std(0x8c5a2c, 0.9), Math.cos(a) * r, 0.68, Math.sin(a) * r, g); t.rotation.set(Math.sin(a) * r * 1.4, 0, -Math.cos(a) * r * 1.4); }
 }
-// bát hương
+// bát hương đồng
 const BH = new T.Vector3(0, 0, 0.02);
-{ const g = group(BH.x, 0, BH.z);
-  const t = canvas(1024, 256, (c, w, h) => { c.fillStyle = "#eef0ec"; c.fillRect(0, 0, w, h); c.strokeStyle = c.fillStyle = "#1d3f8c"; c.lineWidth = 9; for (const y of [30, 226]) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); } c.font = "bold 120px " + FONT; c.textAlign = "center"; c.textBaseline = "middle"; for (let i = 0; i < 4; i++) { c.fillText(i % 2 ? "福" : "壽", i * 256 + 128, 132); c.lineWidth = 6; } });
-  mesh(lathe([[0, 0], [0.15, 0], [0.17, 0.04], [0.25, 0.13], [0.26, 0.22], [0.23, 0.3], [0.25, 0.33], [0.215, 0.33], [0.2, 0.29], [0, 0.29]], 64), new T.MeshPhysicalMaterial({ map: t, roughness: 0.14, clearcoat: 1 }), 0, 0, 0, g);
-  g.children[0].rotation.y = -Math.PI / 4;
+{ const g = group(BH.x, 0, BH.z); batHuongDong({ parent: g, mat: chased, matNoi: brass });
   mesh(cyl(0.2, 0.2, 0.02, 48), std(0x8d8579, 1), 0, 0.29, 0, g);
 }
 // chân nến

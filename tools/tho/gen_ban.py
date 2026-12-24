@@ -8,6 +8,7 @@ bronze = cut("/* ---------- bộ đồ đồng 7 món ---------- */", "/* ------
 offers = cut("/* ---------- lễ vật ---------- */", "/* ---------- hương và khói ---------- */")
 out = '''// TỆP SINH TỰ ĐỘNG bởi gen_ban.py — sửa main.js rồi chạy lại
 import * as T from "three";
+import { batHuongDong } from "./bathuong.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { FONT, relief, gv, spiral, petal, lotus, vine, beads, border, han } from "./chung.js";
 export function buildAltar(S) {

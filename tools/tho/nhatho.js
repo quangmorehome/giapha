@@ -337,7 +337,8 @@ const STOPS = {
   ho: [2.5, 4.6, 34.5, 0, 0.2, 27.2, 4.2, 1.0],
   thanlinh: [-5.6, 2.9, 3.9, -7.2, 1.8, 0.1, 1.2, 1.0],
   thodia: [5.6, 2.9, 3.9, 7.2, 1.8, 0.1, 1.2, 1.0],
-  anhhung: [-4.9, 3.1, -6.95, -6.25, 2.55, -9.4, 0.9, 1.0],
+  anhhung: [-5.3, 3.5, -6.6, -6.25, 3.05, -9.4, 0.9, 1.0],
+  thanhtuong: [-6.13, 3.99, -8.55, -6.25, 3.86, -9.4, 0.21, 1.4],
   bacho: [4.9, 3.1, -6.95, 6.25, 2.55, -9.4, 0.9, 1.0],
   chieumuc: [2.5, 3.6, -15.2, 4.6, 2.7, -19.1, 1.2, 1.0],
   bacap: [31, 11, -5, 0, 2.6, -8, 13],
@@ -356,7 +357,7 @@ box.addEventListener("pointermove", (e) => { if (px === null) return; yaw = Math
 box.addEventListener("pointerup", () => (px = null)); box.addEventListener("pointercancel", () => (px = null));
 function size() { const w = box.clientWidth, h = box.clientHeight; R.setSize(w, h, false); comp.setSize(w, h); R.domElement.style.width = w + "px"; R.domElement.style.height = h + "px"; C.aspect = w / h; C.fov = document.body.classList.contains("walk") ? (w < h ? 70 : 55) : w < h ? 58 : 42; C.updateProjectionMatrix(); }
 new ResizeObserver(size).observe(box); size();
-let TT = null;
+let TT = null, NT = null;
 let last = performance.now();
 function frame(ms) {
   const dt = Math.min(0.05, (ms - last) / 1000); last = ms; const now = ms / 1000;
@@ -365,12 +366,12 @@ function frame(ms) {
   C.position.set(aim.x + r * Math.cos(ph) * Math.sin(th), aim.y + r * Math.sin(ph), aim.z + r * Math.cos(ph) * Math.cos(th)); C.lookAt(aim); }
   if (walk.on) walk.tick(dt);
   for (const p of puffs) { const t = (now * 0.7 + p.a) % 6, q = t / 6, o = smokeSrc[0]; p.s.position.set(o.x + Math.sin(t * 1.6 + p.a) * 0.25 * q + q * q * 0.9, o.y + t * 0.55, o.z + Math.cos(t * 1.3 + p.a * 2) * 0.2 * q); const sc = 0.12 + q * 1.1; p.s.scale.set(sc, sc * 1.4, 1); p.s.material.opacity = Math.min(1, q * 8) * (1 - q) * 0.28; }
-  AO.tick(dt, now); if (TT) TT.tick(dt, now);
+  AO.tick(dt, now); if (NT) NT.tick(now); if (TT) TT.tick(dt, now);
   comp.render(); requestAnimationFrame(frame);
 }
 new FontFace("Tho", "url(" + HAN + ")").load().then((f) => document.fonts.add(f)).catch(() => {}).then(() => {
   // chữ Hán chỉ dựng sau khi phông đã nạp
-  lettered(); noiThat({ S, mesh, bx, cyl, lathe, ball, tube, rb, inst, wood, lacq, gold, bronze, M, V3 }); gop(S, new Set(AO.meshes)); R.shadowMap.needsUpdate = true; TT = tuongTac({ S, C, R, box, sun, hemi, skyMat, smokeT, sunDir }); window.NhaTho.ready = true; requestAnimationFrame(frame);
+  lettered(); NT = noiThat({ S, mesh, bx, cyl, lathe, ball, tube, rb, inst, wood, lacq, gold, bronze, M, V3 }); gop(S, new Set(AO.meshes)); R.shadowMap.needsUpdate = true; TT = tuongTac({ S, C, R, box, sun, hemi, skyMat, smokeT, sunDir }); window.NhaTho.ready = true; requestAnimationFrame(frame);
 });
 window.NhaTho = { view(v, jump) { if (!STOPS[v]) return; if (walk.on) { walk.set(false); first = true; } stop = v; yaw = pitch = 0; if (jump) first = true; if (TT) TT.stop(v); },
   mode(m) { if (TT) TT.mode(m); R.shadowMap.needsUpdate = true; },

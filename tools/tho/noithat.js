@@ -2,6 +2,7 @@
 import * as T from "three";
 import { rnd, relief, gv, vine, lotus, border, han } from "./chung.js";
 import { buildAltar } from "./ban.js";
+import { batHuongDong } from "./bathuong.js";
 import { lapLe } from "./le.js";
 import { rua } from "./rua.js";
 import { NHE } from "./muc.js";
@@ -22,9 +23,8 @@ export function noiThat({ S, mesh, bx, cyl, lathe, ball, tube, rb, inst, wood, l
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) { bx(0.13, h - 0.05, 0.13, wood, x + sx * (w / 2 - 0.1), y + (h - 0.05) / 2, z + sz * (d / 2 - 0.1), p); bx(0.18, 0.1, 0.18, gold, x + sx * (w / 2 - 0.1), y + 0.05, z + sz * (d / 2 - 0.1), p); }
   }
   function batHuong(x, y, z, k = 1) {
-    const porcelain = new T.MeshPhysicalMaterial({ color: 0xeef0ec, roughness: 0.12, clearcoat: 1 }), blue = M({ color: 0x1d3f8c, roughness: 0.2 });
-    mesh(lathe([[0, 0], [0.15, 0], [0.25, 0.13], [0.23, 0.3], [0.25, 0.33], [0.21, 0.33], [0.2, 0.29], [0, 0.29]]), porcelain, x, y, z).scale.setScalar(k);
-    for (const [r, h] of [[0.2, 0.07], [0.248, 0.24]]) ring(r * k, 0.008 * k, blue, x, y + h * k, z);
+    const b = batHuongDong({ parent: S, mat: bronze, matNoi: brass }); b.position.set(x, y, z); b.scale.setScalar(k);
+    mesh(cyl(0.2 * k, 0.2 * k, 0.02, 32), M({ color: 0x8d8579, roughness: 1 }), x, y + 0.29 * k, z);
     for (let i = -3; i <= 3; i++) { mesh(cyl(0.006, 0.006, 0.4, 6), lacq, x + i * 0.025 * k, y + 0.46 * k, z - Math.abs(i) * 0.008); mesh(ball(0.011), flame, x + i * 0.025 * k, y + 0.46 * k + 0.2, z - Math.abs(i) * 0.008); }
   }
   function den(x, y, z, k = 1) { mesh(lathe([[0, 0], [0.15, 0], [0.12, 0.05], [0.04, 0.14], [0.08, 0.24], [0.03, 0.36], [0.035, 0.52], [0.11, 0.58], [0, 0.57]]), brass, x, y, z).scale.setScalar(k); mesh(cyl(0.045, 0.048, 0.32, 16), lacq, x, y + 0.73 * k, z).scale.setScalar(k); const f = mesh(ball(0.028), flame, x, y + 0.93 * k, z); f.scale.set(k, k * 2, k); }
@@ -45,13 +45,14 @@ export function noiThat({ S, mesh, bx, cyl, lathe, ball, tube, rb, inst, wood, l
   function doi(text, x, y, z, w, h) { mesh(rb(w + 0.07, h + 0.07, 0.07), gold, x, y, z - 0.03); const m = relief(w, h, (g, W, H) => { border(g, 0, 0, W, H, W * 0.15); [...text].forEach((c, i) => han(g, c, W / 2, H * 0.1 + (i * H * 0.8) / (text.length - 1), W * 0.54)); }, { depth: 0.045 }); m.position.set(x, y, z + 0.02); S.add(m); }
   function denLong(x, y, z) { tube([[x, y + 0.75, z], [x, y + 0.3, z]], 0.008, 0.008, wood, S, 2, 5); const g = grp(x, y, z); mesh(ball(0.24), M({ color: 0xc4180f, emissive: 0xa81a08, emissiveIntensity: 0.9, roughness: 0.5 }), 0, 0, 0, g).scale.y = 0.85; for (const s of [-1, 1]) mesh(cyl(0.1, 0.1, 0.05, 20), gold, 0, s * 0.21, 0, g); for (let i = -3; i <= 3; i++) mesh(cyl(0.005, 0.005, 0.22, 4), yellow, i * 0.018, -0.34, 0, g); }
 
-  const L = lapLe({ S, mesh, bx, cyl, lathe, ball, tube, wood, lacq, gold, bronze, brass, M, altar, batHuong, den, hoanh, grp });
+  const L = lapLe({ S, mesh, bx, cyl, lathe, ball, tube, rb, wood, lacq, gold, bronze, brass, M, altar, batHuong, den, hoanh, grp });
 
   /* ----- tiền đường ----- */
   { const y = 0.67;
     altar(0, y, -0.6, 2.7, 0.85, 1.05); batHuong(0, y + 1.1, -0.45, 0.9); dinh(0, y + 1.1, -0.8, 0.55); for (const s of [-1, 1]) { den(s * 0.82, y + 1.1, -0.6, 0.8); hac(s * 1.85, y, -0.5, 1.25, -s); }
-    L.ruou(0.04, y + 1.1, -0.24, 0.8); L.trauCau(-0.3, y + 1.1, -0.72, 0.9); L.oan(0.3, y + 1.1, -0.72, 0.9); L.banhChung(-1.13, y + 1.1, -0.45, 0.95); L.xoiGa(1.12, y + 1.1, -0.45, 0.95);
-    L.banLe(0, y, 0.62);
+    L.ruou(0.04, y + 1.1, -0.24, 0.8); L.trauCau(-0.3, y + 1.1, -0.72, 0.9);
+    for (const e of [-1, 1]) L.denNhat(e * 1.18, y + 1.1, -0.45, 0.85);
+    L.banLe(0, y, 0.62, "xoi");
     L.banBen(-7.2, y, 0.3, { chu: "威靈顯赫", kieu: "quan" }); L.banBen(7.2, y, 0.3, { chu: "福德正神", kieu: "ong" });
     // mâm ngũ quả và bình hoa
     mesh(lathe([[0, 0], [0.12, 0], [0.07, 0.1], [0.2, 0.14], [0, 0.13]]), brass, 0.52, y + 1.1, -0.5); for (let i = 0; i < 9; i++) mesh(ball(0.065), M({ color: [0xe8790f, 0xd9b62a, 0x86a82e, 0xc3221a][i % 4], roughness: 0.45 }), 0.52 + Math.cos(i * 0.8) * (i < 6 ? 0.11 : 0.04), y + 1.27 + (i < 6 ? 0 : 0.09), -0.5 + Math.sin(i * 0.8) * (i < 6 ? 0.1 : 0.04));
@@ -118,9 +119,10 @@ export function noiThat({ S, mesh, bx, cyl, lathe, ball, tube, rb, inst, wood, l
     bx(3.3, 3.0, 0.1, wood, 0, y + 1.5, z - 0.82);
     hoanh("敬如在", 0, y + 2.6, z - 0.72, 2.2, 0.55);
     doi("木出千枝由有本", 1.48, y + 1.35, z - 0.72, 0.34, 2.2); doi("水流萬派溯從源", -1.48, y + 1.35, z - 0.72, 0.34, 2.2);
-    L.loHoa(-0.52, top + 0.05, z - 0.05, 0.8, true); L.mamQua(0.5, top + 0.05, z - 0.02, 0.8); L.banhChung(-1.12, top + 0.05, z + 0.18, 0.85); L.xoiGa(1.1, top + 0.05, z + 0.2, 0.85); L.oan(-0.6, top + 0.05, z + 0.28, 0.9); L.trauCau(0.6, top + 0.05, z + 0.28, 0.9);
-    L.banLe(0, y, -7.55);
-    L.banBen(-6.2, y, z - 0.25, { chu: "陳朝顯聖", kieu: "tuong" }); L.banBen(6.2, y, z - 0.25, { bac: true });
+    L.loHoa(-0.52, top + 0.05, z - 0.05, 0.8, true); L.oan(0.5, top + 0.05, z + 0.02, 1.25); L.tra(0.5, top + 0.05, z + 0.28, 0.9);
+    for (const e of [-1, 1]) L.denNhat(e * 1.18, top + 0.05, z + 0.1, 0.9);
+    L.banLe(0, y, -7.55, "co");
+    L.banBen(-6.2, y, z - 0.25, { chu: "陳朝顯聖", kieu: "tran" }); L.banBen(6.2, y, z - 0.25, { bac: true });
     for (const x of [-3.1, 3.1]) denLong(x, y + 2.35, -6.0);
     light(0, y + 2.5, -7.0, 10, 10, true); light(-6.2, y + 2, z + 0.8, 3, 6); light(6.2, y + 2, z + 0.8, 3, 6);
   }
@@ -142,8 +144,11 @@ export function noiThat({ S, mesh, bx, cyl, lathe, ball, tube, rb, inst, wood, l
     for (const s of [-1, 1]) { const x = s * 1.85; bx(0.66, 0.85, 0.52, lacq, x, y + 0.425, -18.8); bx(0.72, 0.06, 0.58, gold, x, y + 0.88, -18.8); L.tuong(x, y + 0.91, -18.8, 1.0, "quan");
       const bx0 = s * 4.6; altar(bx0, y, -19.0, 1.75, 0.8, 1.0); const top = y + 1.05; for (let i = -1; i <= 1; i++) L.baiVi(bx0 + i * 0.46, top, -19.22 + Math.abs(i) * 0.04, "先祖神位", i ? 0.82 : 0.98);
       hoanh(s < 0 ? "左昭" : "右穆", bx0, y + 2.35, -19.55, 0.95, 0.4); batHuong(bx0, top, -18.9, 0.55); for (const e of [-1, 1]) den(bx0 + e * 0.74, top, -19.1, 0.6); L.mamQua(bx0 - 0.5, top, -18.85, 0.7); L.loHoa(bx0 + 0.52, top, -18.9, 0.7, true); L.ruou(bx0 + 0.03, top, -18.68, 0.65); }
+    for (const s of [-1, 1]) { L.denDung(s * 1.28, y, -18.55, 1); L.denDung(s * 4.6 + s * 1.1, y, -18.8, 0.95); }
     light(0, y + 2.6, -16.8, 10, 10, true); light(0, y + 1.2, -17.7, 3, 5);
   }
+
+  L.dong();
 
   /* ----- sân: bàn ghế đá uống nước, chõng tre ----- */
   const da = M({ color: 0x9c978a, roughness: 0.75 }), men = M({ color: 0xdfe6dc, roughness: 0.15 }), dat = M({ color: 0x6b3a26, roughness: 0.35 });
@@ -156,4 +161,5 @@ export function noiThat({ S, mesh, bx, cyl, lathe, ball, tube, rb, inst, wood, l
     for (const b of [-1, 1]) { dong([x - 1.05, 0.46, z + b * 0.55], [x + 1.05, 0.46, z + b * 0.55], 0.05); dong([x - 0.95, 0.18, z + b * 0.52], [x + 0.95, 0.18, z + b * 0.52], 0.028); }
     for (let i = 0; i < 17; i++) bx(0.095, 0.028, 1.14, tre, x - 0.98 + i * 0.1225, 0.52, z);
     am(x - 0.35, 0.54, z); for (let i = 0; i < 2; i++) { const m = mesh(new T.CircleGeometry(0.24, 24, 0.5, 2.2), M({ color: 0xd8c794, roughness: 0.8, side: T.DoubleSide }), x + 0.45, 0.545 + i * 0.008, z + 0.15); m.rotation.x = -Math.PI / 2; } }
+  return { tick: L.tick };
 }

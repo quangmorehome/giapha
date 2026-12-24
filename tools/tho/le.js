@@ -2,8 +2,9 @@
 import * as T from "three";
 import { rnd, relief, gv, border, han, lotus } from "./chung.js";
 import { NHE } from "./muc.js";
+import { tuongTran } from "./tran.js";
 
-export function lapLe({ S, mesh, bx, cyl, lathe, ball, tube, wood, lacq, gold, bronze, brass, M, altar, batHuong, den, hoanh, grp }) {
+export function lapLe({ S, mesh, bx, cyl, lathe, ball, tube, rb, wood, lacq, gold, bronze, brass, M, altar, batHuong, den, hoanh, grp }) {
   const su = new T.MeshPhysicalMaterial({ color: 0xeef0ec, roughness: 0.12, clearcoat: 1 });
   const mau = {}; const c = (hex, r = 0.5) => (mau[hex + ":" + r] = mau[hex + ":" + r] || M({ color: hex, roughness: r }));
   const dia = (x, y, z, r, m = su) => mesh(lathe([[0, 0], [r * 0.55, 0], [r * 0.6, 0.012], [r, 0.035], [r * 0.96, 0.045], [0, 0.022]], 28), m, x, y, z);
@@ -27,6 +28,40 @@ export function lapLe({ S, mesh, bx, cyl, lathe, ball, tube, wood, lacq, gold, b
   function ruou(x, y, z, k = 1) { mesh(lathe([[0, 0], [0.055, 0], [0.085, 0.08], [0.07, 0.15], [0.022, 0.2], [0.02, 0.27], [0.033, 0.29], [0, 0.29]], 24), su, x - 0.2 * k, y, z).scale.setScalar(k); mesh(ball(0.028 * k), c(0xb8231a), x - 0.2 * k, y + 0.31 * k, z);
     bx(0.3 * k, 0.018 * k, 0.11 * k, lacq, x + 0.03 * k, y + 0.01 * k, z); for (let i = -1; i <= 1; i++) mesh(lathe([[0, 0], [0.022, 0], [0.038, 0.048], [0.033, 0.048], [0, 0.014]], 16), su, x + (0.03 + i * 0.095) * k, y + 0.019 * k, z).scale.setScalar(k); }
   function tienVang(x, y, z, k = 1) { dia(x, y, z, 0.13 * k, brass); for (let i = 0; i < 5; i++) bx(0.16 * k, 0.014 * k, 0.09 * k, c(i % 2 ? 0xd9a51c : 0xc8301e, 0.6), x + (rnd() - 0.5) * 0.01, y + (0.03 + i * 0.015) * k, z); }
+
+  function tra(x, y, z, k = 1) { const tu = c(0x6b3a26, 0.3); bx(0.4 * k, 0.018 * k, 0.17 * k, lacq, x, y + 0.01 * k, z); mesh(ball(0.065 * k), tu, x - 0.11 * k, y + 0.075 * k, z).scale.y = 0.8; mesh(cyl(0.028 * k, 0.034 * k, 0.018 * k, 12), tu, x - 0.11 * k, y + 0.135 * k, z); tube([[x - 0.06 * k, y + 0.07 * k, z], [x - 0.01 * k, y + 0.11 * k, z]], 0.012 * k, 0.007 * k, tu, S, 4, 6); for (let i = 0; i < 2; i++) mesh(lathe([[0, 0], [0.02, 0], [0.035, 0.045], [0.03, 0.045], [0, 0.012]], 14), su, x + (0.06 + i * 0.085) * k, y + 0.019 * k, z).scale.setScalar(k); }
+  function mamCo(x, y, z) { // mâm cỗ mặn: canh, giò, chả, thịt, nem, xôi trắng
+    mesh(cyl(0.5, 0.47, 0.035, 48), brass, x, y + 0.018, z).scale.z = 0.62; const Y = y + 0.036;
+    const bat = (px, pz, m) => { mesh(lathe([[0, 0], [0.035, 0], [0.085, 0.075], [0.078, 0.075], [0, 0.04]], 24), su, x + px, Y, z + pz); mesh(cyl(0.072, 0.072, 0.008, 20), c(m, 0.3), x + px, Y + 0.062, z + pz); };
+    const dn = (px, pz) => dia(x + px, Y, z + pz, 0.1);
+    bat(0, -0.02, 0xc8a24a); bat(-0.3, -0.1, 0x8a7a3a);
+    dn(0.19, -0.1); for (let i = 0; i < 6; i++) mesh(cyl(0.028, 0.028, 0.022, 14), c(0xe6c8b4), x + 0.19 + Math.cos(i * 1.05) * 0.045, Y + 0.05, z - 0.1 + Math.sin(i * 1.05) * 0.045);
+    dn(-0.17, 0.1); for (let i = 0; i < 5; i++) bx(0.028, 0.02, 0.085, c(0xc07a3a), x - 0.23 + i * 0.03, Y + 0.05, z + 0.1);
+    dn(0.14, 0.11); for (let i = 0; i < 6; i++) tube([[x + 0.09 + (i % 3) * 0.035, Y + 0.05 + (i > 2 ? 0.03 : 0), z + 0.075], [x + 0.11 + (i % 3) * 0.035, Y + 0.05 + (i > 2 ? 0.03 : 0), z + 0.145]], 0.017, 0.017, c(0xb06a1e, 0.6), S, 2, 8);
+    dn(0.36, 0.04); mesh(ball(0.075), c(0xf4f0e4, 0.85), x + 0.36, Y + 0.035, z + 0.04).scale.y = 0.55;
+    dn(-0.37, 0.07); for (let i = 0; i < 9; i++) mesh(ball(0.022), c(0x4a8a2a), x - 0.37 + (rnd() - 0.5) * 0.09, Y + 0.05, z + 0.07 + (rnd() - 0.5) * 0.09).scale.y = 0.6;
+    for (let i = -2; i <= 2; i++) tube([[x + i * 0.035, Y + 0.012, z + 0.2], [x + i * 0.035 + 0.02, Y + 0.012, z + 0.3]], 0.005, 0.004, lacq, S, 2, 5);
+  }
+  /* đèn lồng đồng kiểu Nhật: chân, đài, lồng sáu mặt giấy ấm, mái cong sáu góc, búp */
+  const giay = M({ color: 0xffd49a, emissive: 0xff9a34, emissiveIntensity: 1.5, roughness: 0.9 });
+  const gc = document.createElement("canvas"); gc.width = gc.height = 128; { const g = gc.getContext("2d"), gr = g.createRadialGradient(64, 64, 4, 64, 64, 64); gr.addColorStop(0, "rgba(255,190,90,.75)"); gr.addColorStop(0.35, "rgba(255,140,40,.25)"); gr.addColorStop(1, "rgba(255,120,20,0)"); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); }
+  const quangT = new T.CanvasTexture(gc), quang = [];
+  function den6(x, y, z, k) { // phần lồng đèn, đáy tại y
+    const g = grp(x, y, z); g.scale.setScalar(k);
+    const m = (geo, mat, py) => mesh(geo, mat, 0, py, 0, g);
+    m(lathe([[0, 0], [0.085, 0], [0.125, 0.028], [0.11, 0.045], [0, 0.045]], 6), brass, 0);
+    m(cyl(0.066, 0.066, 0.15, 6), giay, 0.12);
+    for (let i = 0; i < 6; i++) { const a = (i / 6) * 6.2832; mesh(cyl(0.008, 0.008, 0.155, 6), bronze, Math.sin(a) * 0.078, 0.12, Math.cos(a) * 0.078, g); const b = a + 0.5236; mesh(rb(0.008, 0.15, 0.004), bronze, Math.sin(b) * 0.06, 0.12, Math.cos(b) * 0.06, g).rotation.y = b; }
+    for (const py of [0.048, 0.1, 0.145, 0.195]) m(lathe([[0.072, 0], [0.084, 0], [0.084, 0.009], [0.072, 0.009]], 6), bronze, py);
+    m(lathe([[0, 0.195], [0.165, 0.195], [0.172, 0.212], [0.115, 0.222], [0.07, 0.25], [0.035, 0.285], [0, 0.29]], 6), brass, 0);
+    for (let i = 0; i < 6; i++) { const a = (i / 6) * 6.2832, s = Math.sin(a), c2 = Math.cos(a); tube([[s * 0.15, 0.208, c2 * 0.15], [s * 0.182, 0.214, c2 * 0.182], [s * 0.196, 0.242, c2 * 0.196]], 0.012, 0.004, brass, g, 6, 6); }
+    m(lathe([[0, 0], [0.022, 0.004], [0.032, 0.028], [0.012, 0.052], [0, 0.068]], 16), gold, 0.287);
+    const sp = new T.Sprite(new T.SpriteMaterial({ map: quangT, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: 0.6 })); sp.position.set(x, y + 0.13 * k, z + 0.05); sp.scale.setScalar(0.85 * k); quang.push({ sp, p: rnd() * 6 });
+  }
+  function denNhat(x, y, z, k = 1) { mesh(lathe([[0, 0], [0.11, 0], [0.085, 0.03], [0.03, 0.07], [0.026, 0.13], [0.05, 0.16], [0, 0.16]], 6), brass, x, y, z).scale.setScalar(k); den6(x, y + 0.155 * k, z, k); }
+  function denDung(x, y, z, k = 1) { mesh(lathe([[0, 0], [0.19, 0], [0.17, 0.05], [0.08, 0.11], [0.045, 0.2], [0.035, 0.5], [0.055, 0.55], [0.035, 0.6], [0.04, 0.88], [0.085, 0.95], [0, 0.95]], 24), bronze, x, y, z).scale.setScalar(k); den6(x, y + 0.945 * k, z, k * 1.25); }
+  const dong = () => { for (const q of quang) S.add(q.sp); };
+  const tick = (now) => { for (const q of quang) q.sp.material.opacity = 0.52 + Math.sin(now * 3.1 + q.p) * 0.07 + Math.sin(now * 7.7 + q.p * 2) * 0.04; };
 
   // tượng đồng ngồi trên ngai; kieu: "quan" mũ cánh chuồn, "tuong" võ tướng cầm kiếm, "ong" ông Địa chống gậy
   function tuong(x, y, z, k = 1, kieu = "quan") {
@@ -67,17 +102,19 @@ export function lapLe({ S, mesh, bx, cyl, lathe, ball, tube, wood, lacq, gold, b
 
   // một ban thờ hai bên: vách, hoành, tượng hoặc bảng, bát hương và đủ lễ
   function banBen(x, y, z, o) {
-    bx(1.95, 2.75, 0.07, wood, x, y + 1.375, z - 0.55); for (const s of [-1, 1]) bx(0.09, 2.8, 0.12, lacq, x + s * 0.98, y + 1.4, z - 0.53);
+    const cao = o.kieu === "tran" ? 3.22 : 2.75; bx(1.95, cao, 0.07, wood, x, y + cao / 2, z - 0.55); for (const s of [-1, 1]) bx(0.09, cao + 0.05, 0.12, lacq, x + s * 0.98, y + cao / 2 + 0.025, z - 0.53);
     altar(x, y, z, 1.75, 0.8, 0.98); const top = y + 1.03;
     if (o.bac) { bangBac(x, y + 1.95, z - 0.47); }
+    else if (o.kieu === "tran") { bx(0.82, 0.28, 0.46, lacq, x, top + 0.14, z - 0.24); tuongTran({ parent: S, mesh, x, y: top + 0.28, z: z - 0.24, k: 0.84 }); hoanh(o.chu, x, y + 3.03, z - 0.47, 1.45, 0.3); }
     else { bx(0.7, 0.28, 0.3, lacq, x, top + 0.14, z - 0.22); tuong(x, top + 0.28, z - 0.22, 0.82, o.kieu); hoanh(o.chu, x, y + 2.42, z - 0.47, 1.45, 0.36); }
-    batHuong(x, top, z + 0.08, 0.55); for (const s of [-1, 1]) den(x + s * 0.74, top, z - 0.22, 0.6);
-    loHoa(x - (o.bac ? 0.6 : 0.5), top, z - 0.2, o.bac ? 0.6 : 0.75, o.bac); mamQua(x + 0.5, top, z - 0.12, 0.75); ruou(x + 0.04, top, z + 0.3, 0.72);
+    batHuong(x, top, z + (o.kieu === "tran" ? 0.3 : 0.14), o.kieu === "tran" ? 0.34 : 0.55); for (const s of [-1, 1]) denDung(x + s * 1.14, y, z + 0.12, 0.92); for (const s of [-1, 1]) den(x + s * 0.74, top, z - 0.22, 0.6);
+    loHoa(x - (o.bac ? 0.6 : 0.5), top, z - 0.2, o.bac ? 0.6 : 0.75, o.bac); mamQua(x + 0.5, top, z - 0.12, 0.75); ruou(x + (o.kieu === "tran" ? -0.31 : 0.04), top, z + 0.3, o.kieu === "tran" ? 0.58 : 0.72);
     oan(x - 0.54, top, z + 0.18, 0.85); trauCau(x + 0.56, top, z + 0.22, 0.85);
   }
   // bàn lễ thấp đặt trước ban chính
-  function banLe(x, y, z) { altar(x, y, z, 2.3, 0.7, 0.72); const t = y + 0.77;
-    xoiGa(x, t, z, 1.05); banhChung(x - 0.45, t, z, 1); mamQua(x + 0.48, t, z - 0.04, 0.85); oan(x - 0.82, t, z + 0.08, 1); tienVang(x + 0.86, t, z + 0.08, 1); ruou(x - 0.12, t, z + 0.25, 0.7); trauCau(x + 0.28, t, z + 0.22, 0.8); }
+  function banLe(x, y, z, kieu) { altar(x, y, z, 2.3, 0.7, 0.72); const t = y + 0.77;
+    if (kieu === "co") { mamCo(x, t, z + 0.02); for (const e of [-1, 1]) ruou(x + e * 0.82 + 0.06, t, z + 0.1, 0.65); }
+    else { xoiGa(x, t, z, 1.2); for (const e of [-1, 1]) { banhChung(x + e * 0.5, t, z, 1.1); tienVang(x + e * 0.9, t, z + 0.06, 1); } } }
 
-  return { mamQua, loHoa, banhChung, xoiGa, oan, trauCau, ruou, tienVang, tuong, baiVi, banBen, banLe };
+  return { denNhat, denDung, dong, tick, tra, mamQua, loHoa, banhChung, xoiGa, oan, trauCau, ruou, tienVang, tuong, baiVi, banBen, banLe };
 }

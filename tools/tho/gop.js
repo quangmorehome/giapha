@@ -5,7 +5,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 export function gop(S, skip) {
   S.updateMatrixWorld(true);
   const bag = new Map(), old = [], c = new T.Vector3();
-  const key = (m) => [m.type, m.color.getHex(), m.roughness, m.metalness, m.emissive && m.emissive.getHex(), m.emissiveIntensity, m.map && m.map.uuid, m.bumpMap && m.bumpMap.uuid, m.alphaMap && m.alphaMap.uuid, m.roughnessMap && m.roughnessMap.uuid, m.metalnessMap && m.metalnessMap.uuid, m.emissiveMap && m.emissiveMap.uuid, m.transparent, m.clearcoat, m.side, m.envMapIntensity].join("|");
+  const key = (m) => [m.type, m.color.getHex(), m.roughness, m.metalness, m.emissive && m.emissive.getHex(), m.emissiveIntensity, m.map && m.map.uuid, m.bumpMap && m.bumpMap.uuid, m.alphaMap && m.alphaMap.uuid, m.roughnessMap && m.roughnessMap.uuid, m.metalnessMap && m.metalnessMap.uuid, m.emissiveMap && m.emissiveMap.uuid, m.transparent, m.clearcoat, m.side, m.envMapIntensity, m.vertexColors].join("|");
   S.traverse((o) => {
     if (!o.isMesh || o.isInstancedMesh || skip.has(o) || !o.material.isMeshStandardMaterial || !o.visible) return;
     c.setFromMatrixPosition(o.matrixWorld);
@@ -17,6 +17,7 @@ export function gop(S, skip) {
     const geos = b.list.map((o) => {
       const src = o.geometry, g = new T.BufferGeometry(), n = src.attributes.position.count;
       for (const a of ["position", "normal", "uv"]) g.setAttribute(a, src.attributes[a] ? src.attributes[a].clone() : new T.BufferAttribute(new Float32Array(n * 2), 2));
+      if (b.m.vertexColors) g.setAttribute("color", src.attributes.color.clone());
       g.setIndex(src.index ? src.index.clone() : [...Array(n).keys()]);
       g.applyMatrix4(o.matrixWorld);
       if (o.matrixWorld.determinant() < 0) { const I = g.index.array; for (let i = 0; i < I.length; i += 3) { const t = I[i]; I[i] = I[i + 2]; I[i + 2] = t; } }
