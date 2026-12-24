@@ -9,6 +9,7 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { FONT, rnd, relief, gv, spiral, petal, lotus, vine, border, han } from "./chung.js";
 import HAN from "./han2.woff2";
+import { noiThat } from "./noithat.js";
 
 const box = document.querySelector("#stage");
 const R = new T.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
@@ -181,9 +182,6 @@ for (const h of HALLS) hall(h);
 function steps(z, y0, y1, w) { const n = Math.ceil((y1 - y0) / 0.15); for (let i = 0; i < n; i++) bx(w, ((y1 - y0) / n) * (i + 1), 0.34, stone, 0, y0 + ((y1 - y0) / n) * (i + 1) / 2, z + (n - 1 - i) * 0.32);
   for (const s of [-1, 1]) { const x = s * (w / 2 + 0.28), L = n * 0.32; const pts = [[x, y1 + 0.3, z - 0.1], [x + s * 0.03, y0 + (y1 - y0) * 0.75 + 0.42, z + L * 0.3], [x, y0 + (y1 - y0) * 0.45 + 0.2, z + L * 0.55], [x, y0 + 0.38, z + L * 0.8], [x, y0 + 0.62, z + L + 0.12]]; tube(pts, 0.2, 0.15, mossStone, S, 48); mesh(ball(0.24), mossStone, x, y0 + 0.66, z + L + 0.16).scale.z = 1.25; bx(0.3, 0.1, 0.24, mossStone, x, y0 + 0.6, z + L + 0.44); for (const t of [-1, 1]) { tube([[x + t * 0.12, y0 + 0.82, z + L + 0.1], [x + t * 0.2, y0 + 1.06, z + L - 0.12]], 0.045, 0.008, mossStone, S, 8, 6); mesh(ball(0.055), lime, x + t * 0.14, y0 + 0.74, z + L + 0.36); } for (let k = 1; k < 12; k++) { const c = new T.CatmullRomCurve3(pts.map((a) => V3(...a))).getPointAt(k / 12); mesh(new T.ConeGeometry(0.08, 0.2, 4), mossStone, c.x, c.y + 0.22, c.z).rotation.x = -0.6; } } }
 steps(3.5, 0, 0.67, 3.4); steps(-5.2, 0.67, 1.22, 2.6); steps(-12.4, 1.22, 1.77, 2.4);
-// bàn thờ xa trong hậu cung (đợt 2 sẽ làm đầy đủ)
-{ const y = 1.77, z = -17.4; bx(2.6, 1.1, 0.8, lacq, 0, y + 0.55, z); bx(2.7, 0.08, 0.9, gold, 0, y + 1.12, z); mesh(lathe([[0, 0], [0.2, 0], [0.3, 0.2], [0.18, 0.36], [0, 0.45]]), gold, 0, y + 1.16, z); for (const s of [-1, 1]) { mesh(lathe([[0, 0], [0.12, 0], [0.04, 0.1], [0.03, 0.4], [0.09, 0.45], [0, 0.45]]), gold, s * 0.9, y + 1.16, z); mesh(ball(0.05), M({ color: 0xffaa33, emissive: 0xff8a20, emissiveIntensity: 6 }), s * 0.9, y + 1.72, z); } const l = new T.PointLight(0xffa040, 8, 9, 1.8); l.position.set(0, y + 2.2, z + 1); S.add(l); }
-
 /* ---------- cổng, tường bao, bình phong ---------- */
 function pillar(x, z, h, w) { bx(w + 0.3, 0.5, w + 0.3, stone, x, 0.25, z); bx(w, h, w, wallM, x, h / 2 + 0.4, z); for (const y of [0.7, h - 0.2, h + 0.4]) bx(w + 0.16, 0.14, w + 0.16, lime, x, y, z); bx(w + 0.06, 0.5, w + 0.06, darkLime, x, h + 0.75, z); bx(w + 0.24, 0.1, w + 0.24, lime, x, h + 1.05, z);
   // đỉnh trụ: đế sen và búp sen
@@ -300,13 +298,18 @@ const STOPS = {
   san: [0, 4.4, 15.4, 0, 2.6, 0, 9],
   luhuong: [3.6, 3.2, 13.8, -0.2, 1.7, 8.5, 2.2],
   tienduong: [0, 3.1, 9.2, 0, 2.5, -8, 5],
+  tdtrong: [0, 2.7, 3.6, 0, 1.75, -1.2, 2.6, 1.1],
+  chiengtrong: [1.2, 2.7, 0.8, 4.9, 1.65, -1.15, 1.7, 1.0],
+  trongchuong: [-1.2, 2.7, 0.8, -4.9, 1.65, -1.0, 1.7, 1.0],
+  trungduong: [0, 3.2, -5.6, 0, 2.55, -9.6, 2.2, 1.25],
+  haucung: [0, 3.55, -13.3, 0, 3.25, -17.8, 1.45, 1.15],
   bacap: [27, 9, -5, 0, 2.6, -8, 13],
 };
 let stop = "cong", yaw = 0, pitch = 0, first = true;
 const eye = V3(0, 0, 0), aim = V3(0, 0, 0), e2 = V3(0, 0, 0), a2 = V3(0, 0, 0);
 function target() {
   const s = STOPS[stop]; a2.set(s[3], s[4], s[5]); e2.set(s[0], s[1], s[2]).sub(a2);
-  const need = s[6] / (Math.tan((C.fov * Math.PI) / 360) * C.aspect), d = e2.length(); if (need > d) e2.multiplyScalar(Math.min(need, stop === "san" || stop === "tienduong" || stop === "luhuong" ? d * 1.15 : d * 2.2) / d);
+  const need = s[6] / (Math.tan((C.fov * Math.PI) / 360) * C.aspect), d = e2.length(); if (need > d) e2.multiplyScalar(Math.min(need, d * (s[7] || (stop === "san" || stop === "tienduong" || stop === "luhuong" ? 1.15 : 2.2))) / d);
   e2.add(a2); if (s[1] < 6) e2.y = s[1];
 }
 let px = null, py = 0;
@@ -326,6 +329,6 @@ function frame(ms) {
 }
 new FontFace("Tho", "url(" + HAN + ")").load().then((f) => document.fonts.add(f)).catch(() => {}).then(() => {
   // chữ Hán chỉ dựng sau khi phông đã nạp
-  lettered(); requestAnimationFrame(frame);
+  lettered(); noiThat({ S, mesh, bx, cyl, lathe, ball, tube, rb, inst, wood, lacq, gold, bronze, M, V3 }); requestAnimationFrame(frame);
 });
 window.NhaTho = { view(v, jump) { if (!STOPS[v]) return; stop = v; yaw = pitch = 0; if (jump) first = true; }, ready: true };
