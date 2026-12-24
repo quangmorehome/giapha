@@ -14,13 +14,22 @@
 #nav button[aria-pressed=true]{background:#7a1710;color:#ffe6ab;border-color:#e0ad48}
 #tip{position:fixed;top:0;left:0;right:0;text-align:center;padding:10px;font:700 18px "Times New Roman",serif;color:#fff1c9;text-shadow:0 1px 4px #000;pointer-events:none}
 #tip small{display:block;font:13px system-ui,sans-serif}
+#modes{position:fixed;top:56px;right:8px;display:flex;flex-direction:column;gap:6px}
+#modes button{min-height:40px;min-width:84px;border-radius:20px;border:1px solid #a9772f;background:rgba(36,16,9,.85);color:#f6e7c8;font:13px system-ui,sans-serif;cursor:pointer}
+#modes button[aria-pressed=true]{background:#7a1710;border-color:#e0ad48}
+#card{position:fixed;left:10px;right:10px;bottom:calc(74px + env(safe-area-inset-bottom));max-width:460px;margin:0 auto;padding:12px 14px;border:1px solid #a9772f;border-radius:14px;background:rgba(28,12,7,.93)}
+#card[hidden]{display:none}#ct{margin:0 40px 4px 0;font:700 17px "Times New Roman",serif;color:#ffd98a}#cp{margin:0;font-size:14px}
+#ca{margin-top:10px;width:100%;min-height:44px;border:0;border-radius:10px;background:linear-gradient(#f5cd73,#c8902c);color:#2a0c04;font:700 16px system-ui,sans-serif;cursor:pointer}
+#ca[hidden]{display:none}#cx{position:absolute;top:4px;right:4px;width:40px;height:40px;border:0;background:none;color:#f6e7c8;font-size:22px;cursor:pointer}
 #wait{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:20px}
 </style>
 </head>
 <body>
 <div id="stage" role="img" aria-label="Nhà thờ họ kiểu Bắc Bộ ba cấp, có cổng, sân, hồ bán nguyệt"></div>
-<div id="tip">Nhà thờ họ<small>Vuốt để nhìn quanh</small></div>
+<div id="tip">Nhà thờ họ<small>Vuốt để nhìn quanh · chạm vào đồ vật để xem</small></div>
 <div id="wait">Đang dựng nhà thờ, chờ một lát…</div>
+<div id="modes" role="group" aria-label="Thời điểm"><button data-m="ngay" aria-pressed="true">Ban ngày</button><button data-m="dem" aria-pressed="false">Ban đêm</button><button data-m="gio" aria-pressed="false">Ngày giỗ</button></div>
+<div id="card" hidden role="dialog" aria-labelledby="ct"><button type="button" id="cx" aria-label="Đóng">×</button><h2 id="ct"></h2><p id="cp" aria-live="polite"></p><button type="button" id="ca" hidden></button></div>
 <nav id="nav" aria-label="Điểm dừng">
 <button data-v="toancanh" aria-pressed="false">Toàn cảnh</button>
 <button data-v="cong" aria-pressed="true">Cổng</button>
@@ -36,10 +45,11 @@
 </nav>
 <script>
 document.getElementById("nav").onclick=function(e){var b=e.target.closest("button");if(!b||!window.NhaTho)return;NhaTho.view(b.getAttribute("data-v"));Array.prototype.forEach.call(this.children,function(x){x.setAttribute("aria-pressed",x===b)})};
+document.getElementById("modes").onclick=function(e){var b=e.target.closest("button");if(!b||!window.NhaTho)return;NhaTho.mode(b.getAttribute("data-m"));Array.prototype.forEach.call(this.children,function(x){x.setAttribute("aria-pressed",x===b)})};
 </script>
 <script defer src="assets/tho/nhatho.js"></script>
 <script>
-addEventListener("load",function(){var w=document.getElementById("wait");setTimeout(function(){if(window.NhaTho)w.remove();else w.textContent="Máy này không dựng được hình 3D."},400)});
+addEventListener("load",function(){var w=document.getElementById("wait");setTimeout(function(){var n=0,t=setInterval(function(){if(window.NhaTho&&NhaTho.ready){w.remove();clearInterval(t)}else if(++n>60){w.textContent="Máy này không dựng được hình 3D.";clearInterval(t)}},500)},100)});
 </script>
 </body>
 </html>

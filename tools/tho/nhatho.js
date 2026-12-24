@@ -10,6 +10,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { FONT, rnd, relief, gv, spiral, petal, lotus, vine, border, han } from "./chung.js";
 import HAN from "./han2.woff2";
 import { noiThat } from "./noithat.js";
+import { tuongTac } from "./tuongtac.js";
 
 const box = document.querySelector("#stage");
 const R = new T.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
@@ -23,19 +24,22 @@ const V3 = (x, y, z) => new T.Vector3(x, y, z);
 
 /* ---------- trời, nắng ---------- */
 const sunDir = V3(0.55, 0.62, 0.56).normalize();
-const skyMat = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: { sun: { value: sunDir } },
+const skyMat = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: { sun: { value: sunDir }, night: { value: 0 } },
   vertexShader: "varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-  fragmentShader: `varying vec3 d;uniform vec3 sun;
+  fragmentShader: `varying vec3 d;uniform vec3 sun;uniform float night;
   float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}
   float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
   float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p*=2.03;a*=.5;}return v;}
   void main(){float y=max(d.y,0.);vec3 c=mix(vec3(.66,.74,.80),vec3(.13,.30,.58),pow(y,.55));
   float cl=smoothstep(.48,.82,fbm(d.xz/(y+.12)*1.4));c=mix(c,vec3(.92,.91,.89),cl*smoothstep(.02,.25,y)*.85);
-  float s=max(dot(d,sun),0.);c+=vec3(1.,.75,.45)*(pow(s,600.)*3.+pow(s,8.)*.18);gl_FragColor=vec4(c,1.);}` });
+  float s=max(dot(d,sun),0.);c+=vec3(1.,.75,.45)*(pow(s,600.)*3.+pow(s,8.)*.18);
+  if(night>.5){vec3 k=mix(vec3(.035,.05,.11),vec3(.004,.008,.03),pow(y,.5));vec2 q=vec2(atan(d.z,d.x)*180.,d.y*220.);k+=step(.9965,h(floor(q)))*smoothstep(.05,.3,y)*.9;float mo=dot(d,normalize(vec3(-.35,.3,-.89)));k+=vec3(1.,.95,.8)*(smoothstep(.9993,.9996,mo)*1.6+pow(max(mo,0.),200.)*.18);c=mix(k,vec3(.02,.025,.05),cl*.5);}
+  gl_FragColor=vec4(c,1.);}` });
 S.add(new T.Mesh(new T.SphereGeometry(300, 48, 24), skyMat));
 { const es = new T.Scene(); es.add(new T.Mesh(new T.SphereGeometry(50, 32, 16), skyMat)); const gp = new T.Mesh(new T.CircleGeometry(48, 32), new T.MeshBasicMaterial({ color: 0x8a6a50 })); gp.rotation.x = -Math.PI / 2; gp.position.y = -2; es.add(gp);
   S.environment = new T.PMREMGenerator(R).fromScene(es, 0.02).texture; S.environmentIntensity = 0.55; }
 S.add(new T.HemisphereLight(0xcfe0f5, 0x7a5a40, 0.7));
+const hemi = S.children[S.children.length - 1];
 const sun = new T.DirectionalLight(0xffe2b8, 2.8); sun.position.copy(sunDir).multiplyScalar(60); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
 Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 34, bottom: -30, near: 10, far: 140 }); S.add(sun);
 
@@ -318,6 +322,7 @@ box.addEventListener("pointermove", (e) => { if (px === null) return; yaw = Math
 box.addEventListener("pointerup", () => (px = null)); box.addEventListener("pointercancel", () => (px = null));
 function size() { const w = box.clientWidth, h = box.clientHeight; R.setSize(w, h, false); comp.setSize(w, h); R.domElement.style.width = w + "px"; R.domElement.style.height = h + "px"; C.aspect = w / h; C.fov = w < h ? 58 : 42; C.updateProjectionMatrix(); }
 new ResizeObserver(size).observe(box); size();
+let TT = null;
 let last = performance.now();
 function frame(ms) {
   const dt = Math.min(0.05, (ms - last) / 1000); last = ms; const now = ms / 1000;
@@ -325,10 +330,12 @@ function frame(ms) {
   const off = eye.clone().sub(aim), r = off.length(), th = Math.atan2(off.x, off.z) - yaw, ph = Math.max(0.02, Math.min(1.4, Math.asin(off.y / r) + pitch));
   C.position.set(aim.x + r * Math.cos(ph) * Math.sin(th), aim.y + r * Math.sin(ph), aim.z + r * Math.cos(ph) * Math.cos(th)); C.lookAt(aim);
   for (const p of puffs) { const t = (now * 0.7 + p.a) % 6, q = t / 6, o = smokeSrc[0]; p.s.position.set(o.x + Math.sin(t * 1.6 + p.a) * 0.25 * q + q * q * 0.9, o.y + t * 0.55, o.z + Math.cos(t * 1.3 + p.a * 2) * 0.2 * q); const sc = 0.12 + q * 1.1; p.s.scale.set(sc, sc * 1.4, 1); p.s.material.opacity = Math.min(1, q * 8) * (1 - q) * 0.28; }
+  if (TT) TT.tick(dt, now);
   comp.render(); requestAnimationFrame(frame);
 }
 new FontFace("Tho", "url(" + HAN + ")").load().then((f) => document.fonts.add(f)).catch(() => {}).then(() => {
   // chữ Hán chỉ dựng sau khi phông đã nạp
-  lettered(); noiThat({ S, mesh, bx, cyl, lathe, ball, tube, rb, inst, wood, lacq, gold, bronze, M, V3 }); requestAnimationFrame(frame);
+  lettered(); noiThat({ S, mesh, bx, cyl, lathe, ball, tube, rb, inst, wood, lacq, gold, bronze, M, V3 }); TT = tuongTac({ S, C, R, box, sun, hemi, skyMat, smokeT, sunDir }); window.NhaTho.ready = true; requestAnimationFrame(frame);
 });
-window.NhaTho = { view(v, jump) { if (!STOPS[v]) return; stop = v; yaw = pitch = 0; if (jump) first = true; }, ready: true };
+window.NhaTho = { view(v, jump) { if (!STOPS[v]) return; stop = v; yaw = pitch = 0; if (jump) first = true; if (TT) TT.stop(v); },
+  mode(m) { if (TT) TT.mode(m); }, ready: false };
