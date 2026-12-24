@@ -11,6 +11,7 @@ import { FONT, rnd, relief, gv, spiral, petal, lotus, vine, border, han } from "
 import HAN from "./han2.woff2";
 import { noiThat } from "./noithat.js";
 import { tuongTac } from "./tuongtac.js";
+import { diBo } from "./dibo.js";
 
 const box = document.querySelector("#stage");
 const R = new T.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
@@ -186,6 +187,7 @@ for (const h of HALLS) hall(h);
 function steps(z, y0, y1, w) { const n = Math.ceil((y1 - y0) / 0.15); for (let i = 0; i < n; i++) bx(w, ((y1 - y0) / n) * (i + 1), 0.34, stone, 0, y0 + ((y1 - y0) / n) * (i + 1) / 2, z + (n - 1 - i) * 0.32);
   for (const s of [-1, 1]) { const x = s * (w / 2 + 0.28), L = n * 0.32; const pts = [[x, y1 + 0.3, z - 0.1], [x + s * 0.03, y0 + (y1 - y0) * 0.75 + 0.42, z + L * 0.3], [x, y0 + (y1 - y0) * 0.45 + 0.2, z + L * 0.55], [x, y0 + 0.38, z + L * 0.8], [x, y0 + 0.62, z + L + 0.12]]; tube(pts, 0.2, 0.15, mossStone, S, 48); mesh(ball(0.24), mossStone, x, y0 + 0.66, z + L + 0.16).scale.z = 1.25; bx(0.3, 0.1, 0.24, mossStone, x, y0 + 0.6, z + L + 0.44); for (const t of [-1, 1]) { tube([[x + t * 0.12, y0 + 0.82, z + L + 0.1], [x + t * 0.2, y0 + 1.06, z + L - 0.12]], 0.045, 0.008, mossStone, S, 8, 6); mesh(ball(0.055), lime, x + t * 0.14, y0 + 0.74, z + L + 0.36); } for (let k = 1; k < 12; k++) { const c = new T.CatmullRomCurve3(pts.map((a) => V3(...a))).getPointAt(k / 12); mesh(new T.ConeGeometry(0.08, 0.2, 4), mossStone, c.x, c.y + 0.22, c.z).rotation.x = -0.6; } } }
 steps(3.5, 0, 0.67, 3.4); steps(-5.2, 0.67, 1.22, 2.6); steps(-12.4, 1.22, 1.77, 2.4);
+bx(2.6, 0.67, 1.2, stone, 0, 0.335, -3.85); bx(2.4, 1.22, 1.6, stone, 0, 0.61, -11.95);
 /* ---------- cổng, tường bao, bình phong ---------- */
 function pillar(x, z, h, w) { bx(w + 0.3, 0.5, w + 0.3, stone, x, 0.25, z); bx(w, h, w, wallM, x, h / 2 + 0.4, z); for (const y of [0.7, h - 0.2, h + 0.4]) bx(w + 0.16, 0.14, w + 0.16, lime, x, y, z); bx(w + 0.06, 0.5, w + 0.06, darkLime, x, h + 0.75, z); bx(w + 0.24, 0.1, w + 0.24, lime, x, h + 1.05, z);
   // đỉnh trụ: đế sen và búp sen
@@ -317,18 +319,20 @@ function target() {
   e2.add(a2); if (s[1] < 6) e2.y = s[1];
 }
 let px = null, py = 0;
-box.addEventListener("pointerdown", (e) => { px = e.clientX; py = e.clientY; box.setPointerCapture(e.pointerId); });
+const walk = diBo({ C, box });
+box.addEventListener("pointerdown", (e) => { if (walk.on) return; px = e.clientX; py = e.clientY; box.setPointerCapture(e.pointerId); });
 box.addEventListener("pointermove", (e) => { if (px === null) return; yaw = Math.max(-1.2, Math.min(1.2, yaw + (e.clientX - px) * 0.005)); pitch = Math.max(-0.35, Math.min(0.5, pitch + (e.clientY - py) * 0.004)); px = e.clientX; py = e.clientY; });
 box.addEventListener("pointerup", () => (px = null)); box.addEventListener("pointercancel", () => (px = null));
-function size() { const w = box.clientWidth, h = box.clientHeight; R.setSize(w, h, false); comp.setSize(w, h); R.domElement.style.width = w + "px"; R.domElement.style.height = h + "px"; C.aspect = w / h; C.fov = w < h ? 58 : 42; C.updateProjectionMatrix(); }
+function size() { const w = box.clientWidth, h = box.clientHeight; R.setSize(w, h, false); comp.setSize(w, h); R.domElement.style.width = w + "px"; R.domElement.style.height = h + "px"; C.aspect = w / h; C.fov = document.body.classList.contains("walk") ? (w < h ? 70 : 55) : w < h ? 58 : 42; C.updateProjectionMatrix(); }
 new ResizeObserver(size).observe(box); size();
 let TT = null;
 let last = performance.now();
 function frame(ms) {
   const dt = Math.min(0.05, (ms - last) / 1000); last = ms; const now = ms / 1000;
   target(); const k = first ? 1 : 1 - Math.pow(0.12, dt); first = false; eye.lerp(e2, k); aim.lerp(a2, k);
-  const off = eye.clone().sub(aim), r = off.length(), th = Math.atan2(off.x, off.z) - yaw, ph = Math.max(0.02, Math.min(1.4, Math.asin(off.y / r) + pitch));
-  C.position.set(aim.x + r * Math.cos(ph) * Math.sin(th), aim.y + r * Math.sin(ph), aim.z + r * Math.cos(ph) * Math.cos(th)); C.lookAt(aim);
+  if (!walk.on) { const off = eye.clone().sub(aim), r = off.length(), th = Math.atan2(off.x, off.z) - yaw, ph = Math.max(0.02, Math.min(1.4, Math.asin(off.y / r) + pitch));
+  C.position.set(aim.x + r * Math.cos(ph) * Math.sin(th), aim.y + r * Math.sin(ph), aim.z + r * Math.cos(ph) * Math.cos(th)); C.lookAt(aim); }
+  if (walk.on) walk.tick(dt);
   for (const p of puffs) { const t = (now * 0.7 + p.a) % 6, q = t / 6, o = smokeSrc[0]; p.s.position.set(o.x + Math.sin(t * 1.6 + p.a) * 0.25 * q + q * q * 0.9, o.y + t * 0.55, o.z + Math.cos(t * 1.3 + p.a * 2) * 0.2 * q); const sc = 0.12 + q * 1.1; p.s.scale.set(sc, sc * 1.4, 1); p.s.material.opacity = Math.min(1, q * 8) * (1 - q) * 0.28; }
   if (TT) TT.tick(dt, now);
   comp.render(); requestAnimationFrame(frame);
@@ -337,5 +341,7 @@ new FontFace("Tho", "url(" + HAN + ")").load().then((f) => document.fonts.add(f)
   // chữ Hán chỉ dựng sau khi phông đã nạp
   lettered(); noiThat({ S, mesh, bx, cyl, lathe, ball, tube, rb, inst, wood, lacq, gold, bronze, M, V3 }); TT = tuongTac({ S, C, R, box, sun, hemi, skyMat, smokeT, sunDir }); window.NhaTho.ready = true; requestAnimationFrame(frame);
 });
-window.NhaTho = { view(v, jump) { if (!STOPS[v]) return; stop = v; yaw = pitch = 0; if (jump) first = true; if (TT) TT.stop(v); },
-  mode(m) { if (TT) TT.mode(m); }, ready: false };
+window.NhaTho = { view(v, jump) { if (!STOPS[v]) return; if (walk.on) { walk.set(false); first = true; } stop = v; yaw = pitch = 0; if (jump) first = true; if (TT) TT.stop(v); },
+  mode(m) { if (TT) TT.mode(m); },
+  walk(v) { walk.set(v, stop); px = null; if (!v) first = true; if (TT) TT.stop(null); },
+  get pos() { return walk.pos; }, ready: false };
