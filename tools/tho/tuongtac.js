@@ -9,8 +9,8 @@ const ITEMS = [
   ["chieng", "Chiêng đồng", "Chiêng đi cùng trống trong nghi thức tế, điểm nhịp mỗi tuần lễ.", 6.7, 1.75, -1.45, 1.4, 2.0, 0.9, "chieng"],
   ["khanh", "Khánh đồng", "Khánh đồng âm với chữ “khánh” nghĩa là mừng, gửi mong ước phúc lành.", 4.95, 1.8, -1.8, 1.4, 1.8, 0.7, "khanh"],
   ["huongan", "Hương án tiền đường", "Bàn dâng hương, nơi con cháu đứng lễ trước khi vào trong.", 0, 1.5, -0.6, 2.2, 1.6, 0.9, "huong1"],
-  ["phan", "Phản gỗ", "Nơi các cụ và con cháu ngồi nghỉ, uống nước, bàn việc họ.", 7.2, 1.2, 1.85, 2.3, 0.9, 4.0],
-  ["phan2", "Phản gỗ", "Nơi các cụ và con cháu ngồi nghỉ, uống nước, bàn việc họ.", -7.2, 1.2, 1.85, 2.3, 0.9, 4.0],
+  ["phan", "Phản gỗ", "Nơi các cụ và con cháu ngồi nghỉ, uống nước, bàn việc họ.", 7.2, 1.2, 3.0, 2.3, 0.9, 1.7],
+  ["phan2", "Phản gỗ", "Nơi các cụ và con cháu ngồi nghỉ, uống nước, bàn việc họ.", -7.2, 1.2, 3.0, 2.3, 0.9, 1.7],
   ["chong", "Chõng tre", "Chiếc chõng quen thuộc của làng quê Bắc Bộ, để ngồi hóng mát.", -7.4, 0.5, 12, 2.2, 0.9, 1.3],
   ["chong2", "Chõng tre", "Chiếc chõng quen thuộc của làng quê Bắc Bộ, để ngồi hóng mát.", 7.2, 0.5, 12.4, 2.2, 0.9, 1.3],
   ["banda", "Bàn ghế đá", "Chỗ uống nước, hàn huyên ngoài sân ngày họp họ.", -8.2, 0.6, 17.2, 2.4, 1.2, 2.4],
@@ -23,16 +23,22 @@ const ITEMS = [
   ["tan2", "Tàn, lọng", "Vật che trang trọng, tỏ lòng tôn kính với tiên tổ.", -2.4, 2.3, -2.15, 1.0, 2.6, 0.6],
   ["congdong", "Ban công đồng", "Thờ chung các vị tiên tổ. Hoành phi 敬如在 (Kính như tại): kính cẩn như người đang còn đó.", 0, 2.7, -9.0, 3.2, 3.0, 1.2],
   ["baivi", "Hậu cung: long ngai, bài vị", "Nơi tôn nghiêm nhất, đặt bài vị tiên tổ. Hoành phi 德流光 (Đức lưu quang): đức của tổ tiên toả sáng mãi.", 0, 3.3, -19.3, 2.4, 2.6, 0.8],
-  ["giapha", "Hòm gia phả", "Cất giữ gia phả, sắc phong và giấy tờ quý của dòng họ.", 3.0, 2.7, -19.0, 0.9, 1.3, 0.7],
-  ["giapha2", "Hòm gia phả", "Cất giữ gia phả, sắc phong và giấy tờ quý của dòng họ.", -3.0, 2.7, -19.0, 0.9, 1.3, 0.7],
+  ["giapha", "Hòm gia phả", "Cất giữ gia phả, sắc phong và giấy tờ quý của dòng họ.", 3.05, 2.7, -19.0, 0.9, 1.3, 0.7],
+  ["giapha2", "Hòm gia phả", "Cất giữ gia phả, sắc phong và giấy tờ quý của dòng họ.", -3.05, 2.7, -19.0, 0.9, 1.3, 0.7],
   ["luhuong", "Lư hương ngoài sân", "Nén hương đầu tiên kính trời đất và tiên tổ trước khi vào nhà thờ.", 0, 1.4, 11.2, 2.4, 2.2, 2.0, "huong0"],
   ["binhphong", "Bình phong", "Chắn trước sân theo quan niệm phong thuỷ, giữ sự kín đáo, tụ khí lành.", 0, 1.6, 16.6, 4.0, 2.8, 0.8],
   ["bia", "Bia công đức", "Ghi công những người đóng góp dựng và tu sửa nhà thờ.", -9.2, 1.5, 13.5, 1.6, 2.6, 1.6],
   ["lau", "Lầu hoá vàng", "Nơi hoá vàng mã sau khi lễ xong.", 9.6, 1.5, 9.5, 1.7, 2.8, 1.7],
+  ["thanlinh", "Ban Thần linh", "Thờ thần linh cai quản đất đai nơi dựng nhà thờ. Hoành phi 威靈顯赫 (Uy linh hiển hách).", -7.2, 1.9, 0.3, 1.9, 2.4, 0.9],
+  ["thodia", "Ban Thổ địa", "Thờ Thổ công, Thổ địa trông coi, giữ yên đất hương hoả. Hoành phi 福德正神 (Phúc đức chính thần).", 7.2, 1.9, 0.3, 1.9, 2.4, 0.9],
+  ["anhhung", "Ban Anh hùng dân tộc", "Tưởng nhớ Đức Thánh Trần Hưng Đạo và các bậc anh hùng có công giữ nước. Hoành phi 陳朝顯聖 (Trần triều hiển thánh).", -6.2, 2.5, -9.15, 1.9, 2.6, 0.9],
+  ["bacho", "Ban thờ Bác Hồ", "Con cháu tưởng nhớ công ơn Chủ tịch Hồ Chí Minh.", 6.2, 2.5, -9.15, 1.9, 2.6, 0.9],
+  ["chieumuc", "Ban tả chiêu", "Bài vị các vị tiên tổ đời sau, xếp bên trái theo lối chiêu mục.", -4.6, 2.9, -19.0, 1.8, 1.8, 0.8],
+  ["chieumuc2", "Ban hữu mục", "Bài vị các vị tiên tổ đời sau, xếp bên phải theo lối chiêu mục.", 4.6, 2.9, -19.0, 1.8, 1.8, 0.8],
   ["cong", "Cổng nhà thờ", "宋族祠堂 (Tống tộc từ đường): nhà thờ họ Tống. Con cháu bước qua cổng là về với cội nguồn.", 0, 4.1, 21.5, 3.2, 1.4, 1.0],
-  ["ho", "Hồ bán nguyệt", "Mặt nước trước nhà thờ, theo quan niệm xưa là nơi tụ phúc.", 0, 0.3, 28.5, 12, 0.6, 6],
+  ["ho", "Hồ bán nguyệt", "Mặt nước trước nhà thờ, theo quan niệm xưa là nơi tụ phúc. Trong hồ có sen, súng và đàn cá koi.", 0, 0.3, 28.5, 12, 0.6, 6],
 ];
-const AT_STOP = { luhuong: "luhuong", chiengtrong: "chieng", trongchuong: "trong", trungduong: "congdong", haucung: "baivi", tdtrong: "huongan" };
+const AT_STOP = { ho: "ho", thanlinh: "thanlinh", thodia: "thodia", anhhung: "anhhung", bacho: "bacho", chieumuc: "chieumuc2", luhuong: "luhuong", chiengtrong: "chieng", trongchuong: "trong", trungduong: "congdong", haucung: "baivi", tdtrong: "huongan" };
 const LABEL = { trong: "Đánh trống", chuong: "Thỉnh chuông", chieng: "Đánh chiêng", khanh: "Gõ khánh", huong0: "Thắp hương", huong1: "Thắp hương" };
 
 export function tuongTac({ S, C, R, box, sun, hemi, skyMat, smokeT, sunDir }) {

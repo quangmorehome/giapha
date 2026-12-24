@@ -4,7 +4,6 @@ import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
-import { Reflector } from "three/examples/jsm/objects/Reflector.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { FONT, rnd, relief, gv, spiral, petal, lotus, vine, border, han } from "./chung.js";
@@ -12,6 +11,8 @@ import HAN from "./han2.woff2";
 import { noiThat } from "./noithat.js";
 import { tuongTac } from "./tuongtac.js";
 import { diBo } from "./dibo.js";
+import { ao } from "./ao.js";
+import { rua } from "./rua.js";
 import { makeKhung } from "./mai.js";
 import { makeDragon } from "./rong.js";
 import { gop } from "./gop.js";
@@ -254,7 +255,7 @@ function urn(x, z) {
   smokeSrc.push(V3(x, 2.5, z));
 }
 urn(0, 11.2);
-function stele(x, z, ry) { const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = ry; S.add(g); bx(1.7, 0.2, 0.9, stone, 0, 0.1, 0, g); mesh(ball(0.6), mossStone, 0, 0.42, 0, g).scale.set(1.15, 0.5, 0.75); mesh(ball(0.2), mossStone, 0, 0.5, 0.56, g).scale.set(0.9, 0.8, 1.4); bx(1.1, 1.6, 0.22, stone, 0, 1.45, 0, g); mesh(cyl(0.55, 0.55, 0.22, 32, 1), stone, 0, 2.25, 0, g).rotation.x = Math.PI / 2;
+function stele(x, z, ry) { const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = ry; S.add(g); bx(1.7, 0.2, 0.9, stone, 0, 0.1, 0, g); rua({ mesh, mat: mossStone, y: 0.18, k: 0.66, ry: -Math.PI / 2, parent: g }); bx(1.1, 1.6, 0.22, stone, 0, 1.45, 0, g); mesh(cyl(0.55, 0.55, 0.22, 32, 1), stone, 0, 2.25, 0, g).rotation.x = Math.PI / 2;
   const t = cv(512, 768, (c, w, h) => { c.fillStyle = "#77736a"; c.fillRect(0, 0, w, h); speck(c, w, h, 3000, 0.25); c.strokeStyle = "#3b372f"; c.lineWidth = 10; c.strokeRect(20, 20, w - 40, h - 40); c.fillStyle = "#2c2821"; c.textAlign = "center"; c.font = "90px Tho, serif"; c.fillText("功德", w / 2, 120); c.font = "30px Tho, serif"; for (let i = 0; i < 9; i++) for (let j = 0; j < 14; j++) c.fillText("祖德流芳千載盛兒孫積善萬年榮"[(rnd() * 14) | 0], 70 + i * 47, 210 + j * 37); });
   mesh(new T.PlaneGeometry(0.95, 1.45), M({ map: t, roughness: 0.8 }), 0, 1.45, 0.115, g); }
 function burner(x, z) { bx(1.5, 0.3, 1.5, stone, x, 0.15, z); bx(1.15, 1.2, 1.15, brickM, x, 0.9, z); bx(0.55, 0.6, 1.18, M({ color: 0x0d0604 }), x, 0.72, z); mesh(ball(0.16), M({ color: 0xff7a20, emissive: 0xff5a08, emissiveIntensity: 3 }), x, 0.5, z + 0.45).scale.y = 0.5; bx(1.35, 0.12, 1.35, lime, x, 1.56, z); roof(x, z, 1.65, 0.2, 0.85, 0.85, 0.7, 0.3); mesh(lathe([[0, 0], [0.14, 0], [0.18, 0.12], [0.06, 0.24], [0.1, 0.32], [0, 0.44]], 16), mossStone, x, 2.4, z); }
@@ -300,14 +301,12 @@ inst(leafGeo(0.55, 0.11, 0.25), leafM, leaflets);
 inst(leafGeo(0.1, 0.065, -0.25), M({ color: 0xffffff, roughness: 0.5, side: T.DoubleSide, emissive: 0x2a281c }), petals5, false);
 
 /* ---------- hồ bán nguyệt ---------- */
+let AO;
 { const Z = GZ + 3.2, Rr = 7.5;
-  const water = NHE ? new T.Mesh(new T.CircleGeometry(Rr, 48, Math.PI, Math.PI), M({ color: 0x1f3b33, roughness: 0.05, metalness: 0.6 })) : new Reflector(new T.CircleGeometry(Rr, 64, Math.PI, Math.PI), { textureWidth: 512, textureHeight: 512, color: 0x50685c });
-  water.rotation.x = -Math.PI / 2; water.position.set(0, 0.04, Z); S.add(water);
-  const rim = []; for (let i = 0; i <= 64; i++) { const a = (i / 64) * Math.PI; rim.push([Math.cos(a) * Rr, 0.14, Z + Math.sin(a) * Rr]); }
+  const rim = []; for (let i = 0; i <= 64; i++) { const a = (i / 64) * Math.PI; rim.push([Math.cos(a) * Rr, 0.2, Z + Math.sin(a) * Rr]); }
   tube(rim, 0.22, 0.22, stone, S, 120); bx(Rr * 2 + 0.4, 0.32, 0.4, stone, 0, 0.14, Z);
   for (let i = 0; i <= 14; i++) { const x = -Rr + (i * Rr * 2) / 14; bx(0.16, 0.7, 0.16, stone, x, 0.55, Z - 0.05); mesh(ball(0.11), mossStone, x, 0.98, Z - 0.05); } bx(Rr * 2, 0.1, 0.1, stone, 0, 0.72, Z - 0.05);
-  const pads = [], fl = []; for (let i = 0; i < 90; i++) { const a = 0.15 + rnd() * 2.84, r = 1.5 + rnd() * (Rr - 2.2); if (Math.abs(Math.cos(a) * r) < 2.4 && rnd() < 0.8) continue; const p = V3(Math.cos(a) * r, 0.07 + rnd() * 0.04, Z + Math.sin(a) * r), s = 0.5 + rnd() * 0.8; pads.push({ p, r: [0, rnd() * 6, 0], s: [s, 1, s], c: [0x3f6e2c, 0x558236, 0x35602a][(rnd() * 3) | 0] }); if (i % 6 === 0) for (let k = 0; k < 14; k++) fl.push({ p: p.clone().add(V3(0, 0.12, 0)), r: [k < 8 ? -1.0 : -0.45, k * 0.83, 0], s: [1, 1, 1], c: k < 8 ? 0xef8fb0 : 0xf9c3d5 }); }
-  inst(new T.CylinderGeometry(0.34, 0.34, 0.012, 20, 1, false, 0.35, 5.7), M({ roughness: 0.6 }), pads); inst(leafGeo(0.24, 0.13, -0.3), M({ roughness: 0.5, side: T.DoubleSide, emissive: 0x2a0a14 }), fl);
+  AO = ao({ S, inst, V3, Z, Rr });
 }
 
 /* ---------- khói ---------- */
@@ -330,11 +329,17 @@ const STOPS = {
   tdtrong: [0, 2.45, 4.1, 0, 1.6, -1, 2.8, 1.05],
   chiengtrong: [2.7, 2.8, 1.8, 5.9, 1.7, -1.5, 1.7, 1.0],
   trongchuong: [-2.7, 2.8, 1.8, -5.9, 1.7, -1.5, 1.7, 1.0],
-  trungduong: [0, 3.2, -5.6, 0, 2.55, -9.2, 2.2, 1.2],
+  trungduong: [0, 3.5, -4.9, 0, 2.15, -9.2, 2.2, 1.2],
   haucung: [0, 3.55, -14.7, 0, 3.25, -19.3, 1.45, 1.1],
   phan: [4.3, 3.1, 4.1, 8.2, 1.85, 1.1, 1.8, 1.0],
   banda: [-3.6, 3.2, 20.2, -8.0, 0.6, 16.0, 2.0, 1.1],
   maigo: [0, 1.9, 4.5, 0, 4.1, -0.4, 1.2, 1.0],
+  ho: [2.5, 4.6, 34.5, 0, 0.2, 27.2, 4.2, 1.0],
+  thanlinh: [-5.6, 2.9, 3.9, -7.2, 1.8, 0.1, 1.2, 1.0],
+  thodia: [5.6, 2.9, 3.9, 7.2, 1.8, 0.1, 1.2, 1.0],
+  anhhung: [-4.9, 3.1, -6.95, -6.25, 2.55, -9.4, 0.9, 1.0],
+  bacho: [4.9, 3.1, -6.95, 6.25, 2.55, -9.4, 0.9, 1.0],
+  chieumuc: [2.5, 3.6, -15.2, 4.6, 2.7, -19.1, 1.2, 1.0],
   bacap: [31, 11, -5, 0, 2.6, -8, 13],
 };
 let stop = "cong", yaw = 0, pitch = 0, first = true;
@@ -360,12 +365,12 @@ function frame(ms) {
   C.position.set(aim.x + r * Math.cos(ph) * Math.sin(th), aim.y + r * Math.sin(ph), aim.z + r * Math.cos(ph) * Math.cos(th)); C.lookAt(aim); }
   if (walk.on) walk.tick(dt);
   for (const p of puffs) { const t = (now * 0.7 + p.a) % 6, q = t / 6, o = smokeSrc[0]; p.s.position.set(o.x + Math.sin(t * 1.6 + p.a) * 0.25 * q + q * q * 0.9, o.y + t * 0.55, o.z + Math.cos(t * 1.3 + p.a * 2) * 0.2 * q); const sc = 0.12 + q * 1.1; p.s.scale.set(sc, sc * 1.4, 1); p.s.material.opacity = Math.min(1, q * 8) * (1 - q) * 0.28; }
-  if (TT) TT.tick(dt, now);
+  AO.tick(dt, now); if (TT) TT.tick(dt, now);
   comp.render(); requestAnimationFrame(frame);
 }
 new FontFace("Tho", "url(" + HAN + ")").load().then((f) => document.fonts.add(f)).catch(() => {}).then(() => {
   // chữ Hán chỉ dựng sau khi phông đã nạp
-  lettered(); noiThat({ S, mesh, bx, cyl, lathe, ball, tube, rb, inst, wood, lacq, gold, bronze, M, V3 }); gop(S, new Set()); R.shadowMap.needsUpdate = true; TT = tuongTac({ S, C, R, box, sun, hemi, skyMat, smokeT, sunDir }); window.NhaTho.ready = true; requestAnimationFrame(frame);
+  lettered(); noiThat({ S, mesh, bx, cyl, lathe, ball, tube, rb, inst, wood, lacq, gold, bronze, M, V3 }); gop(S, new Set(AO.meshes)); R.shadowMap.needsUpdate = true; TT = tuongTac({ S, C, R, box, sun, hemi, skyMat, smokeT, sunDir }); window.NhaTho.ready = true; requestAnimationFrame(frame);
 });
 window.NhaTho = { view(v, jump) { if (!STOPS[v]) return; if (walk.on) { walk.set(false); first = true; } stop = v; yaw = pitch = 0; if (jump) first = true; if (TT) TT.stop(v); },
   mode(m) { if (TT) TT.mode(m); R.shadowMap.needsUpdate = true; },
