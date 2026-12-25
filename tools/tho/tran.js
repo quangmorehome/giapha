@@ -82,27 +82,45 @@ export function tuongTran({ parent, mesh, x, y, z, k = 1 }) {
   for (let i = 0; i < C.count; i++) { const u = C.getX(i) * 2, t = 0.5 - C.getY(i), w = 0.2 + 0.15 * Math.pow(t, 0.8); C.setXYZ(i, u * w, B + 1.09 - t * 1.0, -0.1 - 0.135 * t + Math.pow(Math.abs(u), 2.2) * 0.085 * (1 - t * 0.6) + Math.sin(u * 11 + t * 2) * 0.026 * t); }
   cg.computeVertexNormals(); m(cg, sam);
 
-  /* ---------- tay áo rộng, bàn tay ---------- */
-  // tay phải (bên trái người xem) co trước ngực cầm cuộn thư
-  ong([[-0.185, B + 1.035, 0], [-0.29, B + 0.89, 0], [-0.285, B + 0.8, 0.04]], 0.075, 0.072, khac(may, 2.5));
-  ong([[-0.285, B + 0.8, 0.04], [-0.22, B + 0.81, 0.15], [-0.14, B + 0.84, 0.205]], 0.078, 0.052);
-  ong([[-0.275, B + 0.79, 0.05], [-0.255, B + 0.68, 0.085], [-0.205, B + 0.66, 0.11]], 0.06, 0.012, sam, 16);
-  // tay trái chống đốc kiếm bên hông
-  ong([[0.185, B + 1.035, 0], [0.295, B + 0.87, -0.005], [0.315, B + 0.76, 0.035]], 0.075, 0.072, khac(may, 2.5));
-  ong([[0.315, B + 0.76, 0.035], [0.29, B + 0.69, 0.1], [0.252, B + 0.662, 0.14]], 0.072, 0.046);
-  ong([[0.32, B + 0.75, 0.02], [0.33, B + 0.62, 0.04], [0.3, B + 0.57, 0.08]], 0.06, 0.012, sam, 16);
-  for (const [c0, c1] of [[[-0.17, B + 0.828, 0.19], [-0.135, B + 0.842, 0.208]], [[0.262, B + 0.672, 0.128], [0.247, B + 0.655, 0.146]]]) { ong([c0, c1], 0.056, 0.056, sam, 2); }
-  // cuộn thư cầm đứng
-  const cx = -0.105, cz = 0.225; ong([[cx - 0.008, B + 0.7, cz], [cx + 0.008, B + 1.02, cz]], 0.031, 0.031, vang, 4);
-  for (const [py, px, r] of [[0.7, -0.008, 0.04], [0.73, -0.006, 0.035], [0.99, 0.006, 0.035], [1.02, 0.008, 0.04]]) vanh(r - 0.008, 0.009, cx + px, B + py, cz); cau(0.024, vang, cx + 0.01, B + 1.045, cz); cau(0.022, vang, cx - 0.01, B + 0.675, cz);
-  const tay = (px, py, pz) => { cau(0.042, vang, px, py, pz, [0.95, 1.05, 0.95]); };
-  tay(cx - 0.012, B + 0.85, cz - 0.008); for (let i = 0; i < 4; i++) ong([[cx - 0.04, B + 0.882 - i * 0.022, cz + 0.008], [cx, B + 0.884 - i * 0.022, cz + 0.044], [cx + 0.036, B + 0.878 - i * 0.022, cz + 0.012]], 0.0115, 0.009, vang, 10);
-  ong([[cx - 0.03, B + 0.88, cz], [cx + 0.01, B + 0.912, cz + 0.028]], 0.013, 0.01, vang, 6);
-  // kiếm: chuôi, chắn, bao kiếm chống xuống phía sau bên trái tượng
-  tay(0.238, B + 0.648, 0.158); for (let i = 0; i < 4; i++) ong([[0.268, B + 0.678 - i * 0.022, 0.155], [0.244, B + 0.676 - i * 0.022, 0.202], [0.21, B + 0.67 - i * 0.022, 0.172]], 0.0115, 0.009, vang, 10);
-  cau(0.028, vang, 0.232, B + 0.708, 0.158); ong([[0.234, B + 0.7, 0.158], [0.245, B + 0.57, 0.155]], 0.016, 0.016, sam, 4);
-  ong([[0.195, B + 0.575, 0.155], [0.3, B + 0.59, 0.155]], 0.017, 0.017, vang, 4); for (const px of [0.19, 0.305]) cau(0.022, vang, px, B + 0.575 + (px - 0.19) * 0.14, 0.155);
-  ong([[0.249, B + 0.57, 0.154], [0.29, B + 0.3, 0.11], [0.34, B + 0.03, 0.04]], 0.032, 0.022, sam, 24); for (const [px, py, pz] of [[0.256, 0.52, 0.146], [0.29, 0.3, 0.11], [0.336, 0.05, 0.045]]) { const o = vanh(0.03, 0.009, px, B + py, pz); o.rotation.y = 0.15; }
+  /* ---------- tay áo, bàn tay, cuộn thư, kiếm ---------- */
+  const V = (p) => new T.Vector3(...p);
+  // nắm tay quanh một cán: c tâm cán, a hướng cán, e = 1 lòng bàn tay phía -x, e = -1 phía +x
+  const nam = (c, a, e, r, coTay) => {
+    const C0 = V(c), A = V(a).normalize(), N = new T.Vector3(0, 0, 1).addScaledVector(A, -A.z).normalize(), Tn = new T.Vector3().crossVectors(A, N).multiplyScalar(e);
+    const P = (h, th, rr = r) => C0.clone().addScaledVector(A, h).addScaledVector(N, Math.cos(th) * rr).addScaledVector(Tn, Math.sin(th) * rr).toArray();
+    [0.03, 0.01, -0.01, -0.03].forEach((h, i) => { const R = i === 3 ? 0.0088 : 0.0102, q = r + R * 0.8; // bốn ngón ôm cán, có đốt
+      ong([P(h, -1.1, q), P(h, -0.15, q + 0.006), P(h, 0.9, q), P(h, 2.0, q), P(h - 0.002, 2.9, q - 0.002)], R * 1.08, R * 0.8, vang, 18); cau(R * 1.12, vang, ...P(h, -0.1, q + 0.005)); cau(R * 0.8, vang, ...P(h - 0.002, 2.9, q - 0.002)); });
+    const pc = V(P(0, -1.45, r + 0.016)); const lb = cau(0.03, vang, pc.x, pc.y, pc.z, [0.8, 1.35, 1.0]); lb.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), A); // lòng và mu bàn tay
+    ong([P(0.028, -1.6, r + 0.022), P(0.05, -2.4, r + 0.016), P(0.04, -3.45, r + 0.008)], 0.015, 0.009, vang, 12); cau(0.009, vang, ...P(0.04, -3.45, r + 0.008)); // ngón cái
+    ong([pc.toArray(), pc.clone().lerp(V(coTay), 0.55).toArray(), coTay], 0.026, 0.03, vang, 10);
+  };
+  const tayAo = (vai, khuyu, co, ru) => { // tay áo thụng: bắp, cẳng tay loe dần, cổ tay viền, vạt rủ
+    const giua = (p, q, t, d = [0, 0, 0]) => p.map((v, i) => v + (q[i] - v) * t + d[i]);
+    ong([vai, giua(vai, khuyu, 0.5, [Math.sign(vai[0]) * 0.012, 0, 0]), khuyu], 0.072, 0.062, vang, 18); cau(0.062, vang, ...khuyu); cau(0.056, vang, ...vai);
+    ong([khuyu, giua(khuyu, co, 0.5), co], 0.062, 0.054, vang, 18);
+    const d = V(co).sub(V(khuyu)).normalize();
+    for (const [lui, rr] of [[0, 0.054]]) { const p = V(co).addScaledVector(d, -lui), o = m(new T.TorusGeometry(rr, 0.006, 8, seg), sam, p.x, p.y, p.z); o.quaternion.setFromUnitVectors(new T.Vector3(0, 0, 1), d); }
+    cau(0.046, sam, ...V(co).addScaledVector(d, -0.012).toArray());
+    const v = ong([giua(khuyu, co, 0.65, [0, -0.025, 0]), giua(khuyu, ru, 0.6), ru], 0.045, 0.01, vang, 16); v.geometry.computeBoundingBox();
+    ong([khuyu, giua(khuyu, ru, 0.6), ru], 0.052, 0.008, sam, 16);
+  };
+  const cx = -0.095, cz = 0.215; // cuộn thư
+  tayAo([-0.17, B + 1.045, 0], [-0.272, B + 0.855, 0.005], [-0.178, B + 0.848, 0.168], [-0.262, B + 0.64, 0.04]);
+  ong([[cx - 0.008, B + 0.71, cz], [cx + 0.008, B + 1.03, cz]], 0.025, 0.025, vang, 4);
+  for (const [py, px, r] of [[0.71, -0.008, 0.033], [0.74, -0.0065, 0.029], [1.0, 0.0065, 0.029], [1.03, 0.008, 0.033]]) vanh(r - 0.006, 0.007, cx + px, B + py, cz); cau(0.02, vang, cx + 0.01, B + 1.05, cz); cau(0.019, vang, cx - 0.01, B + 0.69, cz);
+  nam([cx - 0.001, B + 0.852, cz], [0.05, 1, 0], 1, 0.025, [-0.172, B + 0.848, 0.172]);
+  // kiếm chống xuống bên hông trái tượng
+  const dinh = V([0.228, B + 0.755, 0.152]), mui = V([0.352, B + 0.03, 0.07]), H1 = dinh.clone().sub(mui).normalize(), K = (t) => dinh.clone().lerp(mui, t);
+  const doan = (t0, t1, r0, r1, mat = vang) => ong([K(t0).toArray(), K(t1).toArray()], r0, r1, mat, 8);
+  tayAo([0.17, B + 1.045, 0], [0.292, B + 0.85, -0.012], [0.296, B + 0.718, 0.112], [0.305, B + 0.55, -0.005]);
+  doan(0.02, 0.185, 0.016, 0.016, sam); for (const t of [0.04, 0.165]) doan(t - 0.006, t + 0.006, 0.02, 0.02);
+  { const p = K(0), n = cau(0.027, vang, p.x, p.y, p.z, [1.1, 0.85, 0.8]); n.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), H1); }
+  nam(K(0.105).toArray(), H1.toArray(), -1, 0.016, [0.292, B + 0.712, 0.118]);
+  { const p = K(0.2), g2 = new T.Group(); g2.position.copy(p); g2.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), H1); g.add(g2); // chắn kiếm
+    mesh(new T.BoxGeometry(0.11, 0.022, 0.04), vang, 0, 0, 0, g2); for (const s of [-1, 1]) mesh(new T.SphereGeometry(0.019, 14, 10), vang, s * 0.06, 0.006, 0, g2); mesh(new T.SphereGeometry(0.024, 16, 12), sam, 0, -0.008, 0, g2).scale.set(1, 1.2, 0.95); }
+  { const d0 = K(0.21), d1 = K(1), len = d0.distanceTo(d1), bao = new T.CylinderGeometry(0.027, 0.019, len, 20), o = m(bao, sam, ...d0.clone().lerp(d1, 0.5).toArray()); o.scale.z = 0.6; o.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), H1); // bao kiếm dẹt
+    for (const t of [0.24, 0.45, 0.72, 0.97]) { const p = K(t), r = 0.028 - 0.009 * (t - 0.21), v = vanh(r, 0.006, p.x, p.y, p.z); v.quaternion.setFromUnitVectors(new T.Vector3(0, 0, 1), H1); v.scale.set(1, 0.65, 1); }
+    cau(0.022, vang, d1.x, d1.y, d1.z, [1, 1.2, 0.7]); }
 
   /* ---------- đầu ---------- */
   ong([[0, B + 1.13, 0.004], [0, B + 1.24, 0.014]], 0.05, 0.048, vang, 4);

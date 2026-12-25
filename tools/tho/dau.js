@@ -7,8 +7,8 @@ export function dauTran({ parent, mesh, vang, x, y, z, s = 0.092 }) {
   const g = new T.Group(); g.position.set(x, y, z); g.scale.setScalar(s); parent.add(g);
   const m = (geo, mat, px = 0, py = 0, pz = 0) => mesh(geo, mat, px, py, pz, g);
   const da = vang.clone(); da.vertexColors = true; da.metalness = 0.82; da.roughness = 0.38; da.emissiveIntensity = 0.7; da.side = T.FrontSide;
-  const rau = vang.clone(); rau.color.setHex(0xb07e24); rau.roughness = 0.42;
-  const may = vang.clone(); may.color.setHex(0x6e4a12); may.roughness = 0.5;
+  const rau = vang.clone(); rau.color.setHex(0xdca436); rau.roughness = 0.42;
+  const may = vang.clone(); may.color.setHex(0xeab140); may.roughness = 0.5;
   const trong = vang.clone(); trong.color.setHex(0xfbe3a0); trong.roughness = 0.2;
   const den = vang.clone(); den.color.setHex(0x3a2404); den.roughness = 0.12; den.emissive = new T.Color(0x000000);
   const tia = vang.clone(); tia.color.setHex(0x8a5c12); tia.roughness = 0.2;
@@ -35,8 +35,8 @@ export function dauTran({ parent, mesh, vang, x, y, z, s = 0.092 }) {
     d -= 0.2 * G2(ax, py, 0.38, 0.13, 0.19, 0.125);                        // hốc mắt
     d += 0.016 * G2(ax, py, 0.37, -0.05, 0.18, 0.05);                      // bọng dưới mắt
     d -= 0.04 * G2(ax, py, 0.88, 0.42, 0.15, 0.25);                        // thái dương
-    d += 0.065 * G2(ax, py, 0.6, -0.1, 0.22, 0.17);                         // gò má cao
-    d -= 0.045 * G2(ax, py, 0.55, -0.55, 0.17, 0.2);                       // má hóp nhẹ
+    d += 0.16 * G2(ax, py, 0.63, -0.1, 0.15, 0.11);                         // gò má cao
+    d -= 0.11 * G2(ax, py, 0.58, -0.5, 0.15, 0.17);                       // má hóp nhẹ
     // mũi
     const song = muot(0.36, -0.29, py) * muot(-0.43, -0.31, py);
     d += song * (0.27 + 0.02 * G(py - 0.0, 0.1)) * G(px, 0.075 + 0.055 * muot(0.2, -0.3, py));
@@ -45,7 +45,7 @@ export function dauTran({ parent, mesh, vang, x, y, z, s = 0.092 }) {
     d -= 0.05 * G(Math.hypot(ax - 0.14, (py + 0.32) * 1.1) - 0.095, 0.018) * muot(0.12, 0.17, ax);
     d -= 0.05 * G2(ax, py, 0.085, -0.395, 0.045, 0.02);                    // lỗ mũi
     // rãnh mũi má
-    const tn = Math.min(1, Math.max(0, (-0.3 - py) / 0.42)); if (py < -0.26 && py > -0.8) d -= 0.03 * G(ax - (0.21 + 0.2 * Math.pow(tn, 0.8)), 0.028) * G(py + 0.5, 0.2);
+    const tn = Math.min(1, Math.max(0, (-0.3 - py) / 0.42)); if (py < -0.26 && py > -0.8) d += (-0.1 * G(ax - (0.23 + 0.27 * Math.pow(tn, 0.8)), 0.032) + 0.055 * G(ax - (0.32 + 0.27 * Math.pow(tn, 0.8)), 0.055)) * G(py + 0.52, 0.22);
     // nhân trung, môi, cằm
     d += 0.02 * G2(ax, py, 0.055, -0.49, 0.022, 0.06) - 0.022 * G2(px, py, 0, -0.49, 0.028, 0.065);
     d += 0.06 * G2(px, py, 0, -0.63, 0.34, 0.16);                          // vòm miệng
@@ -73,9 +73,9 @@ export function dauTran({ parent, mesh, vang, x, y, z, s = 0.092 }) {
         pos.push(px, py, pz);
         const ax = Math.abs(px), mm = MOM(px); let k = 1, do_ = 0; // đổ bóng đồng ở chỗ lõm
         if (mat > 0.3) {
-          k -= 0.3 * G2(ax, py, 0.38, 0.2, 0.17, 0.06) + 0.5 * G(py - mm, 0.012) * muot(0.34, 0.26, ax) + 0.55 * G2(ax, py, 0.085, -0.398, 0.04, 0.018);
+          k -= 0.16 * G2(ax, py, 0.63, -0.33, 0.17, 0.1) + 0.3 * G2(ax, py, 0.38, 0.2, 0.17, 0.06) + 0.5 * G(py - mm, 0.012) * muot(0.34, 0.26, ax) + 0.55 * G2(ax, py, 0.085, -0.398, 0.04, 0.018);
           k -= 0.16 * G(Math.hypot(ax - 0.14, (py + 0.32) * 1.1) - 0.095, 0.016) * muot(0.12, 0.17, ax) + 0.14 * G(py + 0.775, 0.028) * G(px, 0.18);
-          if (py < -0.28 && py > -0.8) k -= 0.09 * G(ax - (0.21 + 0.2 * Math.pow(Math.min(1, Math.max(0, (-0.3 - py) / 0.42)), 0.8)), 0.022) * G(py + 0.5, 0.18);
+          if (py < -0.28 && py > -0.8) k -= 0.45 * G(ax - (0.23 + 0.27 * Math.pow(Math.min(1, Math.max(0, (-0.3 - py) / 0.42)), 0.8)), 0.032) * G(py + 0.52, 0.2);
           do_ = muot(0.3, 0.2, ax) * muot(mm - 0.11, mm - 0.085, py) * muot(mm + 0.075, mm + 0.045, py);
         }
         col.push(k * (1 - 0.08 * do_), k * (1 - 0.27 * do_), k * (1 - 0.34 * do_));
@@ -126,26 +126,21 @@ export function dauTran({ parent, mesh, vang, x, y, z, s = 0.092 }) {
 
   /* ---------- ria, râu ---------- */
   const zm = (px, py) => beMat(px, py);
-  const ria = rau.clone(); ria.color.setHex(0x80590f);
+  const ria = rau.clone(); ria.color.setHex(0xd09a30);
   for (const e of [-1, 1]) for (let i = 0; i < 44; i++) { // ria mép: vắt ngang trên môi rồi rủ dài hai bên
     const t = (i % 22) / 21, x0 = 0.02 + t * 0.16 + ng() * 0.012, y0 = -0.462 - t * 0.04 + ng() * 0.02;
-    lon([[e * x0, y0, zm(x0, y0) - 0.006], [e * (x0 + 0.12), y0 - 0.035, zm(x0 + 0.12, y0 - 0.035) + 0.04], [e * (0.4 + t * 0.05), -0.62 - t * 0.05, zm(0.42, -0.63) + 0.07 - t * 0.03], [e * (0.5 + t * 0.07 + ng() * 0.04), -0.93 - t * 0.12, 0.96 - t * 0.08], [e * (0.52 + t * 0.1 + ng() * 0.08), -1.32 - (1 - t) * 0.34 + ng() * 0.1, 0.99 - t * 0.08]], 0.028 - t * 0.007, i % 3 ? ria : rau, 30);
+    lon([[e * x0, y0, zm(x0, y0) - 0.006], [e * (x0 + 0.12), y0 - 0.035, zm(x0 + 0.12, y0 - 0.035) + 0.04], [e * (0.46 + t * 0.05), -0.58 - t * 0.05, zm(0.46, -0.6) + 0.08 - t * 0.03], [e * (0.64 + t * 0.06 + ng() * 0.03), -0.9 - t * 0.1, 0.94 - t * 0.08], [e * (0.54 + t * 0.09 + ng() * 0.05), -1.38 - (1 - t) * 0.3 + ng() * 0.08, 1.02 - t * 0.08], [e * (0.68 + t * 0.08), -1.62 - (1 - t) * 0.34, 1.0 - t * 0.08]], 0.028 - t * 0.007, i % 3 ? ria : rau, 30);
   }
-  for (let i = 0; i < 90; i++) { // chòm giữa: ba lớp lọn mảnh, chụm nhọn trước ngực
-    const lop = i % 3, u = ((i / 3) | 0) / 29 - 0.5, x0 = u * 0.46 + ng() * 0.02, y0 = -0.86 - lop * 0.08 - u * u * 0.3, w = Math.sin(i * 1.7) * 0.045, L = 1.58 - Math.abs(u) * 1.25 + ng() * 0.22;
-    lon([[x0, y0, zm(x0, y0) - 0.02], [x0 * 1.08 + w, y0 - L * 0.26, 1.04 - lop * 0.055 - u * u * 0.6], [x0 * 0.72 - w, y0 - L * 0.55, 1.14 - lop * 0.05 - u * u * 0.4], [x0 * 0.4 + w * 0.8, y0 - L * 0.8, 1.17 - lop * 0.045], [x0 * 0.14 - w * 0.3, y0 - L, 1.2 - lop * 0.04 + ng() * 0.07]], 0.026, rau, 34);
+  for (let i = 0; i < 144; i++) { // chòm giữa: ba lớp lọn mảnh, chụm nhọn trước ngực
+    const lop = i % 3, u = ((i / 3) | 0) / 47 - 0.5, x0 = u * 0.56 + ng() * 0.02, y0 = -0.84 - lop * 0.08 - u * u * 0.3 + ng() * 0.07, w = Math.sin(i * 1.7) * 0.045, L = 1.85 - Math.abs(u) * 1.4 + ng() * 0.22;
+    lon([[x0, y0, zm(x0, y0) - 0.02], [x0 * 1.08 + w, y0 - L * 0.26, 1.04 - lop * 0.055 - u * u * 0.6], [x0 * 0.72 - w, y0 - L * 0.55, 1.14 - lop * 0.05 - u * u * 0.4], [x0 * 0.4 + w * 0.8, y0 - L * 0.8, 1.17 - lop * 0.045], [x0 * 0.14 - w * 0.3, y0 - L, 1.2 - lop * 0.04 + ng() * 0.07]], 0.031, rau, 34);
   }
   for (let i = -5; i <= 5; i++) { const x0 = i * 0.012; lon([[x0 * 0.9, -0.76, zm(x0, -0.76) - 0.008], [x0 * 0.8, -0.86, zm(x0, -0.86) + 0.035], [x0 * 0.15, -1.02 + Math.abs(x0), zm(0, -0.93) + 0.075]], 0.0105, i % 2 ? ria : rau, 10); } // chòm dưới môi
-  for (const e of [-1, 1]) for (let i = 0; i < 75; i++) { // râu quai nón: lọn mảnh, so le, lượn sóng theo quai hàm
-    const t = ((i / 3) | 0) / 24, lop = i % 3, x0 = 0.89 - t * 0.53 - lop * 0.045 + ng() * 0.02, y0 = -0.33 - 0.62 * Math.pow(t, 0.9) - lop * 0.04 + ng() * 0.03, L = 0.34 + t * 0.56 + lop * 0.05 + ng() * 0.12, w = Math.sin(((i / 3) | 0) * 0.5 + lop) * 0.022;
-    const z0 = zm(x0, y0) - 0.035;
-    lon([[e * x0, y0, z0], [e * (x0 + 0.01 + w), y0 - L * 0.32, z0 + 0.08], [e * (x0 - 0.02 - w), y0 - L * 0.68, z0 + 0.15 + t * 0.08], [e * (x0 - 0.07 + w * 0.6), y0 - L, z0 + 0.16 + t * 0.12]], 0.021, rau, 22);
-  }
   // tóc mai: chải xuôi từ dưới khăn ra sau tai
   const toc = vang.clone(); toc.color.setHex(0xb98828); toc.roughness = 0.46;
   for (const e of [-1, 1]) {
     for (let i = 0; i < 14; i++) { const t = i / 13; lon([[e * 0.9, 0.72, 0.46 - t * 0.5], [e * 0.985, 0.48 - t * 0.04, 0.34 - t * 0.46], [e * 1.0, 0.34 - t * 0.1, 0.1 - t * 0.46], [e * 0.9, 0.2 - t * 0.2, -0.3 - t * 0.45]], 0.024, toc, 16); }
-    for (let i = 0; i < 6; i++) { const t = i / 5; lon([[e * 0.93, 0.42 - t * 0.08, 0.4 - t * 0.09], [e * 0.985, 0.1 - t * 0.1, 0.36 - t * 0.07], [e * 0.95, -0.26 - t * 0.08, 0.34 - t * 0.04]], 0.022, rau, 12); }
+    for (let i = 0; i < 6; i++) { const t = i / 5; lon([[e * 0.93, 0.42 - t * 0.08, 0.4 - t * 0.09], [e * 0.985, 0.24 - t * 0.07, 0.36 - t * 0.07], [e * 0.96, 0.08 - t * 0.06, 0.34 - t * 0.04]], 0.022, rau, 12); }
   }
 
   /* ---------- tai ---------- */
@@ -168,11 +163,11 @@ export function dauTran({ parent, mesh, vang, x, y, z, s = 0.092 }) {
       pts.push(new T.Vector3(W * Math.sign(sa) * Math.pow(Math.abs(sa), 0.86), yy, Z * Math.sign(ca) * Math.pow(Math.abs(ca), 0.82))); }
     m(new T.TubeGeometry(new T.CatmullRomCurve3(pts, true), 160, r, 12, true), mat);
   };
-  vong(0.79, 0.025, 0.055, 0.0, khan);
-  [[0.87, 0.04, 0.07], [0.96, 0.02, 0.11], [1.04, -0.02, 0.14]].forEach(([c, th, p], i) => { vong(c, th, 0.062, p, i % 2 ? khan : khanSam); vong(c + 0.012, th - 0.004, 0.062, -p, i % 2 ? khanSam : khan); });
-  { const o = m(new T.SphereGeometry(0.86, 56, 28, 0, Math.PI * 2, 0, Math.PI / 2), khan, 0, 0.98, -0.08); o.scale.set(1, 0.66, 1.08); }
+  vong(0.85, 0.12, 0.115, 0.0, khan);
+  [[1.01, 0.18, 0.08], [1.17, 0.17, 0.12], [1.31, 0.07, 0.15]].forEach(([c, th, p], i) => { vong(c, th, 0.12, p, i % 2 ? khan : khanSam); vong(c + 0.015, th - 0.006, 0.12, -p, i % 2 ? khanSam : khan); });
+  { const o = m(new T.SphereGeometry(1.11, 56, 28, 0, Math.PI * 2, 0, Math.PI / 2), khan, 0, 1.17, -0.09); o.scale.set(1, 0.62, 1.08); }
   for (const e of [-1, 1]) { const o = lon([[e * 0.14, 0.78, -1.1], [e * 0.3, 0.3, -1.2], [e * 0.34, -0.3, -1.13], [e * 0.42, -0.85, -1.08]], 0.17, khanSam, 24, (t) => 0.55 + 0.45 * t); const P = o.geometry.attributes.position; for (let i = 0; i < P.count; i++) P.setZ(i, -1.14 + (P.getZ(i) + 1.14) * 0.45); o.geometry.computeVertexNormals(); }
   // ngọc chính giữa khăn, đài hoa
-  { const zz = bang(TRUOC, 0.95) + 0.12; for (let i = 0; i < 8; i++) { const a = (i / 8) * 6.2832; const c = m(new T.SphereGeometry(0.05, 10, 8), khan, Math.cos(a) * 0.095, 0.93 + Math.sin(a) * 0.095, zz - 0.03); c.scale.set(1, 1, 0.6); } m(new T.SphereGeometry(0.07, 18, 14), trong, 0, 0.93, zz); }
+  { const zz = bang(TRUOC, 0.97) + 0.31; for (let i = 0; i < 8; i++) { const a = (i / 8) * 6.2832; const c = m(new T.SphereGeometry(0.05, 10, 8), khan, Math.cos(a) * 0.095, 1.02 + Math.sin(a) * 0.095, zz - 0.03); c.scale.set(1, 1, 0.6); } m(new T.SphereGeometry(0.07, 18, 14), trong, 0, 1.02, zz); }
   return g;
 }
