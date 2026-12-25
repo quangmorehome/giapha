@@ -335,6 +335,9 @@ const STOPS = {
   banda: [-3.6, 3.2, 20.2, -8.0, 0.6, 16.0, 2.0, 1.1],
   maigo: [0, 1.9, 4.5, 0, 4.1, -0.4, 1.2, 1.0],
   ho: [2.5, 4.6, 34.5, 0, 0.2, 27.2, 4.2, 1.0],
+  le_tien: [0, 3.0, 3.2, 0, 1.3, 0.55, 1.25, 1.75],
+  le_trung: [0, 3.55, -5.0, 0, 1.85, -7.6, 1.25, 1.75],
+  le_hau: [0, 3.7, -16.2, 0, 2.15, -18.6, 0.85, 1.75],
   thanlinh: [-5.6, 2.9, 3.9, -7.2, 1.8, 0.1, 1.2, 1.0],
   thodia: [5.6, 2.9, 3.9, 7.2, 1.8, 0.1, 1.2, 1.0],
   anhhung: [-5.3, 3.5, -6.6, -6.25, 3.05, -9.4, 0.9, 1.0],
@@ -371,11 +374,16 @@ function frame(ms) {
 }
 new FontFace("Tho", "url(" + HAN + ")").load().then((f) => document.fonts.add(f)).catch(() => {}).then(() => {
   // chữ Hán chỉ dựng sau khi phông đã nạp
-  lettered(); NT = noiThat({ S, mesh, bx, cyl, lathe, ball, tube, rb, inst, wood, lacq, gold, bronze, M, V3 }); gop(S, new Set(AO.meshes)); R.shadowMap.needsUpdate = true; TT = tuongTac({ S, C, R, box, sun, hemi, skyMat, smokeT, sunDir }); window.NhaTho.ready = true; requestAnimationFrame(frame);
+  lettered(); NT = noiThat({ S, mesh, bx, cyl, lathe, ball, tube, rb, inst, wood, lacq, gold, bronze, M, V3 }); const giu = new Set(AO.meshes), mon = Object.values(NT.dang).flatMap((d) => Object.values(d));
+  mon.forEach((g) => { gop(g, new Set()); g.traverse((o) => o.isMesh && giu.add(o)); });
+  gop(S, giu); R.shadowMap.needsUpdate = true; TT = tuongTac({ S, C, R, box, sun, hemi, skyMat, smokeT, sunDir }); window.NhaTho.ready = true; requestAnimationFrame(frame);
 });
 window.NhaTho = { view(v, jump) { if (!STOPS[v]) return; if (walk.on) { walk.set(false); first = true; } stop = v; yaw = pitch = 0; if (jump) first = true; if (TT) TT.stop(v); },
   mode(m) { if (TT) TT.mode(m); R.shadowMap.needsUpdate = true; },
   muc: MUC,
+  dang(dien, mon, bat) { const d = NT && NT.dang[dien]; if (!d || !d[mon]) return; d[mon].visible = bat; R.shadowMap.needsUpdate = true; },
+  daDang(dien) { const d = NT && NT.dang[dien]; return d ? Object.keys(d).filter((k) => d[k].visible) : []; },
+  huong(dien) { return TT ? TT.thap({ tien: "huong1", trung: "huong2", hau: "huong3" }[dien]) : false; },
   cam(e, a) { walk.set(false); stop = "_"; STOPS._ = [...e, ...a, 0.1, 1]; first = true; },
   get info() { R.info.autoReset = false; R.info.reset(); R.render(S, C); const i = { calls: R.info.render.calls, tris: R.info.render.triangles }; R.info.autoReset = true; return i; },
   walk(v) { walk.set(v, stop); px = null; if (!v) first = true; if (TT) TT.stop(null); },

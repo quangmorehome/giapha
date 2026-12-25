@@ -51,7 +51,7 @@ export function step(p, dx, dz) {
   }
 }
 
-const SPAWN = { thanlinh: [-5.4, 2.0], thodia: [5.4, 2.0], anhhung: [-4.4, -7.5], thanhtuong: [-4.4, -7.5], bacho: [4.4, -7.5], chieumuc: [3.0, -15.6], maigo: [0, 2.8], luhuong: [0, 14.2], san: [0, 14.2], tienduong: [3.68, 9.5], tdtrong: [0, 2.6], chiengtrong: [3.4, 0.6], trongchuong: [-3.4, 0.6], phan: [4.4, 3.6], banda: [-5.6, 17], trungduong: [0, -6.2], haucung: [0, -15.4] };
+const SPAWN = { thanlinh: [-5.4, 2.0], thodia: [5.4, 2.0], anhhung: [-4.4, -7.5], thanhtuong: [-4.4, -7.5], le_tien: [0, 2.4], le_trung: [0, -6.2], le_hau: [0, -16.6], bacho: [4.4, -7.5], chieumuc: [3.0, -15.6], maigo: [0, 2.8], luhuong: [0, 14.2], san: [0, 14.2], tienduong: [3.68, 9.5], tdtrong: [0, 2.6], chiengtrong: [3.4, 0.6], trongchuong: [-3.4, 0.6], phan: [4.4, 3.6], banda: [-5.6, 17], trungduong: [0, -6.2], haucung: [0, -15.4] };
 
 export function diBo({ C, box }) {
   const joy = document.getElementById("joy"), knob = joy.firstElementChild;

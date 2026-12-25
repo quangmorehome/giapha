@@ -10,7 +10,13 @@
 *{box-sizing:border-box}body{margin:0;background:#140805;color:#f6e7c8;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .wrap{max-width:720px;margin:0 auto}
 header{text-align:center;padding:10px 14px 6px}h1{margin:0;font:700 21px/1.3 "Times New Roman",serif;color:#ffd98a}header p{margin:2px 0 0;font-size:13px;color:#c9ab86}
-#stage{width:100%;height:min(76svh,780px);min-height:420px;touch-action:pan-y;overflow:hidden}#stage canvas{display:block}
+.man{display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:480px}
+.san{position:relative;flex:1;min-height:0}#stage{position:absolute;inset:0;touch-action:pan-y;overflow:hidden}#stage canvas{display:block}
+.dai{display:flex;gap:8px;overflow-x:auto;padding:8px 10px;scrollbar-width:none}.chips.dai{flex-wrap:nowrap}.dai>*{flex:none;white-space:nowrap}
+#views{position:absolute;left:0;right:0;top:0}#views button{min-height:38px;font-size:14px;background:rgba(36,16,9,.82)}#views button[aria-pressed=true]{background:#7a1710}
+#q{position:absolute;right:8px;bottom:8px;min-height:38px;padding:0 14px;border-radius:19px;border:1px solid #a9772f;background:rgba(36,16,9,.85);color:#f6e7c8;font-size:13px;cursor:pointer}
+.dock{background:#1b0b06;border-top:1px solid #4d2e1a;padding:0 0 env(safe-area-inset-bottom)}.dock .main{display:block;width:calc(100% - 20px);margin:0 10px 8px;min-height:48px}
+.dock h2{margin:6px 12px -2px;font-size:14px}
 .pad{padding:12px 14px calc(28px + env(safe-area-inset-bottom))}
 button,input,textarea,select{font:inherit}
 .main{width:100%;min-height:52px;border:0;border-radius:12px;background:linear-gradient(#f5cd73,#c8902c);color:#2a0c04;font-weight:700;font-size:18px;cursor:pointer}
@@ -30,16 +36,23 @@ details input{margin:6px 0}
 </head>
 <body>
 <div class="wrap">
+<div class="man">
 <header><h1 id="title"></h1><p id="sub"></p></header>
+<div class="san">
 <div id="stage" role="img" aria-label="Bàn thờ gỗ gụ sơn son thếp vàng"><p id="cho" style="text-align:center;padding-top:30%;color:#c9ab86">Đang dựng bàn thờ…</p></div>
-<div class="pad">
-<div class="chips" id="views" role="group" aria-label="Góc nhìn"><button type="button" data-v="all" aria-pressed="true">Toàn cảnh</button><button type="button" data-v="chu" aria-pressed="false">Hoành phi</button><button type="button" data-v="dong" aria-pressed="false">Đồ đồng</button><button type="button" data-v="anh" aria-pressed="false">Di ảnh</button><button type="button" data-v="le" aria-pressed="false">Mâm lễ</button></div>
-<p class="note" style="margin:8px 0 10px">Hoành phi: 德流光 (Đức lưu quang). Câu đối: Tổ công tông đức thiên niên thịnh · Tử hiếu tôn hiền vạn đại vinh.</p>
+<div class="chips dai" id="views" role="group" aria-label="Góc nhìn"><button type="button" data-v="all" aria-pressed="true">Toàn cảnh</button><button type="button" data-v="chu" aria-pressed="false">Hoành phi</button><button type="button" data-v="dong" aria-pressed="false">Đồ đồng</button><button type="button" data-v="anh" aria-pressed="false">Di ảnh</button><button type="button" data-v="le" aria-pressed="false">Mâm lễ</button></div>
+<button type="button" id="q" hidden></button>
+</div>
+<div class="dock">
+<h2>Dâng lễ <span style="font:13px system-ui;color:#b89a77">(vuốt ngang để xem thêm)</span></h2>
+<div class="chips dai" id="chips"></div>
 <button class="main" id="light">Thắp hương</button>
+</div>
+</div>
+<div class="pad">
 <p id="count" aria-live="polite"></p>
 <label class="row"><input type="checkbox" id="showc" checked> Hiện số con cháu đã thắp hương</label>
-<h2>Dâng lễ</h2>
-<div class="chips" id="chips"></div>
+<p class="note">Hoành phi: 德流光 (Đức lưu quang). Câu đối: Tổ công tông đức thiên niên thịnh · Tử hiếu tôn hiền vạn đại vinh.</p>
 <h2>Lời tưởng nhớ</h2>
 <input type="text" id="who" maxlength="60" placeholder="Tên của bạn">
 <textarea id="msg" rows="3" maxlength="500" placeholder="Viết vài dòng gửi các cụ…" style="margin-top:8px"></textarea>
@@ -63,19 +76,19 @@ details input{margin:6px 0}
 (function(){
 var $=function(s){return document.querySelector(s)},count=12,offered=false;
 var LE=[["hoa","Hoa sen"],["qua","Mâm ngũ quả"],["tra","Trà, nước"],["ruou","Rượu"],["banh","Bánh chưng, bánh"],["co","Xôi gà, mâm cỗ"],["trau","Trầu cau"],["ma","Vàng mã"]];
-$("#chips").innerHTML=LE.map(function(a){return '<button type="button" data-k="'+a[0]+'" aria-pressed="false">'+a[1]+'</button>'}).join("")+'<button type="button" id="all">Dâng đủ lễ</button>';
+$("#chips").innerHTML='<button type="button" id="all">Dâng đủ lễ</button>'+LE.map(function(a){return '<button type="button" data-k="'+a[0]+'" aria-pressed="false">'+a[1]+'</button>'}).join("");
 function tally(){$("#count").textContent=$("#showc").checked?"Đã có "+count+" con cháu thắp hương (số minh họa)":""}
 function names(){var p=$("#pair").checked,l=[$("#n1").value.trim()||"Cụ ông"];if(p)l.push($("#n2").value.trim()||"Cụ bà");$("#n2").hidden=$("#r2").hidden=!p;$("#title").textContent=l.join(" · ");$("#sub").textContent=$("#gio").value;if(window.BanTho)BanTho.names(l)}
 function set(b,on){b.setAttribute("aria-pressed",on);if(window.BanTho)BanTho.offer(b.getAttribute("data-k"),on)}
-$("#chips").onclick=function(e){var b=e.target.closest("button");if(!b)return;if(b.id==="all"){Array.prototype.forEach.call(document.querySelectorAll("#chips [data-k]"),function(x){if(x.getAttribute("aria-pressed")!=="true")set(x,true)})}else set(b,b.getAttribute("aria-pressed")!=="true");$("#stage").scrollIntoView({behavior:"smooth",block:"nearest"})};
-$("#views").onclick=function(e){var b=e.target.closest("button");if(!b||!window.BanTho)return;BanTho.view(b.getAttribute("data-v"));Array.prototype.forEach.call(this.children,function(x){x.setAttribute("aria-pressed",x===b)});$("#stage").scrollIntoView({behavior:"smooth",block:"nearest"})};
-$("#light").onclick=function(){if(!window.BanTho||!BanTho.light())return;var b=this;b.disabled=true;b.textContent="Hương đang cháy…";if(!offered){offered=true;count++;tally()}$("#stage").scrollIntoView({behavior:"smooth",block:"nearest"});BanTho.onDone=function(){b.disabled=false;b.textContent="Thắp tuần hương nữa"}};
+$("#chips").onclick=function(e){var b=e.target.closest("button");if(!b)return;if(b.id==="all"){Array.prototype.forEach.call(document.querySelectorAll("#chips [data-k]"),function(x){if(x.getAttribute("aria-pressed")!=="true")set(x,true)})}else set(b,b.getAttribute("aria-pressed")!=="true")};
+$("#views").onclick=function(e){var b=e.target.closest("button");if(!b||!window.BanTho)return;BanTho.view(b.getAttribute("data-v"));Array.prototype.forEach.call(this.children,function(x){x.setAttribute("aria-pressed",x===b)})};
+$("#light").onclick=function(){if(!window.BanTho||!BanTho.light())return;var b=this;b.disabled=true;b.textContent="Hương đang cháy…";if(!offered){offered=true;count++;tally()}BanTho.onDone=function(){b.disabled=false;b.textContent="Thắp tuần hương nữa"}};
 $("#send").onclick=function(){var m=$("#msg").value.trim();if(!m){$("#msg").focus();return}var d=document.createElement("div"),s=document.createElement("small");d.className="wish";d.textContent=m;s.textContent=($("#who").value.trim()||"Con cháu")+" · "+($("input[name=v]:checked").value==="ho"?"cả họ (chờ duyệt)":"riêng tư");d.appendChild(s);$("#list").prepend(d);$("#msg").value=""};
 ["#pair","#n1","#n2","#gio"].forEach(function(s){$(s).addEventListener("change",names)});$("#showc").onchange=tally;
 Array.prototype.forEach.call(document.querySelectorAll("input[type=file]"),function(f){f.onchange=function(){var x=f.files[0];if(!x)return;var i=new Image(),u=URL.createObjectURL(x);i.onload=function(){BanTho.photo(+f.getAttribute("data-i"),i);names();URL.revokeObjectURL(u)};i.src=u}});
 document.addEventListener("bantho",names);names();tally();
 function hong(){$("#stage").textContent="Máy này không dựng được hình 3D.";$("#light").disabled=true}
-setTimeout(function(){var j=document.createElement("script");j.src="assets/tho/app.js";j.onerror=hong;j.onload=function(){var c=$("#cho");if(c)c.remove();if(!window.BanTho)hong()};document.body.appendChild(j)},60);
+setTimeout(function(){var j=document.createElement("script");j.src="assets/tho/app.js";j.onerror=hong;j.onload=function(){var c=$("#cho");if(c)c.remove();if(!window.BanTho){hong();return}var q=$("#q"),n=BanTho.muc==="nhe";q.hidden=false;q.textContent=n?"Đồ hoạ: nhẹ":"Đồ hoạ: đẹp";q.onclick=function(){location.search="?q="+(n?"cao":"nhe")}};document.body.appendChild(j)},60);
 })();
 </script>
 </body>

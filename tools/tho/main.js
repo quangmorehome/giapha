@@ -409,9 +409,11 @@ requestAnimationFrame(frame);
 function hoanTat() {
   try { buildCarvings(); } catch (e) { console.error(e); }
   tables();
-  const bo = new Set(), giu = (g) => g.traverse((o) => o.isMesh && bo.add(o));
-  sticks.forEach((k) => giu(k.g)); frames.forEach(giu); Object.values(O).forEach((o) => giu(o.g));
+  const giu = (g) => g.traverse((o) => o.isMesh && bo.add(o)); // bo khai báo ngay dưới
+  // gộp riêng từng món trước, rồi mới ghi danh các khối cần giữ nguyên (nếu không, lễ vật bị nhập vào khối tĩnh, không bật tắt được)
   Object.values(O).forEach((o) => { const y = o.g.position.y, hien = o.g.visible; o.g.position.y = 0; gop(o.g, new Set()); o.g.position.y = y; o.g.visible = hien; });
+  const bo = new Set();
+  sticks.forEach((k) => giu(k.g)); frames.forEach(giu); Object.values(O).forEach((o) => giu(o.g));
   gop(S, bo);
   if (NHE) S.traverse((o) => { if (o.material && o.material.clearcoat) o.material.clearcoat = 0; });
   bong = 3;
@@ -419,6 +421,8 @@ function hoanTat() {
 new FontFace("Tho", "url(" + HAN + ")").load().then((f) => document.fonts.add(f)).catch(() => {}).then(hoanTat);
 
 const api = (window.BanTho = {
+  muc: NHE ? "nhe" : "cao",
+  get hien() { return Object.keys(O).filter((k) => { let n = 0; O[k].g.traverse((o) => o.isMesh && n++); return O[k].g.visible && n > 0; }); },
   burning: false,
   light() { if (this.burning) return false; this.burning = true; burnAt = now; bell(); return true; },
   offer(k, on) { const o = O[k]; if (!o) return; o.g.visible = on; o.t = 0; bong = 2; if (on) o.g.position.y = 0.35; },

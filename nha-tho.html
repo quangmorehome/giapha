@@ -24,6 +24,13 @@
 #joy{position:fixed;left:18px;bottom:calc(84px + env(safe-area-inset-bottom));width:124px;height:124px;border-radius:50%;border:2px solid rgba(224,173,72,.8);background:rgba(36,16,9,.45);touch-action:none;display:grid;place-items:center}
 #joy[hidden]{display:none}#joy span{width:54px;height:54px;border-radius:50%;background:linear-gradient(#f5cd73,#c8902c);pointer-events:none}
 body.walk #card{bottom:auto;top:60px;right:104px;margin:0}
+#dl{position:fixed;left:8px;right:8px;bottom:calc(68px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;padding:8px;border:1px solid #a9772f;border-radius:14px;background:rgba(28,12,7,.93)}#dl[hidden]{display:none}
+#dl .h{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:6px}#dl .h:first-child{margin-top:0}
+#dl button{flex:none;white-space:nowrap;min-height:40px;padding:0 13px;border-radius:20px;border:1px solid #6d4426;background:#241009;color:#f6e7c8;font:14px system-ui,sans-serif;cursor:pointer}
+#dl button[aria-pressed=true]{background:#7a1710;border-color:#e0ad48;color:#ffe6ab}
+#dl #dlh{background:linear-gradient(#f5cd73,#c8902c);color:#2a0c04;font-weight:700}
+#mole{min-height:40px;min-width:84px;border-radius:20px;border:1px solid #e0ad48;background:#7a1710;color:#ffe6ab;font:700 13px system-ui,sans-serif;cursor:pointer}
+body.walk #mole{display:none}
 #wait{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:20px}
 </style>
 </head>
@@ -31,10 +38,15 @@ body.walk #card{bottom:auto;top:60px;right:104px;margin:0}
 <div id="stage" role="img" aria-label="Nhà thờ họ kiểu Bắc Bộ ba cấp, có cổng, sân, hồ bán nguyệt"></div>
 <div id="tip">Nhà thờ họ<small>Vuốt để nhìn quanh · chạm vào đồ vật để xem</small></div>
 <div id="wait">Đang dựng nhà thờ, chờ một lát…</div>
-<div id="walkbox"><button type="button" id="q" hidden></button><button type="button" id="walk" aria-pressed="false">🚶 Đi bộ</button></div>
+<div id="walkbox"><button type="button" id="mole" aria-expanded="false">🪷 Dâng lễ</button><button type="button" id="q" hidden></button><button type="button" id="walk" aria-pressed="false">🚶 Đi bộ</button></div>
 <div id="modes" role="group" aria-label="Thời điểm"><button data-m="ngay" aria-pressed="true">Ban ngày</button><button data-m="dem" aria-pressed="false">Ban đêm</button><button data-m="gio" aria-pressed="false">Ngày giỗ</button></div>
 <div id="joy" hidden role="group" aria-label="Cần điều khiển đi lại"><span></span></div>
 <div id="card" hidden role="dialog" aria-labelledby="ct"><button type="button" id="cx" aria-label="Đóng">×</button><h2 id="ct"></h2><p id="cp" aria-live="polite"></p><button type="button" id="ca" hidden></button></div>
+<div id="dl" hidden role="group" aria-label="Dâng lễ">
+<div class="h" id="dld"><button type="button" id="dlx" aria-label="Đóng">×</button><button type="button" data-d="tien">Tiền đường</button><button type="button" data-d="trung">Trung đường</button><button type="button" data-d="hau">Hậu cung</button></div>
+<div class="h" id="dlm"></div>
+<div class="h"><button type="button" id="dlh">Thắp hương</button><button type="button" id="dlf">Dâng đủ lễ</button><button type="button" id="dlo">Hạ lễ</button></div>
+</div>
 <nav id="nav" aria-label="Điểm dừng">
 <button data-v="toancanh" aria-pressed="false">Toàn cảnh</button>
 <button data-v="ho" aria-pressed="false">Hồ cá, hoa sen</button>
@@ -61,6 +73,23 @@ body.walk #card{bottom:auto;top:60px;right:104px;margin:0}
 document.getElementById("nav").onclick=function(e){var b=e.target.closest("button");if(!b||!window.NhaTho)return;NhaTho.view(b.getAttribute("data-v"));var w=document.getElementById("walk");w.setAttribute("aria-pressed",false);w.textContent="🚶 Đi bộ";Array.prototype.forEach.call(this.children,function(x){x.setAttribute("aria-pressed",x===b)})};
 document.getElementById("modes").onclick=function(e){var b=e.target.closest("button");if(!b||!window.NhaTho)return;NhaTho.mode(b.getAttribute("data-m"));Array.prototype.forEach.call(this.children,function(x){x.setAttribute("aria-pressed",x===b)})};
 document.getElementById("walk").onclick=function(){if(!window.NhaTho||!NhaTho.ready)return;var on=this.getAttribute("aria-pressed")!=="true";this.setAttribute("aria-pressed",on);this.textContent=on?"✋ Dừng đi":"🚶 Đi bộ";NhaTho.walk(on);document.querySelector("#tip small").textContent=on?"Kéo nút tròn để đi · vuốt để nhìn quanh":"Vuốt để nhìn quanh · chạm vào đồ vật để xem";Array.prototype.forEach.call(document.getElementById("nav").children,function(x){if(on)x.setAttribute("aria-pressed",false)})};
+</script>
+<script>
+(function(){
+var $=function(s){return document.querySelector(s)},dien="tien",p=$("#dl"),mo=$("#mole");
+var LE=[["hoa","Hoa sen"],["qua","Ngũ quả"],["tra","Trà, nước"],["ruou","Rượu"],["banh","Bánh chưng"],["co","Xôi gà, mâm cỗ"],["trau","Trầu cau"],["ma","Vàng mã"]];
+$("#dlm").innerHTML=LE.map(function(a){return '<button type="button" data-k="'+a[0]+'">'+a[1]+'</button>'}).join("");
+function ve(){var da=NhaTho.daDang(dien);Array.prototype.forEach.call($("#dlm").children,function(b){b.setAttribute("aria-pressed",da.indexOf(b.getAttribute("data-k"))>=0)});Array.prototype.forEach.call(document.querySelectorAll("#dld [data-d]"),function(b){b.setAttribute("aria-pressed",b.getAttribute("data-d")===dien)})}
+function toi(d){dien=d;NhaTho.view("le_"+d);Array.prototype.forEach.call($("#nav").children,function(x){x.setAttribute("aria-pressed",false)});ve()}
+function dong(){p.hidden=true;mo.setAttribute("aria-expanded",false)}
+mo.onclick=function(){if(!window.NhaTho||!NhaTho.ready)return;if(!p.hidden){dong();return}p.hidden=false;mo.setAttribute("aria-expanded",true);toi(dien)};
+$("#dlx").onclick=dong;$("#nav").addEventListener("click",dong);$("#walk").addEventListener("click",dong);
+$("#dld").onclick=function(e){var b=e.target.closest("[data-d]");if(b)toi(b.getAttribute("data-d"))};
+$("#dlm").onclick=function(e){var b=e.target.closest("button");if(!b)return;NhaTho.dang(dien,b.getAttribute("data-k"),b.getAttribute("aria-pressed")!=="true");ve()};
+$("#dlf").onclick=function(){LE.forEach(function(a){NhaTho.dang(dien,a[0],true)});ve()};
+$("#dlo").onclick=function(){LE.forEach(function(a){NhaTho.dang(dien,a[0],false)});ve()};
+$("#dlh").onclick=function(){var b=this;try{if(!NhaTho.huong(dien)){b.textContent="Hương đang cháy…";setTimeout(function(){b.textContent="Thắp hương"},2500)}}catch(e){}};
+})();
 </script>
 <script defer src="assets/tho/nhatho.js"></script>
 <script>

@@ -112,9 +112,21 @@ export function lapLe({ S, mesh, bx, cyl, lathe, ball, tube, rb, wood, lacq, gol
     oan(x - 0.54, top, z + 0.18, 0.85); trauCau(x + 0.56, top, z + 0.22, 0.85);
   }
   // bàn lễ thấp đặt trước ban chính
-  function banLe(x, y, z, kieu) { altar(x, y, z, 2.3, 0.7, 0.72); const t = y + 0.77;
-    if (kieu === "co") { mamCo(x, t, z + 0.02); for (const e of [-1, 1]) ruou(x + e * 0.82 + 0.06, t, z + 0.1, 0.65); }
-    else { xoiGa(x, t, z, 1.2); for (const e of [-1, 1]) { banhChung(x + e * 0.5, t, z, 1.1); tienVang(x + e * 0.9, t, z + 0.06, 1); } } }
+  // bàn lễ thấp đặt trước ban chính; lễ vật trên bàn do người xem dâng
+  function banLe(x, y, z) { altar(x, y, z, 2.3, 0.7, 0.72); }
 
-  return { denNhat, denDung, dong, tick, tra, mamQua, loHoa, banhChung, xoiGa, oan, trauCau, ruou, tienVang, tuong, baiVi, banBen, banLe };
+  // bàn dâng lễ: các món dựng sẵn nhưng ẩn, người xem bấm dâng món nào thì hiện món ấy
+  function mamDang(x, y, z, k, man) {
+    const tam = new T.Group(); tam.position.set(x, y, z); tam.scale.setScalar(k); const mon = {};
+    const bay = {
+      hoa: () => loHoa(-0.98, 0, -0.17, 0.62, true), qua: () => mamQua(-0.55, 0, -0.14, 0.72),
+      banh: () => banhChung(0.56, 0, -0.17, 1.05), tra: () => tra(0.97, 0, -0.17, 0.72),
+      ruou: () => ruou(-0.66, 0, 0.19, 0.66), co: () => (man === "co" ? mamCo(0, 0, 0.02) : xoiGa(0, 0, 0.04, 1.25)),
+      trau: () => trauCau(0.62, 0, 0.18, 0.9), ma: () => tienVang(0.98, 0, 0.18, 0.95),
+    };
+    for (const key in bay) { const n = S.children.length; bay[key](); const g = new T.Group(); for (const o of S.children.slice(n)) g.add(o); S.add(tam); tam.add(g); g.visible = false; mon[key] = g; }
+    return mon;
+  }
+
+  return { mamDang, denNhat, denDung, dong, tick, tra, mamQua, loHoa, banhChung, xoiGa, oan, trauCau, ruou, tienVang, tuong, baiVi, banBen, banLe };
 }

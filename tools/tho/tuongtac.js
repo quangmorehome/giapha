@@ -59,7 +59,7 @@ export function tuongTac({ S, C, R, box, sun, hemi, skyMat, smokeT, sunDir }) {
 
   /* ---------- hương mới thắp ---------- */
   const burns = [], tipM = new T.MeshStandardMaterial({ color: 0xff6a20, emissive: 0xff4a08, emissiveIntensity: 5 }), bodyM = new T.MeshStandardMaterial({ color: 0x6a4522, roughness: 0.9 });
-  const PLACE = { huong0: [0, 1.82, 11.65, 1.35], huong1: [0, 2.0, -0.28, 0.85] };
+  const PLACE = { huong0: [0, 1.82, 11.65, 1.35], huong1: [0, 2.0, -0.28, 0.85], huong2: [0, 2.74, -8.75, 0.85], huong3: [0, 2.86, -18.99, 0.45] };
   function thap(k) {
     if (burns.some((b) => b.k === k)) return false;
     const [x, y, z, s] = PLACE[k], sticks = [-0.09, 0, 0.09].map((dx) => { const g = new T.Group(); g.position.set(x + dx * s, y, z); g.scale.setScalar(s); g.rotation.z = -dx * 1.2; const body = new T.Mesh(new T.CylinderGeometry(0.018, 0.018, 1, 8), bodyM), tip = new T.Mesh(new T.SphereGeometry(0.028, 12, 8), tipM); g.add(body, tip); S.add(g); return { g, body, tip }; });
@@ -113,7 +113,7 @@ export function tuongTac({ S, C, R, box, sun, hemi, skyMat, smokeT, sunDir }) {
   }
 
   return {
-    mode,
+    mode, thap,
     stop(v) { const id = AT_STOP[v]; show(id ? ITEMS.find((i) => i[0] === id) : null); },
     tick(dt, now) {
       for (let i = rings.length - 1; i >= 0; i--) { const r = rings[i]; r.t += dt; r.m.scale.setScalar(1 + r.t * 2.2); r.m.material.opacity = Math.max(0, 1 - r.t); r.m.quaternion.copy(C.quaternion); if (r.t > 1) { S.remove(r.m); rings.splice(i, 1); } }
