@@ -127,9 +127,9 @@ export function dauTran({ parent, mesh, vang, x, y, z, s = 0.092 }) {
   /* ---------- ria, râu ---------- */
   const zm = (px, py) => beMat(px, py);
   const ria = rau.clone(); ria.color.setHex(0xd09a30);
-  for (const e of [-1, 1]) for (let i = 0; i < 44; i++) { // ria mép: vắt ngang trên môi rồi rủ dài hai bên
-    const t = (i % 22) / 21, x0 = 0.02 + t * 0.16 + ng() * 0.012, y0 = -0.462 - t * 0.04 + ng() * 0.02;
-    lon([[e * x0, y0, zm(x0, y0) - 0.006], [e * (x0 + 0.12), y0 - 0.035, zm(x0 + 0.12, y0 - 0.035) + 0.04], [e * (0.46 + t * 0.05), -0.58 - t * 0.05, zm(0.46, -0.6) + 0.08 - t * 0.03], [e * (0.64 + t * 0.06 + ng() * 0.03), -0.9 - t * 0.1, 0.94 - t * 0.08], [e * (0.54 + t * 0.09 + ng() * 0.05), -1.38 - (1 - t) * 0.3 + ng() * 0.08, 1.02 - t * 0.08], [e * (0.68 + t * 0.08), -1.62 - (1 - t) * 0.34, 1.0 - t * 0.08]], 0.028 - t * 0.007, i % 3 ? ria : rau, 30);
+  for (const e of [-1, 1]) for (let i = 0; i < 26; i++) { // ria mép ngắn, gọn trên môi
+    const t = (i % 13) / 12, x0 = 0.02 + t * 0.17 + ng() * 0.012, y0 = -0.462 - t * 0.035 + ng() * 0.02;
+    lon([[e * x0, y0, zm(x0, y0) - 0.006], [e * (x0 + 0.06), y0 - 0.04, zm(x0 + 0.06, y0 - 0.04) + 0.025], [e * (x0 + 0.13), y0 - 0.13 - t * 0.03, zm(x0 + 0.13, y0 - 0.13) + 0.012]], 0.015, i % 3 ? ria : rau, 14);
   }
   for (let i = 0; i < 144; i++) { // chòm giữa: ba lớp lọn mảnh, chụm nhọn trước ngực
     const lop = i % 3, u = ((i / 3) | 0) / 47 - 0.5, x0 = u * 0.56 + ng() * 0.02, y0 = -0.84 - lop * 0.08 - u * u * 0.3 + ng() * 0.07, w = Math.sin(i * 1.7) * 0.045, L = 1.85 - Math.abs(u) * 1.4 + ng() * 0.22;
