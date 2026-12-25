@@ -3,6 +3,7 @@ import * as T from "three";
 import { rnd, relief, gv, border, han, lotus } from "./chung.js";
 import { NHE } from "./muc.js";
 import { tuongTran } from "./tran.js";
+import { binhCuc, gaCung } from "./hoa.js";
 
 export function lapLe({ S, mesh, bx, cyl, lathe, ball, tube, rb, wood, lacq, gold, bronze, brass, M, altar, batHuong, den, hoanh, grp }) {
   const su = new T.MeshPhysicalMaterial({ color: 0xeef0ec, roughness: 0.12, clearcoat: 1 });
@@ -15,14 +16,15 @@ export function lapLe({ S, mesh, bx, cyl, lathe, ball, tube, rb, wood, lacq, gol
     for (let i = 0; i < 9; i++) { const a = -0.5 + i * 0.26; tube([[x + Math.cos(a) * 0.07 * k, y + 0.16 * k, z + Math.sin(a) * 0.07 * k], [x + Math.cos(a) * 0.19 * k, y + 0.16 * k, z + Math.sin(a) * 0.19 * k], [x + Math.cos(a) * 0.22 * k, y + 0.25 * k, z + Math.sin(a) * 0.22 * k]], 0.026 * k, 0.012 * k, c(0xe8c22c), S, 8, 7); }
     [[-0.13, 0.19, 0.04, 0xe8790f], [-0.11, 0.19, -0.09, 0xc3221a], [0.02, 0.19, -0.14, 0xe8a010], [0.13, 0.19, -0.08, 0x86a82e], [-0.07, 0.2, 0.12, 0xc3221a]].forEach(([dx, dy, dz, m]) => q(dx, dy, dz, 0.052, c(m, 0.4)));
   }
-  function loHoa(x, y, z, k = 1, sen = false) {
+  function loHoa(x, y, z, k = 1, sen = false) { // sen: true hoặc false; "cucvang", "cuctrang"
+    if (sen === "cucvang" || sen === "cuctrang") return void binhCuc(S, x, y, z, k * 1.05, sen === "cucvang" ? 0xffc414 : 0xf6f4e8);
     mesh(lathe([[0, 0], [0.07, 0], [0.11, 0.12], [0.05, 0.28], [0.08, 0.36], [0, 0.34]], 28), su, x, y, z).scale.setScalar(k);
     for (let i = 0; i < 11; i++) { const dx = (rnd() - 0.5) * 0.36 * k, h = (0.48 + rnd() * 0.32) * k, dz = (rnd() - 0.5) * 0.1 * k; tube([[x, y + 0.3 * k, z], [x + dx, y + h, z + dz]], 0.006, 0.006, c(0x3f6a26), S, 2, 5);
       const hoa = sen ? (i % 3 ? 0xf29bb4 : 0xfff2ee) : [0xf4c61c, 0xc81f1f, 0xfff6ee][i % 3]; const o = mesh(ball(0.042 * k), c(hoa), x + dx, y + h, z + dz); o.scale.y = sen ? 1.4 : 0.7; if (i % 2) { const la = mesh(ball(0.05 * k), c(0x4a7a2c), x + dx * 0.6, y + h * 0.72, z + dz); la.scale.set(1, 0.18, 0.55); } }
   }
   function banhChung(x, y, z, k = 1) { for (const [dx, dy, dz] of [[-0.085, 0, 0], [0.085, 0, 0], [0, 0.085, 0]]) { bx(0.16 * k, 0.078 * k, 0.16 * k, c(0x4f6b2a, 0.7), x + dx * k, y + (0.04 + dy) * k, z + dz * k); for (const e of [-1, 1]) bx(0.009 * k, 0.082 * k, 0.163 * k, c(0xb8231a), x + (dx + e * 0.028) * k, y + (0.04 + dy) * k, z + dz * k); } }
   function xoiGa(x, y, z, k = 1) { dia(x, y, z, 0.17 * k); const xoi = mesh(ball(0.12 * k), c(0xd8571c, 0.85), x, y + 0.04 * k, z); xoi.scale.y = 0.55;
-    const ga = c(0xe0a23a, 0.35); mesh(ball(0.075 * k), ga, x, y + 0.14 * k, z).scale.set(1.35, 0.9, 1); tube([[x + 0.07 * k, y + 0.16 * k, z], [x + 0.12 * k, y + 0.22 * k, z], [x + 0.11 * k, y + 0.27 * k, z]], 0.028 * k, 0.018 * k, ga, S, 8, 8); mesh(ball(0.028 * k), ga, x + 0.115 * k, y + 0.28 * k, z); mesh(ball(0.013 * k), c(0xc3221a), x + 0.11 * k, y + 0.308 * k, z); for (const e of [-1, 1]) mesh(ball(0.038 * k), ga, x - 0.02 * k, y + 0.14 * k, z + e * 0.065 * k).scale.set(1.5, 0.8, 0.5); }
+    gaCung(S, x + 0.012 * k, y + 0.085 * k, z, 0.84 * k); }
   function oan(x, y, z, k = 1) { dia(x, y, z, 0.13 * k, brass); for (const [dx, dz, m] of [[-0.05, 0.02, 0xf1e6c8], [0.05, 0.02, 0xf1e6c8], [0, -0.05, 0xd8352a]]) { mesh(cyl(0.022 * k, 0.038 * k, 0.11 * k, 16), c(m), x + dx * k, y + 0.085 * k, z + dz * k); mesh(cyl(0.024 * k, 0.024 * k, 0.012 * k, 16), c(0xd9a51c, 0.3), x + dx * k, y + 0.144 * k, z + dz * k); } }
   function trauCau(x, y, z, k = 1) { dia(x, y, z, 0.12 * k); for (let i = 0; i < 6; i++) { const a = i * 0.5 - 1.3; const la = mesh(ball(0.05 * k), c(0x3d7a2a, 0.45), x + Math.sin(a) * 0.05 * k, y + (0.05 + i * 0.003) * k, z + Math.cos(a) * 0.03 * k); la.scale.set(0.7, 0.14, 1.2); la.rotation.y = a; } for (let i = 0; i < 3; i++) mesh(ball(0.028 * k), c(0x9aa832, 0.4), x + (i - 1) * 0.05 * k, y + 0.085 * k, z - 0.02 * k).scale.y = 1.25; }
   function ruou(x, y, z, k = 1) { mesh(lathe([[0, 0], [0.055, 0], [0.085, 0.08], [0.07, 0.15], [0.022, 0.2], [0.02, 0.27], [0.033, 0.29], [0, 0.29]], 24), su, x - 0.2 * k, y, z).scale.setScalar(k); mesh(ball(0.028 * k), c(0xb8231a), x - 0.2 * k, y + 0.31 * k, z);
@@ -119,7 +121,7 @@ export function lapLe({ S, mesh, bx, cyl, lathe, ball, tube, rb, wood, lacq, gol
   function mamDang(x, y, z, k, man) {
     const tam = new T.Group(); tam.position.set(x, y, z); tam.scale.setScalar(k); const mon = {};
     const bay = {
-      hoa: () => loHoa(-0.98, 0, -0.17, 0.62, true), qua: () => mamQua(-0.55, 0, -0.14, 0.72),
+      hoa: () => loHoa(-0.98, 0, -0.17, 0.62, man === "co" ? (k < 1 ? true : "cuctrang") : "cucvang"), qua: () => mamQua(-0.55, 0, -0.14, 0.72),
       banh: () => banhChung(0.56, 0, -0.17, 1.05), tra: () => tra(0.97, 0, -0.17, 0.72),
       ruou: () => ruou(-0.66, 0, 0.19, 0.66), co: () => (man === "co" ? mamCo(0, 0, 0.02) : xoiGa(0, 0, 0.04, 1.25)),
       trau: () => trauCau(0.62, 0, 0.18, 0.9), ma: () => tienVang(0.98, 0, 0.18, 0.95),

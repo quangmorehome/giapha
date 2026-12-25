@@ -1,4 +1,5 @@
 // Đi lại tự do: góc nhìn người đứng, cần điều khiển, bậc thềm, chặn tường và đồ vật
+import { TET } from "./tet.js";
 const R0 = 0.26, EYE = 1.65;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -26,7 +27,9 @@ for (const h of [{ z: 1.6, hw: 9.2, hd: 4.2, bays: 5, mo: [1, 2, 3] }, { z: -8.2
   if (h.kin) rect(-h.hw - 0.6, h.hw + 0.6, h.z - h.hd - 0.65, h.z - h.hd - 0.3);
 }
 // tường bao, cổng
-rect(-13, -1.75, 21.2, 21.8); rect(1.75, 13, 21.2, 21.8); dot(-2.25, 21.5, 0.6); dot(2.25, 21.5, 0.6);
+rect(-13, -1.75, 29.2, 29.8); rect(1.75, 13, 29.2, 29.8); dot(-2.25, 29.5, 0.6); dot(2.25, 29.5, 0.6);
+for (const s of [-1, 1]) { dot(s * 5, 20.4, 0.35); dot(s * 5, 25.4, 0.35); dot(s * 11.0, 22.8, 0.25); dot(s * 11.5, 27, 0.25); }
+if (TET) for (const s of [-1, 1]) { dot(s * 2.7, 9.1, 0.42); dot(s * 5.6, 9.3, 0.38); dot(s * 2.7, 4.6, 0.36); dot(s * 3.4, 27.6, 0.46); dot(s * 5.0, 27.8, 0.4); }
 // sân
 dot(0, 11.2, 1.3); at(0, 16.6, 4.4, 0.9); dot(-9.2, 13.5, 1.0); dot(9.6, 9.5, 1.0); dot(-10, 10, 0.35); dot(8.6, 15, 0.35);
 for (const s of [-1, 1]) { dot(s * 5, 9, 0.35); dot(s * 5, 14.2, 0.35); for (const x of [5.6, 7.4, 9.2]) dot(s * x, 7.6, 0.42); dot(s * 11.3, 7, 0.25); dot(s * 10.6, 12, 0.25); dot(s * 11.6, 17.5, 0.25); }
@@ -37,7 +40,7 @@ for (const s of [-1, 1]) { dot(s * 1.85, -0.5, 0.4); dot(s * 2.15, -2.15, 0.2); 
 at(0, -9.05, 3.6, 1.35); at(0, -19.05, 2.3, 1.5);
 
 export function blocked(x, z) {
-  if (x < -12.6 || x > 12.6 || z < -23 || z > 24.2) return true;
+  if (x < -12.6 || x > 12.6 || z < -23 || z > 32.2) return true;
   for (const [a, b, c, d] of rects) if (x > a - R0 && x < b + R0 && z > c - R0 && z < d + R0) return true;
   for (const [a, b, r] of circles) if ((x - a) ** 2 + (z - b) ** 2 < (r + R0) ** 2) return true;
   return false;
@@ -55,7 +58,7 @@ const SPAWN = { thanlinh: [-5.4, 2.0], thodia: [5.4, 2.0], anhhung: [-4.4, -7.5]
 
 export function diBo({ C, box }) {
   const joy = document.getElementById("joy"), knob = joy.firstElementChild;
-  const p = { x: 0, z: 23.6 }; let on = false, yaw = 0, pitch = 0, y = EYE, jx = 0, jy = 0, jid = null, lid = null, lx = 0, ly = 0;
+  const p = { x: 0, z: 31.6 }; let on = false, yaw = 0, pitch = 0, y = EYE, jx = 0, jy = 0, jid = null, lid = null, lx = 0, ly = 0;
   const keys = {};
   addEventListener("keydown", (e) => { if (on && /^(Arrow|Key[WASD])/.test(e.code)) { keys[e.code] = 1; e.preventDefault(); } });
   addEventListener("keyup", (e) => (keys[e.code] = 0));
@@ -75,7 +78,7 @@ export function diBo({ C, box }) {
     set(v, stop) {
       on = v; joy.hidden = !v; document.body.classList.toggle("walk", v); release(); lid = null;
       for (const k in keys) keys[k] = 0;
-      if (v) { const s = SPAWN[stop] || [0, 23.6]; p.x = s[0]; p.z = s[1]; yaw = pitch = 0; y = floorAt(p.x, p.z) + EYE; }
+      if (v) { const s = SPAWN[stop] || [0, 31.6]; p.x = s[0]; p.z = s[1]; yaw = pitch = 0; y = floorAt(p.x, p.z) + EYE; }
       C.fov = v ? (C.aspect < 1 ? 70 : 55) : (C.aspect < 1 ? 58 : 42); C.updateProjectionMatrix();
     },
     tick(dt) {

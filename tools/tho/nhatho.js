@@ -84,7 +84,7 @@ const inst = (geo, mat, list, cast = true) => { const m = new T.InstancedMesh(ge
 /* ---------- đất, sân ---------- */
 const grassT = cv(512, 512, (g, w, h) => { g.fillStyle = "#56672f"; g.fillRect(0, 0, w, h); for (let i = 0; i < 9000; i++) { const x = rnd() * w, y = rnd() * h; g.strokeStyle = "hsl(" + (70 + rnd() * 30) + ",40%," + (20 + rnd() * 30) + "%)"; g.beginPath(); g.moveTo(x, y); g.lineTo(x + rnd() * 6 - 3, y - 3 - rnd() * 8); g.stroke(); } }, 40, 40);
 mesh(new T.PlaneGeometry(260, 260), M({ map: grassT, roughness: 1 }), 0, -0.02, 0).rotation.x = -Math.PI / 2;
-mesh(new T.PlaneGeometry(26, 46), yardM, 0, 0.01, -1).rotation.x = -Math.PI / 2;
+mesh(new T.PlaneGeometry(26, 54), yardM, 0, 0.01, 3).rotation.x = -Math.PI / 2;
 bx(3.2, 0.04, 17, stone, 0, 0.02, 12.5); // đường thần đạo
 for (const x of [-1.75, 1.75]) bx(0.3, 0.1, 17, stone, x, 0.05, 12.5);
 
@@ -219,7 +219,7 @@ function pillar(x, z, h, w) { bx(w + 0.3, 0.5, w + 0.3, stone, x, 0.25, z); bx(w
 function couplet(text, x, y, z, w, h) { mesh(rb(w + 0.08, h + 0.08, 0.06), stone, x, y, z - 0.02); const m = relief(w, h, (g, W, H) => { border(g, 0, 0, W, H, W * 0.14); [...text].forEach((c, i) => han(g, c, W / 2, H * 0.09 + (i * H * 0.82) / (text.length - 1), Math.min(W * 0.58, H / text.length * 0.8))); }, { depth: 0.04 }); m.position.set(x, y, z + 0.02); S.add(m); }
 function smallRoof(x, z, y, hw, hd) { roof(x, z, y, hw * 0.6, hw, hd, 0.75, 0.35); }
 function wallSeg(x0, z0, x1, z1) { const L = Math.hypot(x1 - x0, z1 - z0), a = -Math.atan2(z1 - z0, x1 - x0), x = (x0 + x1) / 2, z = (z0 + z1) / 2; bx(L, 1.5, 0.3, wallM, x, 0.75, z).rotation.y = a; bx(L, 0.3, 0.36, brickM, x, 0.15, z).rotation.y = a; bx(L, 0.16, 0.5, darkLime, x, 1.58, z).rotation.y = a; bx(L, 0.1, 0.3, lime, x, 1.71, z).rotation.y = a; const n = Math.floor(L / 3.2); for (let i = 1; i < n; i++) { const t = i / n; bx(0.46, 1.9, 0.46, wallM, x0 + (x1 - x0) * t, 0.95, z0 + (z1 - z0) * t); mesh(lathe([[0, 0], [0.3, 0], [0.34, 0.1], [0.1, 0.3], [0, 0.4]], 16), darkLime, x0 + (x1 - x0) * t, 1.9, z0 + (z1 - z0) * t); } }
-const GZ = 21.5;
+const GZ = 29.5;
 wallSeg(-13, GZ, -5.6, GZ); wallSeg(5.6, GZ, 13, GZ); wallSeg(-13, -23.5, -13, GZ); wallSeg(13, -23.5, 13, GZ); wallSeg(-13, -23.5, 13, -23.5);
 function gate() {
   for (const s of [-1, 1]) {
@@ -260,7 +260,7 @@ function stele(x, z, ry) { const g = new T.Group(); g.position.set(x, 0, z); g.r
   mesh(new T.PlaneGeometry(0.95, 1.45), M({ map: t, roughness: 0.8 }), 0, 1.45, 0.115, g); }
 function burner(x, z) { bx(1.5, 0.3, 1.5, stone, x, 0.15, z); bx(1.15, 1.2, 1.15, brickM, x, 0.9, z); bx(0.55, 0.6, 1.18, M({ color: 0x0d0604 }), x, 0.72, z); mesh(ball(0.16), M({ color: 0xff7a20, emissive: 0xff5a08, emissiveIntensity: 3 }), x, 0.5, z + 0.45).scale.y = 0.5; bx(1.35, 0.12, 1.35, lime, x, 1.56, z); roof(x, z, 1.65, 0.2, 0.85, 0.85, 0.7, 0.3); mesh(lathe([[0, 0], [0.14, 0], [0.18, 0.12], [0.06, 0.24], [0.1, 0.32], [0, 0.44]], 16), mossStone, x, 2.4, z); }
 function lantern(x, z) { bx(0.55, 0.2, 0.55, stone, x, 0.1, z); mesh(cyl(0.12, 0.17, 0.9, 8), mossStone, x, 0.65, z); bx(0.5, 0.1, 0.5, stone, x, 1.15, z); bx(0.34, 0.36, 0.34, M({ color: 0xffe2a8, emissive: 0xffb050, emissiveIntensity: 0.9 }), x, 1.38, z); for (const a of [-1, 1]) for (const b of [-1, 1]) bx(0.07, 0.4, 0.07, stone, x + a * 0.18, 1.38, z + b * 0.18); mesh(new T.ConeGeometry(0.48, 0.34, 4), mossStone, x, 1.76, z).rotation.y = Math.PI / 4; mesh(ball(0.09), mossStone, x, 1.97, z); }
-for (const s of [-1, 1]) for (const z of [9, 14.2]) lantern(s * 5.0, z);
+for (const s of [-1, 1]) for (const z of [9, 14.2, 20.4, 25.4]) lantern(s * 5.0, z);
 // chậu cây cảnh
 const bush = [];
 for (const s of [-1, 1]) for (const x of [5.6, 7.4, 9.2]) { const z = 7.6; mesh(lathe([[0, 0], [0.26, 0], [0.42, 0.22], [0.36, 0.46], [0.4, 0.52], [0, 0.48]], 24), M({ color: 0x2f4a6b, roughness: 0.2 }), s * x, 0, z); tube([[s * x, 0.45, z], [s * x + 0.14, 0.75, z], [s * x - 0.08, 1.0, z], [s * x, 1.2, z]], 0.07, 0.025, wood, S, 16, 6); for (const [dx, y, r] of [[0.22, 0.8, 0.22], [-0.24, 1.02, 0.2], [0, 1.28, 0.25]]) for (let i = 0; i < 150; i++) { const a = rnd() * 6.28, q = Math.sqrt(rnd()) * r; bush.push({ p: V3(s * x + dx + Math.cos(a) * q, y + (rnd() - 0.5) * 0.1 + (r - q) * 0.25, z + Math.sin(a) * q), r: [rnd() * 0.8 - 0.4, rnd() * 6, 0], c: [0x3d6b28, 0x4d7d2e, 0x345c22][(rnd() * 3) | 0] }); } }
@@ -277,7 +277,7 @@ function areca(x, z, h) {
     for (let i = 2; i < 30; i++) for (const s of [-1, 1]) { const t = i / 30, side = V3(-d.z * s, -0.45, d.x * s).addScaledVector(d, 0.7).normalize(), q = new T.Quaternion().setFromUnitVectors(V3(0, 1, 0), side), sc = Math.sin(Math.PI * t) * 0.75 + 0.3; leaflets.push({ p: at(t), q, s: [sc, sc, sc], c: [0x4f7a24, 0x5d8a2c, 0x446b20][(rnd() * 3) | 0] }); } }
   for (let i = 0; i < 26; i++) mesh(ball(0.055), M({ color: 0x8aa53a, roughness: 0.4 }), x + rnd() * 0.4 - 0.2, h - 0.05 - rnd() * 0.4, z + rnd() * 0.4 - 0.2);
 }
-for (const s of [-1, 1]) { areca(s * 11.3, 7, 6.2); areca(s * 10.6, 12, 5.4); areca(s * 11.6, 17.5, 6.8); }
+for (const s of [-1, 1]) { areca(s * 11.3, 7, 6.2); areca(s * 10.6, 12, 5.4); areca(s * 11.6, 17.5, 6.8); areca(s * 11.0, 22.8, 5.8); areca(s * 11.5, 27, 6.4); }
 function frangipani(x, z) {
   const bark = M({ map: stoneT, color: 0xb3a890, roughness: 0.95 });
   const branch = (p, dir, len, r, depth) => { const e = p.clone().addScaledVector(dir, len), m = p.clone().lerp(e, 0.5).add(V3(rnd() * 0.3 - 0.15, rnd() * 0.15, rnd() * 0.3 - 0.15)); tube([p.toArray(), m.toArray(), e.toArray()], r, r * 0.68, bark, S, 10, 8);
@@ -321,9 +321,9 @@ comp.addPass(new UnrealBloomPass(new T.Vector2(512, 512), 0.18, 0.5, 0.96)); com
 }
 // [mắt x,y,z, nhìn x,y,z, nửa rộng cần thấy]
 const STOPS = {
-  toancanh: [23, 21, 43, 0, 1.5, -1, 16],
-  cong: [0, 4.2, 37, 0, 3.4, 21, 6.4],
-  san: [0, 4.8, 18.8, 0, 2.6, 2, 9.5],
+  toancanh: [27, 25, 52, 0, 1.5, 3, 18],
+  cong: [0, 4.2, 45, 0, 3.4, 29, 6.4],
+  san: [0, 8.8, 24.6, 0, 1.4, 4, 9.5, 1.0],
   luhuong: [3.6, 3.2, 16, -0.2, 1.7, 10.7, 2.2],
   tienduong: [0, 3.2, 11.5, 0, 2.4, -6, 5.5],
   tdtrong: [0, 2.45, 4.1, 0, 1.6, -1, 2.8, 1.05],
@@ -334,7 +334,7 @@ const STOPS = {
   phan: [4.3, 3.1, 4.1, 8.2, 1.85, 1.1, 1.8, 1.0],
   banda: [-3.6, 3.2, 20.2, -8.0, 0.6, 16.0, 2.0, 1.1],
   maigo: [0, 1.9, 4.5, 0, 4.1, -0.4, 1.2, 1.0],
-  ho: [2.5, 4.6, 34.5, 0, 0.2, 27.2, 4.2, 1.0],
+  ho: [2.5, 4.6, 42.5, 0, 0.2, 35.2, 4.2, 1.0],
   le_tien: [0, 3.0, 3.2, 0, 1.3, 0.55, 1.25, 1.75],
   le_trung: [0, 3.55, -5.0, 0, 1.85, -7.6, 1.25, 1.75],
   le_hau: [0, 3.7, -16.2, 0, 2.15, -18.6, 0.85, 1.75],

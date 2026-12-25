@@ -35,8 +35,8 @@ const ITEMS = [
   ["bacho", "Ban thờ Bác Hồ", "Con cháu tưởng nhớ công ơn Chủ tịch Hồ Chí Minh.", 6.2, 2.5, -9.15, 1.9, 2.6, 0.9],
   ["chieumuc", "Ban tả chiêu", "Bài vị các vị tiên tổ đời sau, xếp bên trái theo lối chiêu mục.", -4.6, 2.9, -19.0, 1.8, 1.8, 0.8],
   ["chieumuc2", "Ban hữu mục", "Bài vị các vị tiên tổ đời sau, xếp bên phải theo lối chiêu mục.", 4.6, 2.9, -19.0, 1.8, 1.8, 0.8],
-  ["cong", "Cổng nhà thờ", "宋族祠堂 (Tống tộc từ đường): nhà thờ họ Tống. Con cháu bước qua cổng là về với cội nguồn.", 0, 4.1, 21.5, 3.2, 1.4, 1.0],
-  ["ho", "Hồ bán nguyệt", "Mặt nước trước nhà thờ, theo quan niệm xưa là nơi tụ phúc. Trong hồ có sen, súng và đàn cá koi.", 0, 0.3, 28.5, 12, 0.6, 6],
+  ["cong", "Cổng nhà thờ", "宋族祠堂 (Tống tộc từ đường): nhà thờ họ Tống. Con cháu bước qua cổng là về với cội nguồn.", 0, 4.1, 29.5, 3.2, 1.4, 1.0],
+  ["ho", "Hồ bán nguyệt", "Mặt nước trước nhà thờ, theo quan niệm xưa là nơi tụ phúc. Trong hồ có sen, súng và đàn cá koi.", 0, 0.3, 36.5, 12, 0.6, 6],
 ];
 const AT_STOP = { ho: "ho", thanlinh: "thanlinh", thodia: "thodia", anhhung: "anhhung", bacho: "bacho", chieumuc: "chieumuc2", luhuong: "luhuong", chiengtrong: "chieng", trongchuong: "trong", trungduong: "congdong", haucung: "baivi", tdtrong: "huongan" };
 const LABEL = { trong: "Đánh trống", chuong: "Thỉnh chuông", chieng: "Đánh chiêng", khanh: "Gõ khánh", huong0: "Thắp hương", huong1: "Thắp hương" };
@@ -94,15 +94,15 @@ export function tuongTac({ S, C, R, box, sun, hemi, skyMat, smokeT, sunDir }) {
     const geo = new T.PlaneGeometry(1.1, 1.1, 14, 14); geo.translate(0.6, 0, 0); const cloth = new T.Group(); cloth.position.y = 3.45; g.add(cloth);
     const layers = [1.16, 0.86, 0.6, 0.38, 0.18].map((s, i) => { const gg = geo.clone(), m = new T.Mesh(gg, M(five[(n + i) % 5])); gg.translate(-0.6, 0, 0); gg.scale(s, s, 1); gg.translate(0.64, 0, 0); m.userData.base = gg.attributes.position.array.slice(); m.userData.off = i * 0.004; m.castShadow = i === 0; cloth.add(m); return m; });
     const tip = new T.Mesh(new T.ConeGeometry(0.07, 0.3, 8), gold); tip.position.y = 4.35; g.add(tip); flags.push({ layers, ph: n * 1.7, side: x < 0 ? 1 : -1 }); }
-  [-1, 1].forEach((s) => [8.8, 11.4, 14.6, 17.6].forEach((z, i) => flag(s * 5.9, z, i + (s > 0 ? 2 : 0))));
-  [-1, 1].forEach((s, i) => flag(s * 7.2, 22.3, i * 3));
+  [-1, 1].forEach((s) => [8.8, 11.4, 14.6, 17.6, 21.6, 25.6].forEach((z, i) => flag(s * 5.9, z, i + (s > 0 ? 2 : 0))));
+  [-1, 1].forEach((s, i) => flag(s * 7.2, 30.3, i * 3));
   const lamp = M(0xd0180c, 0.9);
-  for (const z of [9.6, 15.2]) for (let i = 0; i <= 16; i++) { const x = -12 + i * 1.5, y = 5.0 - 0.6 * Math.sin((i / 16) * Math.PI); const m = new T.Mesh(new T.SphereGeometry(0.17, 16, 12), lamp); m.scale.y = 0.85; m.position.set(x, y - 0.18, z); fest.add(m); for (const e of [-1, 1]) { const c = new T.Mesh(new T.CylinderGeometry(0.07, 0.07, 0.04, 10), gold); c.position.set(x, y - 0.18 + e * 0.15, z); fest.add(c); }
+  for (const z of [9.6, 15.2, 22.6]) for (let i = 0; i <= 16; i++) { const x = -12 + i * 1.5, y = 5.0 - 0.6 * Math.sin((i / 16) * Math.PI); const m = new T.Mesh(new T.SphereGeometry(0.17, 16, 12), lamp); m.scale.y = 0.85; m.position.set(x, y - 0.18, z); fest.add(m); for (const e of [-1, 1]) { const c = new T.Mesh(new T.CylinderGeometry(0.07, 0.07, 0.04, 10), gold); c.position.set(x, y - 0.18 + e * 0.15, z); fest.add(c); }
     if (i < 16) { const nx = x + 1.5, ny = 5.0 - 0.6 * Math.sin(((i + 1) / 16) * Math.PI), w = new T.Mesh(new T.CylinderGeometry(0.008, 0.008, Math.hypot(1.5, ny - y), 4), pole); w.position.set((x + nx) / 2, (y + ny) / 2, z); w.rotation.z = Math.PI / 2 + Math.atan2(ny - y, 1.5); fest.add(w); } }
 
   /* ---------- ngày, đêm ---------- */
   const night = new T.Group(); night.visible = false; S.add(night);
-  for (const [x, y, z, i, d] of NHE ? [[0, 4.2, 23.2, 14, 9], [0, 3, 10, 14, 14]] : [[-5, 1.5, 9, 6, 8], [5, 1.5, 9, 6, 8], [-5, 1.5, 14.2, 6, 8], [5, 1.5, 14.2, 6, 8], [0, 4.2, 23.2, 14, 9], [0, 2.3, 11.2, 8, 9]]) { const l = new T.PointLight(0xffa040, i, d, 1.7); l.position.set(x, y, z); night.add(l); }
+  for (const [x, y, z, i, d] of NHE ? [[0, 4.2, 31.2, 14, 9], [0, 3, 12, 16, 20]] : [[-5, 1.5, 9, 6, 8], [5, 1.5, 9, 6, 8], [-5, 1.5, 14.2, 6, 8], [5, 1.5, 14.2, 6, 8], [0, 4.2, 31.2, 14, 9], [0, 2.3, 11.2, 8, 9], [-5, 1.5, 22, 6, 9], [5, 1.5, 22, 6, 9]]) { const l = new T.PointLight(0xffa040, i, d, 1.7); l.position.set(x, y, z); night.add(l); }
   const day = { sun: sun.color.getHex(), si: sun.intensity, hi: hemi.intensity, hc: hemi.color.getHex(), env: S.environmentIntensity, exp: R.toneMappingExposure, fog: S.fog.color.getHex() };
   function mode(m) {
     const dark = m === "dem";

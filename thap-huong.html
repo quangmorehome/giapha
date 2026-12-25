@@ -88,7 +88,7 @@ $("#send").onclick=function(){var m=$("#msg").value.trim();if(!m){$("#msg").focu
 Array.prototype.forEach.call(document.querySelectorAll("input[type=file]"),function(f){f.onchange=function(){var x=f.files[0];if(!x)return;var i=new Image(),u=URL.createObjectURL(x);i.onload=function(){BanTho.photo(+f.getAttribute("data-i"),i);names();URL.revokeObjectURL(u)};i.src=u}});
 document.addEventListener("bantho",names);names();tally();
 function hong(){$("#stage").textContent="Máy này không dựng được hình 3D.";$("#light").disabled=true}
-setTimeout(function(){var j=document.createElement("script");j.src="assets/tho/app.js";j.onerror=hong;j.onload=function(){var c=$("#cho");if(c)c.remove();if(!window.BanTho){hong();return}var q=$("#q"),n=BanTho.muc==="nhe";q.hidden=false;q.textContent=n?"Đồ hoạ: nhẹ":"Đồ hoạ: đẹp";q.onclick=function(){location.search="?q="+(n?"cao":"nhe")}};document.body.appendChild(j)},60);
+setTimeout(function(){var j=document.createElement("script");j.src="assets/tho/app.js";j.onerror=hong;j.onload=function(){var c=$("#cho");if(c)c.remove();if(!window.BanTho){hong();return}var q=$("#q"),n=BanTho.muc==="nhe";q.hidden=false;q.textContent=n?"Đồ hoạ: nhẹ":"Đồ hoạ: đẹp";q.onclick=function(){var u=new URLSearchParams(location.search);u.set("q",n?"cao":"nhe");location.search=u}};document.body.appendChild(j)},60);
 })();
 </script>
 </body>

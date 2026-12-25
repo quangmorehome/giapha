@@ -93,7 +93,7 @@ $("#dlh").onclick=function(){var b=this;try{if(!NhaTho.huong(dien)){b.textConten
 </script>
 <script defer src="assets/tho/nhatho.js"></script>
 <script>
-addEventListener("load",function(){var b=document.getElementById("q"),t=setInterval(function(){if(!window.NhaTho)return;clearInterval(t);var n=NhaTho.muc==="nhe";b.hidden=false;b.textContent=n?"Đồ hoạ: nhẹ":"Đồ hoạ: đẹp";b.onclick=function(){location.search="?q="+(n?"cao":"nhe")}},300)});
+addEventListener("load",function(){var b=document.getElementById("q"),t=setInterval(function(){if(!window.NhaTho)return;clearInterval(t);var n=NhaTho.muc==="nhe";b.hidden=false;b.textContent=n?"Đồ hoạ: nhẹ":"Đồ hoạ: đẹp";b.onclick=function(){var u=new URLSearchParams(location.search);u.set("q",n?"cao":"nhe");location.search=u}},300)});
 </script>
 <script>
 addEventListener("load",function(){var w=document.getElementById("wait");setTimeout(function(){var n=0,t=setInterval(function(){if(window.NhaTho&&NhaTho.ready){w.remove();clearInterval(t)}else if(++n>60){w.textContent="Máy này không dựng được hình 3D.";clearInterval(t)}},500)},100)});

@@ -5,6 +5,7 @@ import { buildAltar } from "./ban.js";
 import { batHuongDong } from "./bathuong.js";
 import { lapLe } from "./le.js";
 import { rua } from "./rua.js";
+import { TET, canhTet, chauTet } from "./hoa.js";
 import { NHE } from "./muc.js";
 
 export function noiThat({ S, mesh, bx, cyl, lathe, ball, tube, rb, inst, wood, lacq, gold, bronze, M, V3 }) {
@@ -57,7 +58,7 @@ export function noiThat({ S, mesh, bx, cyl, lathe, ball, tube, rb, inst, wood, l
     L.banBen(-7.2, y, 0.3, { chu: "威靈顯赫", kieu: "quan" }); L.banBen(7.2, y, 0.3, { chu: "福德正神", kieu: "ong" });
     // mâm ngũ quả và bình hoa
     mesh(lathe([[0, 0], [0.12, 0], [0.07, 0.1], [0.2, 0.14], [0, 0.13]]), brass, 0.52, y + 1.1, -0.5); for (let i = 0; i < 9; i++) mesh(ball(0.065), M({ color: [0xe8790f, 0xd9b62a, 0x86a82e, 0xc3221a][i % 4], roughness: 0.45 }), 0.52 + Math.cos(i * 0.8) * (i < 6 ? 0.11 : 0.04), y + 1.27 + (i < 6 ? 0 : 0.09), -0.5 + Math.sin(i * 0.8) * (i < 6 ? 0.1 : 0.04));
-    mesh(lathe([[0, 0], [0.07, 0], [0.11, 0.12], [0.05, 0.28], [0.08, 0.36], [0, 0.34]]), new T.MeshPhysicalMaterial({ color: 0xeef0ec, roughness: 0.12, clearcoat: 1 }), -0.52, y + 1.1, -0.5); for (let i = 0; i < 9; i++) { const dx = (rnd() - 0.5) * 0.34, h = 0.5 + rnd() * 0.3; tube([[-0.52, y + 1.4, -0.5], [-0.52 + dx, y + 1.1 + h, -0.5]], 0.007, 0.007, M({ color: 0x3f6a26 }), S, 3, 5); mesh(ball(0.05), M({ color: i % 3 ? 0xf29bb4 : 0xfff2ee, roughness: 0.5 }), -0.52 + dx, y + 1.1 + h, -0.5).scale.y = 1.3; }
+    L.loHoa(-0.52, y + 1.1, -0.5, 1, "cucvang");
     // phản gỗ hai bên, có chiếu hoa, khay trà
     const chieu = M({ color: 0xc9a86a, roughness: 0.9 });
     for (const s of [-1, 1]) for (const z of [3.0]) { const x = s * 7.2;
@@ -120,7 +121,7 @@ export function noiThat({ S, mesh, bx, cyl, lathe, ball, tube, rb, inst, wood, l
     bx(3.3, 3.0, 0.1, wood, 0, y + 1.5, z - 0.82);
     hoanh("敬如在", 0, y + 2.6, z - 0.72, 2.2, 0.55);
     doi("木出千枝由有本", 1.48, y + 1.35, z - 0.72, 0.34, 2.2); doi("水流萬派溯從源", -1.48, y + 1.35, z - 0.72, 0.34, 2.2);
-    L.loHoa(-0.52, top + 0.05, z - 0.05, 0.8, true); L.oan(0.5, top + 0.05, z + 0.02, 1.25); L.tra(0.5, top + 0.05, z + 0.28, 0.9);
+    L.loHoa(-0.52, top + 0.05, z - 0.05, 0.9, "cuctrang"); L.oan(0.5, top + 0.05, z + 0.02, 1.25); L.tra(0.5, top + 0.05, z + 0.28, 0.9);
     for (const e of [-1, 1]) L.denNhat(e * 1.18, top + 0.05, z + 0.1, 0.9);
     L.banLe(0, y, -7.55); dang.trung = L.mamDang(0, y + 0.77, -7.55, 1, "co");
     L.banBen(-6.2, y, z - 0.25, { chu: "陳朝顯聖", kieu: "tran" }); L.banBen(6.2, y, z - 0.25, { bac: true });
@@ -151,6 +152,16 @@ export function noiThat({ S, mesh, bx, cyl, lathe, ball, tube, rb, inst, wood, l
   }
 
   L.dong();
+
+  /* ----- Tết: cành đào, cành mai trên ban; chậu đào, mai, quất ----- */
+  if (TET) {
+    for (const [s, loai] of [[-1, "dao"], [1, "mai"]]) {
+      canhTet(S, s * 1.2, 1.77, -0.86, 1.15, loai); canhTet(S, s * 1.24, 2.48, -9.28, 1.15, loai);
+      chauTet(S, s * 2.7, 0, 9.1, 1.25, loai); chauTet(S, s * 5.6, 0, 9.3, 1.05, "quat");
+      chauTet(S, s * 2.7, 0.67, 4.6, 0.95, loai);
+      chauTet(S, s * 3.4, 0, 27.6, 1.35, loai); chauTet(S, s * 5.0, 0, 27.8, 1.1, "quat");
+    }
+  }
 
   /* ----- sân: bàn ghế đá uống nước, chõng tre ----- */
   const da = M({ color: 0x9c978a, roughness: 0.75 }), men = M({ color: 0xdfe6dc, roughness: 0.15 }), dat = M({ color: 0x6b3a26, roughness: 0.35 });

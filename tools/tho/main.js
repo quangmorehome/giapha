@@ -10,6 +10,7 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 
 import { NHE } from "./muc.js";
 import { gop } from "./gop.js";
+import { TET, canhTet, chauTet, gaCung } from "./hoa.js";
 import HAN from "./han.woff2";
 
 const $ = (s) => document.querySelector(s);
@@ -278,17 +279,7 @@ offer("co", (g) => {
   const dish = (x, z, r, food) => { mesh(lathe([[0, 0], [r * 0.6, 0], [r, 0.05], [r * 0.93, 0.055], [r * 0.55, 0.018], [0, 0.018]]), porcelain, x, Y + 0.035, z, g); food(x, Y + 0.06, z); };
   dish(-0.2, 0.74, 0.21, (x, y, z) => { const m = mesh(ball(0.14), std(0xc0301c, 0.75), x, y - 0.01, z, g); m.scale.y = 0.62; for (let i = 0; i < 90; i++) { const a = rnd() * 6.28, q = Math.sqrt(rnd()) * 0.13; mesh(ball(0.011), std(0xd4432a, 0.6), x + Math.cos(a) * q, y - 0.01 + 0.087 * Math.sqrt(Math.max(0, 1 - (q / 0.14) ** 2)), z + Math.sin(a) * q, g).castShadow = false; } });
   // gà luộc cánh tiên, ngậm hoa hồng
-  dish(0.26, 0.86, 0.27, (x, y, z) => {
-    const skin = new T.MeshPhysicalMaterial({ color: 0xc98a2c, roughness: 0.42, clearcoat: 0.5 });
-    const egg = (r, sx, sy, sz, a, b, c) => { const m = mesh(ball(r), skin, x + a, y + b, z + c, g); m.scale.set(sx, sy, sz); return m; };
-    egg(0.12, 1.3, 0.8, 0.95, 0.02, 0.08, 0); egg(0.06, 1, 0.9, 0.9, 0.16, 0.1, 0);
-    for (const s of [-1, 1]) egg(0.075, 1.35, 0.6, 0.3, 0.03, 0.13, s * 0.1).rotation.z = 0.45;
-    mesh(new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(x - 0.08, y + 0.1, z), new T.Vector3(x - 0.155, y + 0.16, z), new T.Vector3(x - 0.165, y + 0.215, z)]), 14, 0.028, 10), skin, 0, 0, 0, g);
-    egg(0.034, 1.15, 1, 0.85, -0.172, 0.222, 0);
-    mesh(new T.ConeGeometry(0.01, 0.035, 8), skin, x - 0.218, y + 0.216, z, g).rotation.z = Math.PI / 2 + 0.15;
-    mesh(ball(0.022), std(0x9d0d18, 0.7), x - 0.232, y + 0.206, z, g);
-    mesh(ball(0.016), std(0x9d1a12, 0.7), x - 0.17, y + 0.257, z, g).scale.set(1.5, 0.8, 0.4);
-  });
+  dish(0.26, 0.86, 0.27, (x, y, z) => { gaCung(g, x + 0.015, y - 0.012, z, 1.05); });
   dish(-0.28, 1.08, 0.13, (x, y, z) => { for (let i = 0; i < 6; i++) mesh(cyl(0.028, 0.028, 0.1), std(0xc98f7d, 0.6), x + ((i % 3) - 1) * 0.06, y + (i > 2 ? 0.045 : 0), z, g).rotation.x = Math.PI / 2; });
   dish(0.18, 1.14, 0.12, (x, y, z) => { mesh(ball(0.075), std(0x6f8f34, 0.7), x, y - 0.01, z, g).scale.y = 0.5; });
 });
@@ -372,7 +363,7 @@ if (!NHE) { comp = new EffectComposer(R, new T.WebGLRenderTarget(1, 1, { type: T
 if (NHE) { sun.shadow.mapSize.set(1024, 1024); }
 const nen = NHE ? new T.PointLight(0xffa040, 2.6, 6, 1.8) : null; if (nen) { nen.position.set(0, 1.4, 0.3); S.add(nen); }
 let mx = 0, my = 0, smx = 0, smy = 0;
-box.addEventListener("pointermove", (e) => { const b = box.getBoundingClientRect(); mx = (e.clientX - b.left) / b.width - 0.5; my = (e.clientY - b.top) / b.height - 0.5; });
+box.addEventListener("pointermove", (e) => { if (e.pointerType !== "mouse") return; const b = box.getBoundingClientRect(); mx = (e.clientX - b.left) / b.width - 0.5; my = (e.clientY - b.top) / b.height - 0.5; });
 function size() {
   const w = box.clientWidth, h = box.clientHeight; R.setSize(w, h, false); if (comp) comp.setSize(w, h); R.domElement.style.width = w + "px"; R.domElement.style.height = h + "px";
   C.aspect = w / h; C.updateProjectionMatrix();
@@ -396,9 +387,9 @@ function frame(ms) {
   const dist = view === "all" ? d : Math.max(V[4] / tv, V[3] / (tv * C.aspect));
   look.lerp(goal.set(V[0], V[1], V[2]), em); zoom = zoom ? zoom + (dist - zoom) * em : dist;
   const sway = view === "all" ? 1 : 0.35;
-  C.position.set(look.x + (smx * 0.9 + Math.sin(now * 0.13) * 0.08) * sway, look.y + zoom * 0.1 - smy * 0.4 * sway, look.z + zoom); C.lookAt(look);
-  flames.forEach((v) => { const k = 1 + Math.sin(now * 13 + v.p * 4) * 0.07 + Math.sin(now * 23 + v.p) * 0.05; v.f.scale.set(0.1 / k, 0.22 * k, 1); if (v.l) v.l.intensity = 1.5 * k; });
-  if (nen) nen.intensity = 2.6 + Math.sin(now * 13) * 0.18;
+  C.position.set(look.x + smx * 0.9 * sway, look.y + zoom * 0.1 - smy * 0.4 * sway, look.z + zoom); C.lookAt(look);
+  flames.forEach((v) => { const k = 1 + Math.sin(now * 6 + v.p * 4) * 0.035; v.f.scale.set(0.1 / k, 0.22 * k, 1); if (v.l) v.l.intensity = 1.5 * k; });
+  
   for (const key in O) { const o = O[key]; if (o.g.visible && o.t < 1) { o.t = Math.min(1, o.t + dt * 1.4); o.g.position.y = Math.pow(1 - o.t, 3) * 0.35; bong = 2; } }
   incense(); smoke(dt);
   if (NHE && bong > 0) { bong--; R.shadowMap.needsUpdate = true; }
@@ -409,6 +400,7 @@ requestAnimationFrame(frame);
 function hoanTat() {
   try { buildCarvings(); } catch (e) { console.error(e); }
   tables();
+  if (TET) { canhTet(S, -1.78, 0, -0.95, 1.2, "dao"); canhTet(S, 1.78, 0, -0.95, 1.2, "mai"); chauTet(S, -2.12, -1.9, 0.75, 1.15, "dao"); chauTet(S, 2.12, -1.9, 0.75, 1.15, "quat"); }
   const giu = (g) => g.traverse((o) => o.isMesh && bo.add(o)); // bo khai báo ngay dưới
   // gộp riêng từng món trước, rồi mới ghi danh các khối cần giữ nguyên (nếu không, lễ vật bị nhập vào khối tĩnh, không bật tắt được)
   Object.values(O).forEach((o) => { const y = o.g.position.y, hien = o.g.visible; o.g.position.y = 0; gop(o.g, new Set()); o.g.position.y = y; o.g.visible = hien; });
