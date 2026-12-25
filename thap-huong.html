@@ -31,7 +31,7 @@ details input{margin:6px 0}
 <body>
 <div class="wrap">
 <header><h1 id="title"></h1><p id="sub"></p></header>
-<div id="stage" role="img" aria-label="Bàn thờ gỗ gụ sơn son thếp vàng"></div>
+<div id="stage" role="img" aria-label="Bàn thờ gỗ gụ sơn son thếp vàng"><p id="cho" style="text-align:center;padding-top:30%;color:#c9ab86">Đang dựng bàn thờ…</p></div>
 <div class="pad">
 <div class="chips" id="views" role="group" aria-label="Góc nhìn"><button type="button" data-v="all" aria-pressed="true">Toàn cảnh</button><button type="button" data-v="chu" aria-pressed="false">Hoành phi</button><button type="button" data-v="dong" aria-pressed="false">Đồ đồng</button><button type="button" data-v="anh" aria-pressed="false">Di ảnh</button><button type="button" data-v="le" aria-pressed="false">Mâm lễ</button></div>
 <p class="note" style="margin:8px 0 10px">Hoành phi: 德流光 (Đức lưu quang). Câu đối: Tổ công tông đức thiên niên thịnh · Tử hiếu tôn hiền vạn đại vinh.</p>
@@ -74,9 +74,9 @@ $("#send").onclick=function(){var m=$("#msg").value.trim();if(!m){$("#msg").focu
 ["#pair","#n1","#n2","#gio"].forEach(function(s){$(s).addEventListener("change",names)});$("#showc").onchange=tally;
 Array.prototype.forEach.call(document.querySelectorAll("input[type=file]"),function(f){f.onchange=function(){var x=f.files[0];if(!x)return;var i=new Image(),u=URL.createObjectURL(x);i.onload=function(){BanTho.photo(+f.getAttribute("data-i"),i);names();URL.revokeObjectURL(u)};i.src=u}});
 document.addEventListener("bantho",names);names();tally();
-setTimeout(function(){if(!window.BanTho){$("#stage").textContent="Máy này không dựng được hình 3D.";$("#light").disabled=true}},6000);
+function hong(){$("#stage").textContent="Máy này không dựng được hình 3D.";$("#light").disabled=true}
+setTimeout(function(){var j=document.createElement("script");j.src="assets/tho/app.js";j.onerror=hong;j.onload=function(){var c=$("#cho");if(c)c.remove();if(!window.BanTho)hong()};document.body.appendChild(j)},60);
 })();
 </script>
-<script src="assets/tho/app.js"></script>
 </body>
 </html>

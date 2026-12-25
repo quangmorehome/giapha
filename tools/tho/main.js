@@ -8,13 +8,16 @@ import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPa
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 
+import { NHE } from "./muc.js";
+import { gop } from "./gop.js";
 import HAN from "./han.woff2";
 
 const $ = (s) => document.querySelector(s);
 const box = $("#stage");
 const R = new T.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-R.setPixelRatio(Math.min(devicePixelRatio, 2.5));
-R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
+R.setPixelRatio(Math.min(devicePixelRatio, NHE ? 1.5 : 2.5));
+R.shadowMap.enabled = true; R.shadowMap.type = NHE ? T.PCFShadowMap : T.PCFSoftShadowMap; R.shadowMap.autoUpdate = !NHE; // máy yếu: bóng chỉ dựng lại khi đồ vật đổi chỗ
+let bong = 3;
 R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
 box.appendChild(R.domElement);
 const S = new T.Scene(); S.background = new T.Color(0x140805);
@@ -45,11 +48,11 @@ const std = (c, r = 0.6, o = {}) => new T.MeshStandardMaterial(Object.assign({ c
 const porcelain = new T.MeshPhysicalMaterial({ color: 0xf1efe8, roughness: 0.12, clearcoat: 1 });
 
 function mesh(geo, mat, x = 0, y = 0, z = 0, parent = S) { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; }
-const rbox = (w, h, d, r = 0.02) => new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2.1, h / 2.1, d / 2.1));
-const lathe = (pts, seg = 48) => new T.LatheGeometry(pts.map((p) => new T.Vector2(p[0], p[1])), seg);
-const ball = (r) => new T.SphereGeometry(r, 24, 18);
-const cyl = (a, b, h, s = 24) => new T.CylinderGeometry(a, b, h, s);
-const ring = (r, t, mat, x, y, z, p) => { const m = mesh(new T.TorusGeometry(r, t, 10, 48), mat, x, y, z, p); m.rotation.x = Math.PI / 2; return m; };
+const rbox = (w, h, d, r = 0.02) => new RoundedBoxGeometry(w, h, d, NHE ? 1 : 3, Math.min(r, w / 2.1, h / 2.1, d / 2.1));
+const lathe = (pts, seg = 48) => new T.LatheGeometry(pts.map((p) => new T.Vector2(p[0], p[1])), NHE ? Math.min(seg, 32) : seg);
+const ball = (r) => new T.SphereGeometry(r, NHE ? (r < 0.05 ? 8 : 16) : 24, NHE ? (r < 0.05 ? 6 : 12) : 18);
+const cyl = (a, b, h, s = 24) => new T.CylinderGeometry(a, b, h, NHE ? Math.min(s, 14) : s);
+const ring = (r, t, mat, x, y, z, p) => { const m = mesh(new T.TorusGeometry(r, t, NHE ? 6 : 10, NHE ? 28 : 48), mat, x, y, z, p); m.rotation.x = Math.PI / 2; return m; };
 const group = (x = 0, y = 0, z = 0) => { const g = new T.Group(); g.position.set(x, y, z); S.add(g); return g; };
 
 /* ---------- chạm nổi thếp vàng ---------- */
@@ -63,12 +66,12 @@ function blur(a, W, H, r) {
 }
 // Vẽ bản khắc bằng xám (đen = nền sơn son, sáng = phần chạm nổi thếp vàng) rồi dựng thành khối thật
 function relief(w, h, draw, o = {}) {
-  const W = Math.round(w * 420), H = Math.round(h * 420), U = W / w;
+  const q = NHE ? o.q || 0.5 : 1, W = Math.round(w * 420 * q), H = Math.round(h * 420 * q), U = W / q / w;
   const c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d", { willReadFrequently: true });
-  g.fillStyle = "#000"; g.fillRect(0, 0, W, H); g.lineCap = g.lineJoin = "round"; draw(g, W, H, U);
+  g.fillStyle = "#000"; g.fillRect(0, 0, W, H); g.lineCap = g.lineJoin = "round"; g.scale(q, q); draw(g, W / q, H / q, U);
   const src = g.getImageData(0, 0, W, H).data, raw = new Float32Array(W * H);
   for (let i = 0; i < W * H; i++) raw[i] = src[i * 4] / 255;
-  const soft = blur(blur(raw, W, H, 3), W, H, 2), wide = blur(raw, W, H, 9);
+  const soft = blur(blur(raw, W, H, NHE ? 2 : 3), W, H, NHE ? 1 : 2), wide = blur(raw, W, H, NHE ? 5 : 9);
   const col = g.createImageData(W, H), orm = g.createImageData(W, H), em = g.createImageData(W, H);
   for (let i = 0; i < W * H; i++) {
     const k = Math.min(1, Math.max(0, (raw[i] - 0.06) * 5)), sh = Math.max(0.35, Math.min(1.15, 1 + (soft[i] - wide[i]) * 1.6));
@@ -81,9 +84,9 @@ function relief(w, h, draw, o = {}) {
   const ot = tex(orm);
   const m = new T.MeshPhysicalMaterial({ map: tex(col, 1), roughnessMap: ot, metalnessMap: ot, roughness: 1, metalness: 1, emissive: 0xffffff, emissiveMap: tex(em, 1), clearcoat: 0.35, clearcoatRoughness: 0.2, side: T.DoubleSide });
   if (o.cut) { // chạm lộng: chỉ giữ phần trong đường bao
-    const a = document.createElement("canvas"); a.width = W; a.height = H; const q = a.getContext("2d"); q.fillStyle = "#000"; q.fillRect(0, 0, W, H); q.fillStyle = "#fff"; q.beginPath(); o.cut(q, W, H, U); q.fill(); m.alphaMap = new T.CanvasTexture(a); m.alphaTest = 0.5;
+    const a = document.createElement("canvas"); a.width = W; a.height = H; const c2 = a.getContext("2d"); c2.fillStyle = "#000"; c2.fillRect(0, 0, W, H); c2.fillStyle = "#fff"; c2.scale(q, q); c2.beginPath(); o.cut(c2, W / q, H / q, U); c2.fill(); m.alphaMap = new T.CanvasTexture(a); m.alphaTest = 0.5;
   }
-  const geo = new T.PlaneGeometry(w, h, Math.round(w * 150), Math.round(h * 150)), P = geo.attributes.position, uv = geo.attributes.uv;
+  const geo = new T.PlaneGeometry(w, h, Math.round(w * (NHE ? 60 : 150)), Math.round(h * (NHE ? 60 : 150))), P = geo.attributes.position, uv = geo.attributes.uv;
   for (let i = 0; i < P.count; i++) { const x = Math.min(W - 1, Math.floor(uv.getX(i) * W)), y = Math.min(H - 1, Math.floor((1 - uv.getY(i)) * H)); P.setZ(i, soft[y * W + x] * (o.depth || 0.07)); }
   geo.computeVertexNormals();
   const M = new T.Mesh(geo, m); M.castShadow = M.receiveShadow = !o.cut; return M;
@@ -124,7 +127,6 @@ function buildCarvings() {
   const vo = relief(3.3, 1.0, (g, W, H, U) => { g.strokeStyle = gv(230); g.lineWidth = 12; g.strokeRect(4, 4, W - 8, H * 0.1); beads(g, 8, H * 0.165, W - 8, H * 0.165, H * 0.025); vine(g, 20, H * 0.31, W - 20, H * 0.31, H * 0.09, 14); lotus(g, W / 2, H * 0.37, H * 0.15); for (const s of [-1, 1]) { const x = W / 2 + s * W * 0.445; vine(g, x, H * 0.36, x, H * 0.96, H * 0.085, 4); lotus(g, x, H * 0.37, H * 0.1); vine(g, x - s * W * 0.04, H * 0.45, W / 2 + s * W * 0.14, H * 0.36, H * 0.05, 8); } }, { depth: 0.06, cut: (q, W, H) => { q.moveTo(0, 0); q.lineTo(W, 0); q.lineTo(W, H); q.lineTo(W * 0.9, H); q.bezierCurveTo(W * 0.91, H * 0.55, W * 0.8, H * 0.6, W * 0.72, H * 0.44); q.bezierCurveTo(W * 0.66, H * 0.58, W * 0.56, H * 0.38, W * 0.5, H * 0.56); q.bezierCurveTo(W * 0.44, H * 0.38, W * 0.34, H * 0.58, W * 0.28, H * 0.44); q.bezierCurveTo(W * 0.2, H * 0.6, W * 0.09, H * 0.55, W * 0.1, H); q.lineTo(0, H); q.closePath(); } });
   vo.position.set(0, 2.5, -1.07); S.add(vo);
 }
-new FontFace("Tho", "url(" + HAN + ")").load().then((f) => { document.fonts.add(f); }).catch(() => {}).then(buildCarvings);
 
 /* ---------- vách, bàn thờ, bàn lễ ---------- */
 const wallT = grain("#2a0f08", "rgba(0,0,0,.4)"); wallT.wrapS = wallT.wrapT = T.RepeatWrapping; wallT.repeat.set(2, 2);
@@ -134,7 +136,7 @@ function table(w, d, top, floor, z) {
   mesh(rbox(w, 0.11, d, 0.03), wood, 0, top - 0.055, z);
   mesh(rbox(w - 0.06, 0.03, 0.03), gold, 0, top - 0.115, z + d / 2 - 0.02);
   const fw = w - 0.3;
-  const ap = relief(fw, 0.4, (g, W, H) => { border(g, 0, 0, W, H, H * 0.2); for (const s of [-1, 1]) { vine(g, W / 2 + s * H * 0.45, H / 2, W / 2 + s * (W / 2 - H * 0.4), H / 2, H * 0.14, 6); } g.fillStyle = "#000"; g.beginPath(); g.arc(W / 2, H / 2, H * 0.34, 0, 7); g.fill(); g.strokeStyle = gv(230); g.lineWidth = H * 0.04; g.stroke(); g.fillStyle = gv(255); g.font = H * 0.46 + "px Tho, serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("壽", W / 2, H / 2); }, { depth: 0.045 });
+  const ap = relief(fw, 0.4, (g, W, H) => { border(g, 0, 0, W, H, H * 0.2); for (const s of [-1, 1]) { vine(g, W / 2 + s * H * 0.45, H / 2, W / 2 + s * (W / 2 - H * 0.4), H / 2, H * 0.14, 6); } g.fillStyle = "#000"; g.beginPath(); g.arc(W / 2, H / 2, H * 0.34, 0, 7); g.fill(); g.strokeStyle = gv(230); g.lineWidth = H * 0.04; g.stroke(); g.fillStyle = gv(255); g.font = H * 0.46 + "px Tho, serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("壽", W / 2, H / 2); }, { depth: 0.045, q: 0.75 });
   ap.position.set(0, top - 0.33, z + d / 2 - 0.09); S.add(ap);
   const lh = top - 0.1 - floor;
   for (const x of [-1, 1]) for (const k of [-1, 1]) { const px = x * (w / 2 - 0.14), pz = z + k * (d / 2 - 0.13); mesh(rbox(0.17, lh, 0.17, 0.05), wood, px, floor + lh / 2, pz); for (const yy of [top - 0.56, floor + 0.3]) mesh(rbox(0.2, 0.05, 0.2, 0.02), gold, px, yy, pz); mesh(rbox(0.26, 0.13, 0.26, 0.06), gold, px, floor + 0.065, pz); }
@@ -143,7 +145,6 @@ const tables = () => {
 table(3.9, 1.5, 0, -1.9, -0.45);
 table(3.0, 0.95, -0.82, -1.9, 0.9);
 };
-document.fonts.load("20px Tho"); setTimeout(tables, 0);
 mesh(new T.PlaneGeometry(14, 8), std(0x1d0b06, 0.5), 0, -1.9, 1).rotation.x = -Math.PI / 2;
 mesh(rbox(2.3, 0.84, 0.5), wood, 0, 0.42, -0.98); mesh(rbox(2.32, 0.03, 0.52), gold, 0, 0.83, -0.98);
 
@@ -176,7 +177,7 @@ const bumpT = canvas(1024, 256, (g, w, h) => { g.fillStyle = "#666"; g.fillRect(
 bumpT.colorSpace = T.NoColorSpace; bumpT.wrapS = T.RepeatWrapping;
 const brass = new T.MeshPhysicalMaterial({ map: brassT, metalness: 1, roughness: 0.24, clearcoat: 0.5, clearcoatRoughness: 0.15, envMapIntensity: 1.7 });
 const chased = brass.clone(); chased.bumpMap = bumpT; chased.bumpScale = 6;
-const tube = (pts, r0, r1, mat, g, seg = 40) => { const c = new T.CatmullRomCurve3(pts.map((p) => new T.Vector3(...p))), geo = new T.TubeGeometry(c, seg, 1, 14), P = geo.attributes.position, v = new T.Vector3(), q = new T.Vector3(); for (let i = 0; i <= seg; i++) { c.getPointAt(i / seg, q); const r = r0 + (r1 - r0) * (i / seg); for (let j = 0; j <= 14; j++) { const k = i * 15 + j; v.fromBufferAttribute(P, k).sub(q).multiplyScalar(r).add(q); P.setXYZ(k, v.x, v.y, v.z); } } return mesh(geo, mat, 0, 0, 0, g); };
+const tube = (pts, r0, r1, mat, g, seg = 40) => { const c = new T.CatmullRomCurve3(pts.map((p) => new T.Vector3(...p))), geo = new T.TubeGeometry(c, (seg = NHE ? Math.ceil(seg / 2) : seg), 1, NHE ? 8 : 14), P = geo.attributes.position, v = new T.Vector3(), q = new T.Vector3(); for (let i = 0; i <= seg; i++) { c.getPointAt(i / seg, q); const r = r0 + (r1 - r0) * (i / seg); const rd = geo.parameters.radialSegments; for (let j = 0; j <= rd; j++) { const k = i * (rd + 1) + j; v.fromBufferAttribute(P, k).sub(q).multiplyScalar(r).add(q); P.setXYZ(k, v.x, v.y, v.z); } } return mesh(geo, mat, 0, 0, 0, g); };
 // 1. đỉnh đồng, nghê chầu trên nắp
 { const g = group(0, 0, -0.45);
   mesh(rbox(0.62, 0.06, 0.4), wood, 0, 0.03, 0, g); mesh(rbox(0.54, 0.05, 0.34), gold, 0, 0.085, 0, g);
@@ -229,7 +230,7 @@ for (const x of [-1.2, 1.2]) {
   for (const [r, y] of [[0.165, 0.05], [0.095, 0.355], [0.133, 0.728]]) ring(r, 0.01, gold, 0, y, 0, g);
   mesh(cyl(0.056, 0.06, 0.46, 32), std(0xb3120c, 0.35, { emissive: 0x2a0200 }), 0, 0.96, 0, g); mesh(cyl(0.004, 0.004, 0.04, 6), std(0x222222, 1), 0, 1.21, 0, g);
   const f = new T.Sprite(new T.SpriteMaterial({ map: flameT, blending: T.AdditiveBlending, depthWrite: false, color: 0xffc890 })); f.center.set(0.5, 0.15); f.position.set(0, 1.21, 0); f.scale.set(0.1, 0.22, 1); g.add(f);
-  const l = new T.PointLight(0xffa040, 1.6, 5, 1.8); l.position.set(0, 1.35, 0.2); g.add(l); flames.push({ f, l, p: x });
+  let l = null; if (!NHE) { l = new T.PointLight(0xffa040, 1.6, 5, 1.8); l.position.set(0, 1.35, 0.2); g.add(l); } flames.push({ f, l, p: x });
 }
 
 /* ---------- lễ vật ---------- */
@@ -315,13 +316,13 @@ const sticks = [-0.085, 0, 0.085].map((x, i) => {
 });
 const glow = new T.PointLight(0xff6a20, 0, 1.6, 2); glow.position.set(0, 1.0, 0.2); S.add(glow);
 const smokeT = canvas(128, 128, (g) => { for (let i = 0; i < 26; i++) { const x = 34 + rnd() * 60, y = 34 + rnd() * 60, r = 14 + rnd() * 24, q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, "rgba(255,255,255,.11)"); q.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = q; g.fillRect(0, 0, 128, 128); } });
-const puffs = Array.from({ length: 420 }, () => { const s = new T.Sprite(new T.SpriteMaterial({ map: smokeT, transparent: true, depthWrite: false, opacity: 0, color: 0xd8d4d2 })); s.visible = false; S.add(s); return { s, age: 9, life: 1 }; });
+const puffs = Array.from({ length: NHE ? 130 : 420 }, () => { const s = new T.Sprite(new T.SpriteMaterial({ map: smokeT, transparent: true, depthWrite: false, opacity: 0, color: 0xd8d4d2 })); s.visible = false; S.add(s); return { s, age: 9, life: 1 }; });
 let pi = 0, acc = 0, burnAt = -1, now = 0;
 const tipPos = new T.Vector3();
 function smoke(dt) {
   if (burnAt >= 0 && now - burnAt > RISE && now - burnAt < RISE + BURN) {
     acc += dt;
-    while (acc > 0.028) { acc -= 0.028; sticks.forEach((k, i) => { if (Math.random() < 0.55) return; const p = puffs[(pi = (pi + 1) % puffs.length)]; k.tip.getWorldPosition(tipPos); p.s.position.copy(tipPos); p.age = 0; p.life = 3.6 + Math.random() * 1.6; p.ph = i * 2.1; p.born = now; p.s.material.rotation = Math.random() * 6; p.s.visible = true; }); }
+    const nhip = NHE ? 0.085 : 0.028; while (acc > nhip) { acc -= nhip; sticks.forEach((k, i) => { if (Math.random() < 0.55) return; const p = puffs[(pi = (pi + 1) % puffs.length)]; k.tip.getWorldPosition(tipPos); p.s.position.copy(tipPos); p.age = 0; p.life = 3.6 + Math.random() * 1.6; p.ph = i * 2.1; p.born = now; p.s.material.rotation = Math.random() * 6; p.s.visible = true; }); }
   }
   for (const p of puffs) {
     if (!p.s.visible) continue; p.age += dt; const q = p.age / p.life; if (q >= 1) { p.s.visible = false; continue; }
@@ -330,7 +331,7 @@ function smoke(dt) {
     p.s.position.y += dt * (0.34 + 0.1 * Math.sin(p.ph + p.born));
     p.s.position.x += dt * (Math.sin(h * 5.2 - now * 1.7 + p.ph) * 0.15 * q + Math.sin(now * 0.5 + p.ph) * 0.03);
     p.s.position.z += dt * Math.cos(h * 4.1 - now * 1.3 + p.ph) * 0.09 * q;
-    const size = 0.028 + q * q * 0.55; p.s.scale.set(size, size * 1.7, 1);
+    const size = (NHE ? 0.04 : 0.028) + q * q * 0.55; p.s.scale.set(size, size * 1.7, 1);
     p.s.material.opacity = Math.min(1, p.age * 6) * (1 - q) * (1 - q) * 0.95;
   }
 }
@@ -366,13 +367,14 @@ function bell() {
 S.add(new T.HemisphereLight(0xffe2c0, 0x1a0804, 0.55));
 const sun = new T.DirectionalLight(0xffd9a8, 1.7); sun.position.set(2.2, 4.5, 4); sun.castShadow = true; sun.shadow.mapSize.set(1536, 1536); sun.shadow.bias = -0.0006; sun.shadow.radius = 4;
 Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4.5, bottom: -3, near: 1, far: 14 }); S.add(sun);
-const comp = new EffectComposer(R, new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, samples: 4 }));
-comp.setPixelRatio(R.getPixelRatio()); comp.addPass(new RenderPass(S, C));
-const bloom = new UnrealBloomPass(new T.Vector2(256, 256), 0.28, 0.45, 0.97); comp.addPass(bloom); comp.addPass(new OutputPass());
+let comp = null; // máy yếu vẽ thẳng, không qua lớp toả sáng
+if (!NHE) { comp = new EffectComposer(R, new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, samples: 4 })); comp.setPixelRatio(R.getPixelRatio()); comp.addPass(new RenderPass(S, C)); comp.addPass(new UnrealBloomPass(new T.Vector2(256, 256), 0.28, 0.45, 0.97)); comp.addPass(new OutputPass()); }
+if (NHE) { sun.shadow.mapSize.set(1024, 1024); }
+const nen = NHE ? new T.PointLight(0xffa040, 2.6, 6, 1.8) : null; if (nen) { nen.position.set(0, 1.4, 0.3); S.add(nen); }
 let mx = 0, my = 0, smx = 0, smy = 0;
 box.addEventListener("pointermove", (e) => { const b = box.getBoundingClientRect(); mx = (e.clientX - b.left) / b.width - 0.5; my = (e.clientY - b.top) / b.height - 0.5; });
 function size() {
-  const w = box.clientWidth, h = box.clientHeight; R.setSize(w, h, false); comp.setSize(w, h); R.domElement.style.width = w + "px"; R.domElement.style.height = h + "px";
+  const w = box.clientWidth, h = box.clientHeight; R.setSize(w, h, false); if (comp) comp.setSize(w, h); R.domElement.style.width = w + "px"; R.domElement.style.height = h + "px";
   C.aspect = w / h; C.updateProjectionMatrix();
 }
 new ResizeObserver(size).observe(box); size();
@@ -380,25 +382,46 @@ new ResizeObserver(size).observe(box); size();
 const VIEWS = { dong: [0, 0.6, -0.3, 1.45, 0.75], le: [0, -0.45, 0.6, 1.6, 0.8], chu: [0, 3.35, -1.1, 1.75, 1.2], anh: [0, 1.35, -0.9, 1.05, 0.7] };
 let view = "all", zoom = 0; const look = new T.Vector3(0, 1.25, -0.3), goal = new T.Vector3();
 let last = performance.now();
+let thay = true;
+new IntersectionObserver((e) => (thay = e[e.length - 1].isIntersecting)).observe(box);
 function frame(ms) {
+  requestAnimationFrame(frame);
+  if (NHE && ms - last < 31) return;
   const dt = Math.min(0.05, (ms - last) / 1000); last = ms; now = ms / 1000;
+  if (!thay) { incense(); return; }
+  const em = 1 - Math.pow(0.92, dt * 60);
   const tv = Math.tan((C.fov * Math.PI) / 360), d = Math.max(3.35 / tv, 2.45 / (tv * C.aspect));
-  smx += (mx - smx) * 0.04; smy += (my - smy) * 0.04;
+  smx += (mx - smx) * em * 0.5; smy += (my - smy) * em * 0.5;
   const V = VIEWS[view] || [0, 1.25, -0.3, 0, 0];
   const dist = view === "all" ? d : Math.max(V[4] / tv, V[3] / (tv * C.aspect));
-  look.lerp(goal.set(V[0], V[1], V[2]), 0.08); zoom = zoom ? zoom + (dist - zoom) * 0.08 : dist;
+  look.lerp(goal.set(V[0], V[1], V[2]), em); zoom = zoom ? zoom + (dist - zoom) * em : dist;
   const sway = view === "all" ? 1 : 0.35;
   C.position.set(look.x + (smx * 0.9 + Math.sin(now * 0.13) * 0.08) * sway, look.y + zoom * 0.1 - smy * 0.4 * sway, look.z + zoom); C.lookAt(look);
-  flames.forEach((v) => { const k = 1 + Math.sin(now * 13 + v.p * 4) * 0.07 + Math.sin(now * 23 + v.p) * 0.05; v.f.scale.set(0.1 / k, 0.22 * k, 1); v.l.intensity = 1.5 * k; });
-  for (const key in O) { const o = O[key]; if (o.g.visible && o.t < 1) { o.t = Math.min(1, o.t + dt * 1.4); o.g.position.y = Math.pow(1 - o.t, 3) * 0.35; } }
-  incense(); smoke(dt); comp.render(); requestAnimationFrame(frame);
+  flames.forEach((v) => { const k = 1 + Math.sin(now * 13 + v.p * 4) * 0.07 + Math.sin(now * 23 + v.p) * 0.05; v.f.scale.set(0.1 / k, 0.22 * k, 1); if (v.l) v.l.intensity = 1.5 * k; });
+  if (nen) nen.intensity = 2.6 + Math.sin(now * 13) * 0.18;
+  for (const key in O) { const o = O[key]; if (o.g.visible && o.t < 1) { o.t = Math.min(1, o.t + dt * 1.4); o.g.position.y = Math.pow(1 - o.t, 3) * 0.35; bong = 2; } }
+  incense(); smoke(dt);
+  if (NHE && bong > 0) { bong--; R.shadowMap.needsUpdate = true; }
+  if (comp) comp.render(); else R.render(S, C);
 }
 requestAnimationFrame(frame);
+
+function hoanTat() {
+  try { buildCarvings(); } catch (e) { console.error(e); }
+  tables();
+  const bo = new Set(), giu = (g) => g.traverse((o) => o.isMesh && bo.add(o));
+  sticks.forEach((k) => giu(k.g)); frames.forEach(giu); Object.values(O).forEach((o) => giu(o.g));
+  Object.values(O).forEach((o) => { const y = o.g.position.y, hien = o.g.visible; o.g.position.y = 0; gop(o.g, new Set()); o.g.position.y = y; o.g.visible = hien; });
+  gop(S, bo);
+  if (NHE) S.traverse((o) => { if (o.material && o.material.clearcoat) o.material.clearcoat = 0; });
+  bong = 3;
+}
+new FontFace("Tho", "url(" + HAN + ")").load().then((f) => document.fonts.add(f)).catch(() => {}).then(hoanTat);
 
 const api = (window.BanTho = {
   burning: false,
   light() { if (this.burning) return false; this.burning = true; burnAt = now; bell(); return true; },
-  offer(k, on) { const o = O[k]; if (!o) return; o.g.visible = on; o.t = 0; if (on) o.g.position.y = 0.35; },
+  offer(k, on) { const o = O[k]; if (!o) return; o.g.visible = on; o.t = 0; bong = 2; if (on) o.g.position.y = 0.35; },
   names(list) { portraits(list); },
   view(v) { view = v; },
   photo(i, img) { photos[i] = img; },
