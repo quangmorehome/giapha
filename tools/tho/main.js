@@ -10,7 +10,7 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 
 import { NHE } from "./muc.js";
 import { gop } from "./gop.js";
-import { TET, canhTet, chauTet, gaCung } from "./hoa.js";
+import { TET, canhTet, chauTet, gaCung, diaMuoi } from "./hoa.js";
 import HAN from "./han.woff2";
 
 const $ = (s) => document.querySelector(s);
@@ -279,7 +279,7 @@ offer("co", (g) => {
   const dish = (x, z, r, food) => { mesh(lathe([[0, 0], [r * 0.6, 0], [r, 0.05], [r * 0.93, 0.055], [r * 0.55, 0.018], [0, 0.018]]), porcelain, x, Y + 0.035, z, g); food(x, Y + 0.06, z); };
   dish(-0.2, 0.74, 0.21, (x, y, z) => { const m = mesh(ball(0.14), std(0xc0301c, 0.75), x, y - 0.01, z, g); m.scale.y = 0.62; for (let i = 0; i < 90; i++) { const a = rnd() * 6.28, q = Math.sqrt(rnd()) * 0.13; mesh(ball(0.011), std(0xd4432a, 0.6), x + Math.cos(a) * q, y - 0.01 + 0.087 * Math.sqrt(Math.max(0, 1 - (q / 0.14) ** 2)), z + Math.sin(a) * q, g).castShadow = false; } });
   // gà luộc cánh tiên, ngậm hoa hồng
-  dish(0.26, 0.86, 0.27, (x, y, z) => { gaCung(g, x + 0.015, y - 0.012, z, 1.05); });
+  dish(0.26, 0.86, 0.27, (x, y, z) => { gaCung(g, x + 0.015, y - 0.012, z, 1.05); diaMuoi(g, x + 0.17, y - 0.012, z + 0.2, 0.9); });
   dish(-0.28, 1.08, 0.13, (x, y, z) => { for (let i = 0; i < 6; i++) mesh(cyl(0.028, 0.028, 0.1), std(0xc98f7d, 0.6), x + ((i % 3) - 1) * 0.06, y + (i > 2 ? 0.045 : 0), z, g).rotation.x = Math.PI / 2; });
   dish(0.18, 1.14, 0.12, (x, y, z) => { mesh(ball(0.075), std(0x6f8f34, 0.7), x, y - 0.01, z, g).scale.y = 0.5; });
 });

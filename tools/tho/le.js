@@ -3,7 +3,7 @@ import * as T from "three";
 import { rnd, relief, gv, border, han, lotus } from "./chung.js";
 import { NHE } from "./muc.js";
 import { tuongTran } from "./tran.js";
-import { binhCuc, gaCung } from "./hoa.js";
+import { binhCuc, gaCung, diaMuoi } from "./hoa.js";
 
 export function lapLe({ S, mesh, bx, cyl, lathe, ball, tube, rb, wood, lacq, gold, bronze, brass, M, altar, batHuong, den, hoanh, grp }) {
   const su = new T.MeshPhysicalMaterial({ color: 0xeef0ec, roughness: 0.12, clearcoat: 1 });
@@ -24,7 +24,7 @@ export function lapLe({ S, mesh, bx, cyl, lathe, ball, tube, rb, wood, lacq, gol
   }
   function banhChung(x, y, z, k = 1) { for (const [dx, dy, dz] of [[-0.085, 0, 0], [0.085, 0, 0], [0, 0.085, 0]]) { bx(0.16 * k, 0.078 * k, 0.16 * k, c(0x4f6b2a, 0.7), x + dx * k, y + (0.04 + dy) * k, z + dz * k); for (const e of [-1, 1]) bx(0.009 * k, 0.082 * k, 0.163 * k, c(0xb8231a), x + (dx + e * 0.028) * k, y + (0.04 + dy) * k, z + dz * k); } }
   function xoiGa(x, y, z, k = 1) { dia(x, y, z, 0.17 * k); const xoi = mesh(ball(0.12 * k), c(0xd8571c, 0.85), x, y + 0.04 * k, z); xoi.scale.y = 0.55;
-    gaCung(S, x + 0.012 * k, y + 0.085 * k, z, 0.84 * k); }
+    gaCung(S, x + 0.012 * k, y + 0.085 * k, z, 0.84 * k); diaMuoi(S, x + 0.2 * k, y, z + 0.14 * k, 0.9 * k); }
   function oan(x, y, z, k = 1) { dia(x, y, z, 0.13 * k, brass); for (const [dx, dz, m] of [[-0.05, 0.02, 0xf1e6c8], [0.05, 0.02, 0xf1e6c8], [0, -0.05, 0xd8352a]]) { mesh(cyl(0.022 * k, 0.038 * k, 0.11 * k, 16), c(m), x + dx * k, y + 0.085 * k, z + dz * k); mesh(cyl(0.024 * k, 0.024 * k, 0.012 * k, 16), c(0xd9a51c, 0.3), x + dx * k, y + 0.144 * k, z + dz * k); } }
   function trauCau(x, y, z, k = 1) { dia(x, y, z, 0.12 * k); for (let i = 0; i < 6; i++) { const a = i * 0.5 - 1.3; const la = mesh(ball(0.05 * k), c(0x3d7a2a, 0.45), x + Math.sin(a) * 0.05 * k, y + (0.05 + i * 0.003) * k, z + Math.cos(a) * 0.03 * k); la.scale.set(0.7, 0.14, 1.2); la.rotation.y = a; } for (let i = 0; i < 3; i++) mesh(ball(0.028 * k), c(0x9aa832, 0.4), x + (i - 1) * 0.05 * k, y + 0.085 * k, z - 0.02 * k).scale.y = 1.25; }
   function ruou(x, y, z, k = 1) { mesh(lathe([[0, 0], [0.055, 0], [0.085, 0.08], [0.07, 0.15], [0.022, 0.2], [0.02, 0.27], [0.033, 0.29], [0, 0.29]], 24), su, x - 0.2 * k, y, z).scale.setScalar(k); mesh(ball(0.028 * k), c(0xb8231a), x - 0.2 * k, y + 0.31 * k, z);
