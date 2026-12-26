@@ -353,8 +353,8 @@ const STOPS = {
   anhhung: [-5.3, 3.5, -7.7, -6.25, 3.05, -10.5, 0.9, 1.0],
   thanhtuong: [-6.13, 3.99, -9.65, -6.25, 3.86, -10.5, 0.21, 1.4],
   bacho: [4.9, 3.1, -8.05, 6.25, 2.55, -10.5, 0.9, 1.0],
-  chieumuc: [2.5, 3.6, -15.7, 4.6, 2.7, -19.6, 1.2, 1.0],
-  bacap: [31, 11, -5, 0, 2.6, -8, 13],
+  chieumuc: [4.6, 3.6, -16.4, 4.6, 2.75, -19.6, 1.05, 1.15],
+  bacap: [23, 23, -5, 0, 2, -8, 13],
 };
 let stop = "cong", yaw = 0, pitch = 0, first = true;
 const eye = V3(0, 0, 0), aim = V3(0, 0, 0), e2 = V3(0, 0, 0), a2 = V3(0, 0, 0);
@@ -407,7 +407,7 @@ function frame(ms) {
   else if (!walk.on) { const off = eye.clone().sub(aim), r = off.length(), th = Math.atan2(off.x, off.z) - yaw, ph = Math.max(0.02, Math.min(1.4, Math.asin(off.y / r) + pitch));
   C.position.set(aim.x + r * Math.cos(ph) * Math.sin(th), aim.y + r * Math.sin(ph), aim.z + r * Math.cos(ph) * Math.cos(th)); C.lookAt(aim); }
   if (walk.on) walk.tick(dt);
-  walk.canh(dt, !walk.on);
+  walk.canh(dt, !walk.on, skyMat.uniforms.night.value > 0.5);
   for (const p of puffs) { const t = (now * 0.7 + p.a) % 6, q = t / 6, o = smokeSrc[0]; p.s.position.set(o.x + Math.sin(t * 1.6 + p.a) * 0.25 * q + q * q * 0.9, o.y + t * 0.55, o.z + Math.cos(t * 1.3 + p.a * 2) * 0.2 * q); const sc = 0.12 + q * 1.1; p.s.scale.set(sc, sc * 1.4, 1); p.s.material.opacity = Math.min(1, q * 8) * (1 - q) * 0.28; }
   AO.tick(dt, now); leTick(dt); if (choTick) { const dem = skyMat.uniforms.night.value > 0.5; choTick(dt, dem); bayTick(dt, now, dem); } if (NT) NT.tick(now); if (TT) TT.tick(dt, now);
   comp.render(); requestAnimationFrame(frame);

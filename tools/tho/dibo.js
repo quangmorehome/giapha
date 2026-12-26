@@ -50,7 +50,7 @@ if (TET) for (const s of [-1, 1]) { dot(s * 2.7, 9.1, 0.42); dot(s * 5.6, 9.3, 0
 dot(0, 11.2, 1.3); at(0, 16.6, 4.4, 0.9); dot(-9.2, 13.5, 1.0); dot(9.6, 9.5, 1.0); dot(-10, 10, 0.35); dot(8.6, 15, 0.35);
 for (const s of [-1, 1]) { dot(s * 5, 9, 0.35); dot(s * 5, 14.2, 0.35); for (const x of [5.6, 7.4, 9.2]) dot(s * x, 7.6, 0.42); dot(s * 11.3, 7, 0.25); dot(s * 10.6, 12, 0.25); dot(s * 11.6, 17.5, 0.25); }
 dot(-8.2, 17.2, 1.35); dot(8.4, 18.2, 1.35); at(-7.4, 12, 2.2, 1.2); at(7.2, 12.4, 2.2, 1.2);
-dot(-3.7, 27.2, 0.4); // chó nằm canh cổng
+for (const s of [-1, 1]) for (const z of [-12.8, -17.3, -21.8]) dot(s * 10.3, z, 0.3); // gốc bàng, phượng
 // đồ trong nhà
 at(0, -0.6, 2.8, 0.9); at(0, 0.62, 2.95, 0.75); at(0, -8.65, 2.95, 0.75);
 for (const s of [-1, 1]) { dot(s * 2.15, -0.5, 0.4); dot(s * 2.15, -2.15, 0.2); dot(s * 2.65, -2.15, 0.2); dot(s * 6.7, -1.45, 0.75); dot(s * 4.95, -1.8, 0.65); at(s * 8.72, 1.7, 0.4, 3.6); at(s * 7.2, 2.7, 2.3, 1.7); at(s * 7.2, 0.15, 2.0, 1.1); at(s * 6.2, -10.35, 2.0, 1.1); dot(s * 5.06, -10.13, 0.2); dot(s * 7.34, -10.13, 0.2); dot(s * 6.06, 0.42, 0.2); dot(s * 8.34, 0.42, 0.2); dot(s * 1.28, -19.05, 0.2); dot(s * 5.7, -19.3, 0.2); at(s * 4.6, -19.55, 1.8, 0.9); dot(s * 1.85, -9.9, 0.45); at(s * 3.05, -19.5, 0.95, 0.65); }
@@ -76,7 +76,7 @@ export function step(p, dx, dz) {
   }
 }
 
-const SPAWN = { thanlinh: [-5.4, 2.0], thodia: [5.4, 2.0], anhhung: [-4.4, -8.6], thanhtuong: [-4.4, -8.6], le_tien: [0, 2.4], le_trung: [0, -7.4], le_hau: [0, -16.6], bacho: [4.4, -8.6], chieumuc: [3.0, -15.6], maigo: [0, 2.8], luhuong: [0, 14.2], san: [0, 14.2], tienduong: [3.68, 9.5], tdtrong: [0, 2.6], chiengtrong: [3.4, 0.6], trongchuong: [-3.4, 0.6], phan: [4.4, 3.6], banda: [-5.6, 17], trungduong: [0, -7.4], haucung: [0, -16.2] };
+const SPAWN = { thanlinh: [-5.4, 2.0], thodia: [5.4, 2.0], anhhung: [-4.4, -8.6], thanhtuong: [-4.4, -8.6], le_tien: [0, 2.4], le_trung: [0, -7.4], le_hau: [0, -16.6], bacho: [4.4, -8.6], chieumuc: [4.6, -16.6], maigo: [0, 2.8], luhuong: [0, 14.2], san: [0, 14.2], tienduong: [3.68, 9.5], tdtrong: [0, 2.6], chiengtrong: [3.4, 0.6], trongchuong: [-3.4, 0.6], phan: [4.4, 3.6], banda: [-5.6, 17], trungduong: [0, -7.4], haucung: [0, -16.2] };
 
 export function diBo({ C, box, S, onHuong, onCa }) {
   const nutGan = document.getElementById("gan"); let ganGi = null, ngoi = null;
@@ -161,15 +161,15 @@ export function diBo({ C, box, S, onHuong, onCa }) {
   }
   /* ----- cảnh sinh hoạt khi ngắm toàn cảnh: trẻ nô đùa, người lớn uống trà ----- */
   let dan = null, tg = 0;
-  function canh(dt, hien) {
+  function canh(dt, hien, dem) {
     if (!dan) { if (!hien) return;
       const ghe = GHE.filter((g) => g.kieu === "tra" && g.cao < 0.5);
       const trai = ghe.filter((g) => g.x < 0).slice(0, 2), phai = ghe.filter((g) => g.x > 0).slice(0, 2);
-      dan = [...trai, ...phai].map((c, i) => { const n = nhanVat(["cu", "nam", "nu", "nam"][i]); S.add(n); n.position.set(c.x, floorAt(c.x, c.z), c.z); n.rotation.y = c.mat; n.userData.ngoi({ kieu: "tra", cao: c.cao, ban: banTra(c) }); return { n, lech: i * 2.7 }; });
+      dan = [...trai, ...phai].map((c, i) => { const n = nhanVat(["cu", "nam", "nu", "nam"][i]); S.add(n); n.position.set(c.x, floorAt(c.x, c.z), c.z); n.rotation.y = c.mat; n.userData.ngoi({ kieu: "tra", cao: c.cao, ban: banTra(c) }); return { n, lech: i * 2.7, ngay: i === 2 }; });
       for (const [i, l] of ["be", "gai"].entries()) { const n = nhanVat(l); S.add(n); dan.push({ n, tre: i }); } }
     if (!hien) { for (const d of dan) d.n.visible = false; return; }
     tg += dt;
-    for (const d of dan) { d.n.visible = true;
+    for (const d of dan) { d.n.visible = !(dem && (d.tre !== undefined || d.ngay)); if (!d.n.visible) continue;
       if (d.tre === undefined) { d.n.userData.tick(dt + d.lech, 0); d.lech = 0; continue; }
       // đuổi nhau vòng quanh sân, thỉnh thoảng dừng lại
       const t = tg % 14, chay = t < 11 ? 1 : 0; d.g = (d.g === undefined ? d.tre * 1.3 : d.g) + dt * 0.42 * Math.min(1, t, Math.max(0, 11 - t));

@@ -1,5 +1,6 @@
 // Chó giữ nhà: một chó lớn và hai chó con lông vàng — nằm ngủ, đi tuần, đuổi nhau
 import * as T from "three";
+import { blocked, floorAt } from "./dibo.js";
 
 export function danCho({ S }) {
   const M = (c, r = 0.85) => new T.MeshStandardMaterial({ color: c, roughness: r });
@@ -39,16 +40,29 @@ export function danCho({ S }) {
     c.mat.forEach((m) => (m.scale.y = 0.02 - 0.017 * n)); c.luoi.visible = n < 0.3 && (di || Math.sin(t + c.pha) > 0);
     c.duoi.rotation.z = ngu ? 0 : Math.sin(t * (di ? 12 : 6) + c.pha) * 0.4; c.duoi.rotation.x = -0.9 * n;
   }
-  let t = 0;
+  // đi lại tự do khắp sân: chọn chỗ đến bất kỳ mà đường thẳng tới đó không vướng gì
+  const thoang = (x0, z0, x1, z1) => { const n = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 0.25) || 1; for (let i = 1; i <= n; i++) { const x = x0 + ((x1 - x0) * i) / n, z = z0 + ((z1 - z0) * i) / n; if (blocked(x, z) || floorAt(x, z) > 0.01) return false; } return true; };
+  const timCho = (c, gan) => { for (let i = 0; i < 30; i++) { const x = gan ? gan.x + (Math.random() - 0.5) * 3 : (Math.random() - 0.5) * 23, z = gan ? gan.z + (Math.random() - 0.5) * 3 : 8 + Math.random() * 20.5; if (Math.hypot(x - c.x, z - c.z) > (gan ? 0.5 : 3) && thoang(c.x, c.z, x, z)) return [x, z]; } return null; };
+  const dat = (c, x, z) => Object.assign(c, { x, z, h: 0, viec: "nghi", con_lai: Math.random() * 2, dich: null });
+  dat(lon, -3.7, 27.2); dat(be[0], 3, 26.5); dat(be[1], 4, 27);
+  function song(c, dt, dem, t) {
+    if ((c.con_lai -= dt) <= 0 || (c.viec === "di" && !c.dich)) {
+      const r = Math.random();
+      if (dem) { // đêm: về nằm cạnh cổng
+        const [gx, gz] = c === lon ? [-3.7, 27.2] : c === be[0] ? [-2.9, 27.6] : [-2.7, 26.8];
+        if (Math.hypot(gx - c.x, gz - c.z) > 0.4 && thoang(c.x, c.z, gx, gz)) { c.viec = "di"; c.dich = [gx, gz]; c.con_lai = 20; } else { c.viec = "ngu"; c.con_lai = 10; }
+      } else if (r < (c.con ? 0.72 : 0.6)) { const ban = c === be[1] && r < 0.45 ? be[0] : c === be[0] && r < 0.15 ? lon : null; c.dich = timCho(c, ban) || timCho(c); c.viec = c.dich ? "di" : "nghi"; c.chay = c.con ? Math.random() < 0.75 : Math.random() < 0.2; c.con_lai = 16; }
+      else if (r < 0.87) { c.viec = "nghi"; c.con_lai = 1.5 + Math.random() * 4; }
+      else { c.viec = "ngu"; c.con_lai = 6 + Math.random() * (c.con ? 6 : 14); }
+    }
+    let di = false;
+    if (c.viec === "di" && c.dich) { const dx = c.dich[0] - c.x, dz = c.dich[1] - c.z, d = Math.hypot(dx, dz), v = (c.con ? (c.chay ? 2.3 : 0.8) : c.chay ? 2 : 0.85) * dt;
+      if (d <= v + 0.02) { c.dich = null; c.viec = "nghi"; c.con_lai = c.con ? Math.random() * 1.5 : 1 + Math.random() * 4; } else { c.x += (dx / d) * v; c.z += (dz / d) * v; c.h = Math.atan2(dx, dz); di = true; } }
+    dang(c, c.x, c.z, c.h, di, c.viec === "ngu", t, dt);
+  }
+  let t = 0, truoc = null;
   return (dt, dem) => {
-    t += dt;
-    // chó lớn: nằm canh cạnh cổng, thỉnh thoảng đứng dậy đi tuần
-    const k = t % 40; let z = 27.2, h = 2.7, di = false, ngu = dem || k < 18;
-    if (!dem && k >= 20) { const u = k - 20; if (u < 6) { z = 27.2 - u * 0.85; h = Math.PI; di = true; } else if (u < 10) { z = 22.1; h = -1.2; } else if (u < 16) { z = 22.1 + (u - 10) * 0.85; h = 0; di = true; } else z = 27.2; }
-    dang(lon, -3.7, z, h, di, ngu, t, dt);
-    // chó con: đuổi nhau rồi lăn ra ngủ
-    const m = t % 26, nghi = dem || m > 17;
-    be.forEach((b, i) => { if (!nghi) b.g2 = (b.g2 === undefined ? i * 2.2 : b.g2) + dt * (1.7 + Math.sin(t * 0.8 + i * 2) * 0.5); const a = b.g2 === undefined ? i * 2.2 : b.g2, r = 0.95 + Math.sin(a * 2.3 + i) * 0.22;
-      dang(b, 3.0 + Math.sin(a) * r, 26.9 + Math.cos(a) * r, a + Math.PI / 2 + (nghi ? i * 2.4 : 0), !nghi, nghi, t, dt); });
+    t += dt; if (dem !== truoc) { truoc = dem; for (const c of [lon, ...be]) c.con_lai = dem ? 0 : Math.random() * 2; }
+    for (const c of [lon, ...be]) song(c, dt, dem, t);
   };
 }
