@@ -237,7 +237,7 @@ export function nhanVat(loai) {
   let M = null, mixer = null, di = null, dung = null, v0 = 0, cu = null, tc = 0, tayW = 0, gap = 0, gio = 0, ngoi = null, ngoiW = 0;
   const giu = new Map(); // khớp bị chỉnh tay: trả về trước khi hoạt cảnh ghi tiếp
   goc.userData.cao = k.cao;
-  new GLTFLoader().load("assets/tho/nguoi/" + loai + ".glb?v=2", (gltf) => {
+  new GLTFLoader().load("assets/tho/nguoi/" + loai + ".glb?v=3", (gltf) => {
     const o = gltf.scene; o.scale.setScalar(0.01);
     const khung = new T.Group(); khung.add(o);
     // may áo ở thế đứng gốc, lúc nhân vật còn ở gốc toạ độ
@@ -300,7 +300,7 @@ export function nhanVat(loai) {
           const hi = Math.max(a.y, c.y) + 3, lo = Math.min(a.y, c.y) - 1; if (y > hi || y < lo) continue;
           const u = Math.max(0, Math.min(1, (y - a.y) / (c.y - a.y || 1e-3)));
           z = Math.max(z, s * (a.z + (c.z - a.z) * u) + (r0 + (r1 - r0) * u) * tl); }
-        can[j] = Math.min(20 * tl, Math.max(0, z + 2.2 - nghi(v))); }
+        can[j] = Math.min(20 * tl, Math.max(0, z + 3.6 - nghi(v))); }
       for (let j = 2; j <= NH; j++) can[j] = Math.max(can[j], can[j - 1]); // đã chìa ra thì phía dưới buông theo
       for (let j = NH; j > 0; j--) if (can[j] > 0) for (let m = j - 1; m > 0; m--) can[m] = Math.max(can[m], (can[j] * m) / j); // căng từ eo xuống, không gãy khúc
       const D = day[i]; for (let j = 0; j <= NH; j++) D[j] += (can[j] - D[j]) * Math.min(1, dt * (can[j] > D[j] ? 40 : 7));
