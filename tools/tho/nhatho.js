@@ -410,7 +410,7 @@ window.NhaTho = { view(v, jump) { if (!STOPS[v]) return; if (walk.on) { walk.set
     const cu = leDong.get(g), cho = [...leDong.values()].filter((a) => a.bat === !!bat && a.cho > 0).length * 0.35;
     leDong.set(g, { bat: !!bat, cho, p: cu ? cu.p : bat ? 0 : 1 }); },
   daDang(dien) { const d = NT && NT.dang[dien]; return d ? Object.keys(d).filter((k) => d[k].userData.bat) : []; },
-  huong(dien) { return TT ? TT.thap({ tien: "huong1", trung: "huong2", hau: "huong3" }[dien]) : false; },
+  huong(dien) { return TT ? TT.thap({ san: "huong0", tien: "huong1", trung: "huong2", hau: "huong3" }[dien]) : false; },
   cam(e, a) { walk.set(false); stop = "_"; STOPS._ = [...e, ...a, 0.1, 1]; first = true; },
   get info() { R.info.autoReset = false; R.info.reset(); R.render(S, C); const i = { calls: R.info.render.calls, tris: R.info.render.triangles }; R.info.autoReset = true; return i; },
   walk(v) { walk.set(v, stop); px = null; if (!v) first = true; if (TT) TT.stop(null); },

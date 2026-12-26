@@ -22,7 +22,8 @@ const AO_Z = 32.7, AO_R = 7.5; // ao sen bán nguyệt trước cổng
 const GHE = [];
 for (const [tx, tz] of [[-8.2, 17.2], [8.4, 18.2]]) for (let i = 0; i < 4; i++) { const a = i * 1.571 + 0.6, x = tx + Math.cos(a) * 1.08, z = tz + Math.sin(a) * 1.08; GHE.push({ x, z, mat: Math.atan2(tx - x, tz - z), cao: 0.44, kieu: "tra" }); }
 for (const [cx, cz] of [[-7.4, 12], [7.2, 12.4]]) for (const s of [-1, 1]) GHE.push({ x: cx + 0.15, z: cz + s * 0.42, mat: s > 0 ? 0 : Math.PI, cao: 0.54, kieu: "nghi" });
-for (const s of [-1, 1]) GHE.push({ x: s * 6.25, z: 3, mat: -s * Math.PI / 2, cao: 0.63, kieu: "tra", quay: -s * 0.75 });
+for (const s of [-1, 1]) // phản: ngồi xếp bằng trên mặt phản, hai chỗ đối diện nhau, không quay lưng về ban thờ
+for (const s of [-1, 1]) { GHE.push({ x: s * 6.62, z: 3, mat: s * Math.PI / 2, cao: 0.63, kieu: "xep" }); GHE.push({ x: s * 7.72, z: 3, mat: -s * Math.PI / 2, cao: 0.63, kieu: "xep" }); }
 const rects = [], circles = [], tuong = []; // tuong: vách cao chắn tầm nhìn của máy quay
 const rect = (x0, x1, z0, z1) => rects.push([x0, x1, z0, z1]);
 const at = (x, z, w, d) => rect(x - w / 2, x + w / 2, z - d / 2, z + d / 2);
@@ -75,7 +76,7 @@ export function diBo({ C, box, S, onHuong, onCa }) {
   let loai = "nam", nguoi = null, mat = Math.PI, moi = true, cam = null, cho = 0; const kho = {}, mayO = { x: 0, y: 0, z: 0 };
   try { loai = localStorage.getItem("nt.nv") || "nam"; } catch (e) {}
   function chon(l) {
-    loai = l; try { localStorage.setItem("nt.nv", l); } catch (e) {}
+    huy(); loai = l; try { localStorage.setItem("nt.nv", l); } catch (e) {}
     if (nguoi) nguoi.visible = false;
     nguoi = kho[l] || (kho[l] = nhanVat(l)); if (!nguoi.parent) S.add(nguoi);
     if (ngoi) dungDay();
@@ -102,30 +103,64 @@ export function diBo({ C, box, S, onHuong, onCa }) {
     if (ngoi) return { kieu: "dung", chu: "⬆ Đứng dậy" };
     let g = null, gan = 1.25;
     for (const c of GHE) { const d = Math.hypot(c.x - p.x, c.z - p.z); if (d < gan && Math.abs(floorAt(c.x, c.z) - floorAt(p.x, p.z)) < 0.2) { gan = d; g = c; } }
-    if (g) return { kieu: g.kieu, ghe: g, chu: g.kieu === "tra" ? "🍵 Ngồi uống trà" : "🛏 Ngồi nghỉ" };
+    if (g) return { kieu: g.kieu, ghe: g, chu: g.kieu === "nghi" ? "🛏 Ngồi nghỉ" : "🍵 Ngồi uống trà" };
     const xa = p.z >= AO_Z ? Math.hypot(p.x, p.z - AO_Z) - AO_R : Math.abs(p.x) <= AO_R ? AO_Z - p.z : 9;
     return xa < 1.4 ? { kieu: "ca", chu: "🐟 Cho cá ăn" } : null;
   }
   if (nutGan) nutGan.onclick = () => {
     const g = ganGi; if (!g || !on || !nguoi) return;
     if (g.kieu === "dung") return dungDay();
+    huy();
     if (g.kieu === "ca") {
       let x, z; if (p.z < AO_Z) { x = clamp(p.x, -5.5, 5.5); z = AO_Z + 1.3; } else { const a = Math.atan2(p.z - AO_Z, p.x), r = AO_R - 1.4; x = Math.cos(a) * r; z = Math.max(AO_Z + 1, AO_Z + Math.sin(a) * r); }
-      mat = Math.atan2(x - p.x, z - p.z); nguoi.rotation.y = mat; yaw = Math.atan2(p.x - x, p.z - z) + 0.35; pitch = 0.18; nguoi.userData.lam(null);
-      if (onCa) onCa(nguoi.position.clone().add({ x: Math.sin(mat) * 0.35, y: nguoi.userData.cao * 0.6, z: Math.cos(mat) * 0.35 }), x, z);
+      mat = Math.atan2(x - p.x, z - p.z); nguoi.userData.lam("rac");
+      // mỗi lần vẩy tay thì thức ăn rơi xuống
+      for (const t of [1.1, 2.3, 3.5]) hen(t, () => { if (onCa) onCa(nguoi.position.clone().add({ x: Math.sin(mat) * 0.45, y: nguoi.userData.cao * 0.62, z: Math.cos(mat) * 0.45 }), x + (Math.random() - 0.5), z + (Math.random() - 0.5)); });
       return;
     }
-    const c = g.ghe; ngoi = { c, truoc: [p.x, p.z] }; p.x = c.x; p.z = c.z; mat = c.mat; nguoi.rotation.y = mat; yaw = mat + (c.quay || 0.75); pitch = 0.05; cho = 0;
+    const c = g.ghe; ngoi = { c, truoc: [p.x, p.z] }; p.x = c.x; p.z = c.z; mat = c.mat; nguoi.rotation.y = mat;
     nguoi.userData.ngoi({ kieu: c.kieu, cao: c.cao });
   };
+  /* ----- việc hẹn giờ và dâng, cắm hương ----- */
+  let viec = [], phu = null, buoc = null;
+  const hen = (t, f) => viec.push({ t, f });
+  function huy() { viec = []; buoc = null; cho = 0; if (phu) { phu.n.visible = false; phu = null; } if (nguoi) nguoi.userData.lam(null); }
+  // chỗ cắm: đứng trước lư, bát hương của ban đang đứng
+  const CAM = { tien: [0, 1.3], trung: [0, -6.9], hau: [0, -17.1], san: [0, 12.85] };
+  const ganLu = () => ganBan() || (Math.abs(p.x) < 2.2 && p.z > 12.4 && p.z < 15 ? "san" : null);
+  // đi tới điểm (x, z) rồi làm tiếp; vướng thì dừng tại chỗ
+  function diToi(a, x, z, xong) { let ket = 0; buoc = (dt) => {
+    const dx = x - a.vt.x, dz = z - a.vt.z, d = Math.hypot(dx, dz), s = Math.min(d, 1.1 * dt), x0 = a.vt.x, z0 = a.vt.z;
+    if (d > 0.06) { if (a.tuDo) { a.vt.x += (dx / d) * s; a.vt.z += (dz / d) * s; } else step(a.vt, (dx / d) * s, (dz / d) * s); a.huong(Math.atan2(dx, dz)); }
+    const di = Math.hypot(a.vt.x - x0, a.vt.z - z0); a.toc = dt > 0 ? di / dt : 0; ket = di < s * 0.3 ? ket + dt : 0;
+    if (d <= 0.06 || ket > 0.25) { a.toc = 0; buoc = null; xong(); } }; }
+  const chinh = { vt: p, toc: 0, huong: (g) => (mat = g) };
+  function camHuong(a, n, d, xong) { const [lx, lz] = CAM[d]; n.userData.lam("dua");
+    diToi(a, clamp(a.vt.x, lx - 0.3, lx + 0.3), lz, () => { a.huong(Math.PI); hen(0.45, () => { n.userData.lam("cam"); hen(1.4, () => onHuong && onHuong(d)); hen(2.6, xong || (() => {})); }); }); }
+  function sauVai() { const d = ganLu(); if (!d) return nguoi.userData.lam(null);
+    if (loai !== "be" && loai !== "gai") return camHuong(chinh, nguoi, d);
+    // trẻ con: người lớn tới đón hương sau khi vái rồi cắm hộ
+    const n = kho.phu || (kho.phu = nhanVat(loai === "be" ? "nam" : "nu")); if (!n.parent) S.add(n);
+    const tre = nguoi, fx = Math.sin(mat), fz = Math.cos(mat), goc0 = mat;
+    tre.userData.lam("dua");
+    const a = { n, tuDo: true, toc: 0, vt: { x: p.x + fz * 1.5 + fx * 0.3, z: p.z - fx * 1.5 + fz * 0.3 }, huong(g) { this.g = g; }, g: goc0 };
+    phu = a; n.visible = true; n.userData.coHuong = false; n.userData.lam(null); n.position.set(a.vt.x, floorAt(a.vt.x, a.vt.z), a.vt.z);
+    hen(0.6, () => diToi(a, p.x + fx * 0.72, p.z + fz * 0.72, () => { a.huong(goc0 + Math.PI); n.userData.lam("nhan");
+      hen(1.3, () => { n.userData.coHuong = true; tre.userData.lam("chap"); n.userData.lam("dua");
+        hen(0.7, () => camHuong(a, n, d, () => { diToi(a, p.x + fz * 1.2, p.z - fx * 1.2, () => { a.huong(goc0); tre.userData.lam(null); hen(3, () => { n.visible = false; phu = null; }); }); })); }); })); }
+  function chayViec(dt) {
+    if (buoc) buoc(dt);
+    for (const v of viec.slice()) if ((v.t -= dt) <= 0) { viec.splice(viec.indexOf(v), 1); v.f(); }
+    if (phu) { const n = phu.n; let q = phu.g - n.rotation.y; q = Math.atan2(Math.sin(q), Math.cos(q)); n.rotation.y += q * Math.min(1, dt * 10); n.position.set(phu.vt.x, n.position.y + (floorAt(phu.vt.x, phu.vt.z) - n.position.y) * Math.min(1, dt * 10), phu.vt.z); n.userData.tick(dt, phu.toc); }
+  }
   return {
     get on() { return on; },
     get loai() { return loai; },
     chon,
-    lam(ten) { if (!on || !nguoi) return; dungDay(); mat = Math.atan2(-Math.sin(yaw), -Math.cos(yaw)); nguoi.userData.lam(ten); cho = ten === "huong" && ganBan() ? 7.6 : 0; },
+    lam(ten) { if (!on || !nguoi) return; huy(); dungDay(); const d = ten === "huong" && ganLu(); mat = d ? Math.atan2(CAM[d][0] - p.x, CAM[d][1] - 1 - p.z) : Math.atan2(-Math.sin(yaw), -Math.cos(yaw)); nguoi.userData.lam(ten); cho = ten === "huong" ? 8 : 0; },
     pos: p,
     set(v, stop) {
-      if (!v) dungDay(); ganGi = null; if (nutGan) nutGan.hidden = true;
+      huy(); if (!v) dungDay(); ganGi = null; if (nutGan) nutGan.hidden = true;
       on = v; joy.hidden = !v; document.body.classList.toggle("walk", v); release(); lid = null;
       for (const k in keys) keys[k] = 0;
       if (v) { const s = SPAWN[stop] || [0, 31.6]; p.x = s[0]; p.z = s[1]; yaw = pitch = 0; mat = Math.PI; y = floorAt(p.x, p.z); moi = true; chon(loai); }
@@ -139,15 +174,17 @@ export function diBo({ C, box, S, onHuong, onCa }) {
       // yaw = 0 là nhìn về phía hậu cung (-z); vuốt sang phải thì cảnh chạy theo ngón tay
       const fx = -Math.sin(yaw), fz = -Math.cos(yaw), sp = 1.8 * dt, x0 = p.x, z0 = p.z;
       if ((f || r) && ngoi) dungDay();
+      if ((f || r) && (cho > 0 || buoc || viec.length || phu)) huy();
       if (f || r) step(p, (fx * f - fz * r) * sp, (fz * f + fx * r) * sp);
       const dx = p.x - x0, dz = p.z - z0, toc = dt > 0 ? Math.hypot(dx, dz) / dt : 0;
-      if (f || r) { mat = Math.atan2(fx * f - fz * r, fz * f + fx * r); cho = 0; }
+      if (f || r) mat = Math.atan2(fx * f - fz * r, fz * f + fx * r);
+      chayViec(dt);
       y += (floorAt(p.x, p.z) - y) * Math.min(1, dt * 10);
       nguoi.position.set(p.x, y, p.z);
       let q = mat - nguoi.rotation.y; q = Math.atan2(Math.sin(q), Math.cos(q)); nguoi.rotation.y += q * Math.min(1, dt * 12);
-      nguoi.userData.tick(dt, ngoi ? 0 : toc);
+      nguoi.userData.tick(dt, ngoi ? 0 : toc || chinh.toc);
       const g = timGan(); if (nutGan && (g && g.chu) !== (ganGi && ganGi.chu)) { nutGan.hidden = !g; if (g) nutGan.textContent = g.chu; } ganGi = g;
-      if (cho > 0 && (cho -= dt) <= 0) { const d = ganBan(); if (d && onHuong) onHuong(d); }
+      if (cho > 0 && (cho -= dt) <= 0) sauVai();
       // máy quay đi sau lưng, gặp tường thì xích lại gần
       const cao = nguoi.userData.cao, ty = y + (ngoi ? ngoi.c.cao + cao * 0.3 : cao * 0.86), goc = clamp(0.3 + pitch, -0.1, 0.95), xa = ngoi ? 2.5 : 3.3;
       let d = xa * Math.cos(goc);
