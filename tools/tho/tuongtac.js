@@ -58,11 +58,11 @@ export function tuongTac({ S, C, R, box, sun, hemi, skyMat, smokeT, sunDir }) {
   };
 
   /* ---------- hương mới thắp ---------- */
-  const burns = [], tipM = new T.MeshStandardMaterial({ color: 0xff6a20, emissive: 0xff4a08, emissiveIntensity: 5 }), bodyM = new T.MeshStandardMaterial({ color: 0x6a4522, roughness: 0.9 });
-  const PLACE = { huong0: [0, 1.82, 11.65, 1.35], huong1: [0, 2.0, -0.28, 0.85], huong2: [0, 2.74, -8.75, 0.85], huong3: [0, 2.86, -18.99, 0.45] };
+  const burns = [], tipM = new T.MeshStandardMaterial({ color: 0xff6a20, emissive: 0xff4a08, emissiveIntensity: 1.6 }), bodyM = new T.MeshStandardMaterial({ color: 0x6a4522, roughness: 0.9 });
+  const PLACE = { huong0: [0, 1.82, 11.65, 1.05], huong1: [0, 2.0, -0.28, 0.85], huong2: [0, 2.74, -8.75, 0.85], huong3: [0, 2.86, -18.99, 0.45] };
   function thap(k) {
     if (burns.some((b) => b.k === k)) return false;
-    const [x, y, z, s] = PLACE[k], sticks = [-0.09, 0, 0.09].map((dx) => { const g = new T.Group(); g.position.set(x + dx * s, y, z); g.scale.setScalar(s); g.rotation.z = -dx * 1.2; const body = new T.Mesh(new T.CylinderGeometry(0.018, 0.018, 1, 8), bodyM), tip = new T.Mesh(new T.SphereGeometry(0.028, 12, 8), tipM); g.add(body, tip); S.add(g); return { g, body, tip }; });
+    const [x, y, z, s] = PLACE[k], sticks = [-0.045, 0, 0.045].map((dx) => { const g = new T.Group(); g.position.set(x + dx * s, y, z); g.scale.setScalar(s); g.rotation.z = -dx * 1.6; const body = new T.Mesh(new T.CylinderGeometry(0.0055, 0.0055, 1, 6), bodyM), tip = new T.Mesh(new T.SphereGeometry(0.0075, 8, 6), tipM); g.add(body, tip); S.add(g); return { g, body, tip }; });
     const puffs = Array.from({ length: 60 }, () => { const p = new T.Sprite(new T.SpriteMaterial({ map: smokeT, transparent: true, depthWrite: false, opacity: 0 })); S.add(p); return p; });
     burns.push({ k, t: 0, sticks, puffs, top: new T.Vector3(x, y, z), s });
     ring(174, [[1, 1, 6], [2, 0.45, 4], [2.76, 0.3, 3]], 0.25);
@@ -117,9 +117,9 @@ export function tuongTac({ S, C, R, box, sun, hemi, skyMat, smokeT, sunDir }) {
     stop(v) { const id = AT_STOP[v]; show(id ? ITEMS.find((i) => i[0] === id) : null); },
     tick(dt, now) {
       for (let i = rings.length - 1; i >= 0; i--) { const r = rings[i]; r.t += dt; r.m.scale.setScalar(1 + r.t * 2.2); r.m.material.opacity = Math.max(0, 1 - r.t); r.m.quaternion.copy(C.quaternion); if (r.t > 1) { S.remove(r.m); rings.splice(i, 1); } }
-      for (let i = burns.length - 1; i >= 0; i--) { const b = burns[i]; b.t += dt; const up = Math.min(1, b.t / 1.5), q = Math.min(1, Math.max(0, (b.t - 1.5) / 18)), len = 0.75 * (1 - 0.9 * q);
+      for (let i = burns.length - 1; i >= 0; i--) { const b = burns[i]; b.t += dt; const up = Math.min(1, b.t / 1.5), q = Math.min(1, Math.max(0, (b.t - 1.5) / 18)), len = 0.46 * (1 - 0.9 * q);
         for (const k of b.sticks) { k.g.position.y = b.top.y + (1 - up) * 0.4; k.body.scale.y = len; k.body.position.y = len / 2; k.tip.position.y = len; k.tip.visible = q < 1; }
-        b.puffs.forEach((p, j) => { const t = (now * 0.8 + j * 0.067) % 4, f = t / 4; p.position.set(b.top.x + Math.sin(t * 2 + j) * 0.12 * f + f * f * 0.3, b.top.y + len * b.s + t * 0.45, b.top.z + Math.cos(t * 1.7 + j) * 0.1 * f); const sc = 0.07 + f * 0.6; p.scale.set(sc, sc * 1.6, 1); p.material.opacity = up >= 1 && q < 1 ? Math.min(1, f * 8) * (1 - f) * 0.4 : 0; });
+        b.puffs.forEach((p, j) => { const t = (now * 0.8 + j * 0.067) % 4, f = t / 4; p.position.set(b.top.x + Math.sin(t * 2 + j) * 0.12 * f + f * f * 0.3, b.top.y + len * b.s + t * 0.45, b.top.z + Math.cos(t * 1.7 + j) * 0.1 * f); const sc = (0.025 + f * 0.36) * (0.5 + b.s * 0.5); p.scale.set(sc, sc * 1.6, 1); p.material.opacity = up >= 1 && q < 1 ? Math.min(1, f * 8) * (1 - f) * 0.4 : 0; });
         if (b.t > 23) { b.sticks.forEach((k) => S.remove(k.g)); b.puffs.forEach((p) => S.remove(p)); burns.splice(i, 1); } }
       if (fest.visible) for (const f of flags) for (const m of f.layers) { const P = m.geometry.attributes.position, B = m.userData.base; for (let i = 0; i < P.count; i++) { const x = B[i * 3]; P.setZ(i, Math.sin(x * 5 - now * 4 + f.ph) * 0.13 * x + m.userData.off); P.setX(i, x * f.side); } P.needsUpdate = true; m.geometry.computeVertexNormals(); }
     },

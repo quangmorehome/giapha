@@ -34,8 +34,8 @@ body.walk #card{bottom:auto;top:60px;right:104px;margin:0}
 #mole{min-height:40px;min-width:84px;border-radius:20px;border:1px solid #e0ad48;background:#7a1710;color:#ffe6ab;font:700 13px system-ui,sans-serif;cursor:pointer}
 body.walk #mole{display:none}
 #nv{display:none;position:fixed;right:8px;bottom:calc(var(--nav,66px) + 14px);flex-direction:column;gap:6px;align-items:flex-end}body.walk #nv{display:flex}
-#nv>div{display:flex;gap:5px}#nv button{min-height:40px;min-width:48px;padding:0 10px;border-radius:20px;border:1px solid #a9772f;background:rgba(36,16,9,.88);color:#f6e7c8;font:13px system-ui,sans-serif;cursor:pointer}
-#nv button[aria-pressed=true]{background:#7a1710;border-color:#e0ad48;color:#ffe6ab}
+#nv>div{display:flex;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 156px);gap:5px}#nv button{min-height:40px;min-width:44px;padding:0 8px;border-radius:20px;border:1px solid #a9772f;background:rgba(36,16,9,.88);color:#f6e7c8;font:13px system-ui,sans-serif;cursor:pointer}
+#gan{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav,66px) + 204px);min-height:44px;padding:0 20px;border-radius:22px;border:1px solid #e0ad48;background:#7a1710;color:#ffe6ab;font:600 14px system-ui,sans-serif;white-space:nowrap;box-shadow:0 3px 12px rgba(0,0,0,.35);cursor:pointer;z-index:5}#gan[hidden]{display:none}body:not(.walk) #gan{display:none}#nv button[aria-pressed=true]{background:#7a1710;border-color:#e0ad48;color:#ffe6ab}
 #wait{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:20px}
 </style>
 </head>
@@ -46,8 +46,9 @@ body.walk #mole{display:none}
 <div id="walkbox"><button type="button" id="mole" aria-expanded="false">🪷 Dâng lễ</button><button type="button" id="q" hidden></button><button type="button" id="walk" aria-pressed="false">🚶 Đi bộ</button></div>
 <div id="modes" role="group" aria-label="Thời điểm"><button data-m="ngay" aria-pressed="true">Ban ngày</button><button data-m="dem" aria-pressed="false">Ban đêm</button><button data-m="gio" aria-pressed="false">Ngày giỗ</button></div>
 <div id="joy" hidden role="group" aria-label="Cần điều khiển đi lại"><span></span></div>
+<button type="button" id="gan" hidden></button>
 <div id="nv" role="group" aria-label="Nhân vật">
-<div id="nvc"><button type="button" data-n="nam">Nam</button><button type="button" data-n="nu">Nữ</button><button type="button" data-n="cu">Cụ ông</button><button type="button" data-n="be">Bé</button></div>
+<div id="nvc"><button type="button" data-n="nam">Nam</button><button type="button" data-n="nu">Nữ</button><button type="button" data-n="cu">Cụ ông</button><button type="button" data-n="be">Bé trai</button><button type="button" data-n="gai">Bé gái</button></div>
 <div id="nvl"><button type="button" data-l="chap">Chắp tay</button><button type="button" data-l="vai">Vái lạy</button><button type="button" data-l="huong">Thắp hương</button></div>
 </div>
 <div id="card" hidden role="dialog" aria-labelledby="ct"><button type="button" id="cx" aria-label="Đóng">×</button><h2 id="ct"></h2><p id="cp" aria-live="polite"></p><button type="button" id="ca" hidden></button></div>
@@ -107,7 +108,7 @@ document.getElementById("walk").addEventListener("click",function(){if(window.Nh
 document.getElementById("nvl").onclick=function(e){var b=e.target.closest("button");if(b&&window.NhaTho)NhaTho.lam(b.getAttribute("data-l"))};})();
 </script>
 <script>(function(){var n=document.getElementById("nav");function h(){document.documentElement.style.setProperty("--nav",n.offsetHeight+"px")}addEventListener("resize",h);h()})();</script>
-<script defer src="assets/tho/nhatho.js?v=2612a"></script>
+<script defer src="assets/tho/nhatho.js?v=2612b"></script>
 <script>
 addEventListener("load",function(){var b=document.getElementById("q"),t=setInterval(function(){if(!window.NhaTho)return;clearInterval(t);var n=NhaTho.muc==="nhe";b.hidden=false;b.textContent=n?"Đồ hoạ: nhẹ":"Đồ hoạ: đẹp";b.onclick=function(){var u=new URLSearchParams(location.search);u.set("q",n?"cao":"nhe");location.search=u}},300)});
 </script>

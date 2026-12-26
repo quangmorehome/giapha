@@ -250,8 +250,8 @@ function urn(x, z) {
   for (const [r, y] of [[0.87, 1.18], [0.9, 1.5], [0.89, 1.93]]) { const t = mesh(new T.TorusGeometry(r, 0.03, 8, 72), gold, x, y, z); t.rotation.x = Math.PI / 2; }
   for (const s of [-1, 1]) tube([[x + s * 0.82, 1.6, z], [x + s * 1.2, 1.78, z], [x + s * 1.24, 2.16, z], [x + s * 0.98, 2.3, z], [x + s * 0.82, 1.98, z]], 0.1, 0.07, bronze, S, 32);
   mesh(cyl(0.7, 0.7, 0.04, 48), M({ color: 0x9a9086, roughness: 1 }), x, 1.8, z);
-  const st = []; for (let i = 0; i < 46; i++) { const a = rnd() * 6.28, r = Math.sqrt(rnd()) * 0.42; st.push({ p: V3(x + Math.cos(a) * r, 2.12, z + Math.sin(a) * r), r: [Math.sin(a) * r * 0.35, 0, -Math.cos(a) * r * 0.35] }); }
-  inst(cyl(0.012, 0.012, 0.66, 6), M({ color: 0x8c5326, roughness: 0.9 }), st); inst(ball(0.022), M({ color: 0xff5a14, emissive: 0xff4a08, emissiveIntensity: 5 }), st.map((o) => ({ p: V3(o.p.x + Math.sin(o.r[2]) * -0.33, o.p.y + 0.33, o.p.z + Math.sin(o.r[0]) * 0.33) })), false);
+  const st = []; for (let i = 0; i < 30; i++) { const a = rnd() * 6.28, r = Math.sqrt(rnd()) * 0.42; st.push({ p: V3(x + Math.cos(a) * r, 2.01, z + Math.sin(a) * r), r: [Math.sin(a) * r * 0.35, 0, -Math.cos(a) * r * 0.35] }); }
+  inst(cyl(0.0045, 0.0045, 0.42, 5), M({ color: 0x8c5326, roughness: 0.9 }), st); inst(ball(0.0065), M({ color: 0xc2551e, emissive: 0xd23c08, emissiveIntensity: 1.2 }), st.map((o) => ({ p: V3(o.p.x + Math.sin(o.r[2]) * -0.21, o.p.y + 0.21, o.p.z + Math.sin(o.r[0]) * 0.21) })), false);
   smokeSrc.push(V3(x, 2.5, z));
 }
 urn(0, 11.2);
@@ -354,7 +354,7 @@ function target() {
   e2.add(a2); if (s[1] < 6) e2.y = s[1];
 }
 let px = null, py = 0;
-const walk = diBo({ C, box, S, onHuong: (d) => window.NhaTho.huong(d) });
+const walk = diBo({ C, box, S, onHuong: (d) => window.NhaTho.huong(d), onCa: (tu, x, z) => AO.choAn(tu, x, z), ao: { z: GZ + 3.2, r: 7.5 } });
 box.addEventListener("pointerdown", (e) => { if (walk.on) return; px = e.clientX; py = e.clientY; box.setPointerCapture(e.pointerId); });
 box.addEventListener("pointermove", (e) => { if (px === null) return; yaw = Math.max(-1.2, Math.min(1.2, yaw + (e.clientX - px) * 0.005)); pitch = Math.max(-0.35, Math.min(0.5, pitch + (e.clientY - py) * 0.004)); px = e.clientX; py = e.clientY; });
 box.addEventListener("pointerup", () => (px = null)); box.addEventListener("pointercancel", () => (px = null));

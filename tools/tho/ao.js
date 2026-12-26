@@ -80,18 +80,32 @@ export function ao({ S, inst, V3, Z, Rr }) {
   const gon = Array.from({ length: 10 }, () => { const o = new T.Mesh(new T.RingGeometry(0.93, 1, 40).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: 0xdff4ec, transparent: true, opacity: 0, depthWrite: false })); o.renderOrder = 3; S.add(o); meshes.push(o); return { o, t: 9 }; });
   meshes.push(day, nuoc);
   let cho = 1, ke = 0;
+  // cho cá ăn: rắc cám từ tay người xuống mặt nước, đàn cá bơi tới đớp
+  const moiM = new T.MeshStandardMaterial({ color: 0xb9772e, emissive: 0x3a2206 }), moiG = new T.SphereGeometry(0.022, 6, 5), cam = []; let dich = null;
+  function choAn(tu, x, z) {
+    dich = { x, z, t: 14 };
+    for (let i = 0; i < 26; i++) { const o = new T.Mesh(moiG, moiM), a = rnd() * 6.28, r = Math.sqrt(rnd()) * 0.55; o.position.copy(tu); S.add(o);
+      cam.push({ o, tu: tu.clone(), den: V3(x + Math.cos(a) * r, Y + 0.012, z + Math.sin(a) * r), t: -i * 0.035, song: 5 + rnd() * 8 }); }
+  }
   function tick(dt, now) {
     for (const k of dan) {
       let xoay = Math.sin(now * 0.23 * k.f + k.p) * 0.6 + Math.sin(now * 0.6 * k.f + k.p * 2) * 0.3;
       const hx = k.x + Math.cos(k.a) * 0.9, hz = k.z - Math.sin(k.a) * 0.9;
       if (Math.hypot(hx, hz - Z) > Rr - 0.7 || hz < Z + 0.7) { const t = Math.atan2(-(Z + 3 - k.z), -k.x), d = Math.atan2(Math.sin(t - k.a), Math.cos(t - k.a)); xoay = d * 2; }
-      k.a += xoay * dt; k.x += Math.cos(k.a) * k.v * dt; k.z -= Math.sin(k.a) * k.v * dt; k.p += dt * (2.5 + k.v * 6);
+      let v = k.v;
+      if (dich) { const dx = dich.x - k.x, dz = dich.z - k.z, xa = Math.hypot(dx, dz), t = Math.atan2(-dz, dx), d = Math.atan2(Math.sin(t - k.a), Math.cos(t - k.a));
+        if (xa > 0.35) { xoay = d * 2.6; v = k.v + Math.min(0.7, xa * 0.3); } else { xoay = 1.6 * (k.p % 2 > 1 ? 1 : -1); v = k.v * 0.5; } }
+      k.a += xoay * dt; k.x += Math.cos(k.a) * v * dt; k.z -= Math.sin(k.a) * v * dt; k.p += dt * (2.5 + v * 6);
       k.g.position.set(k.x, k.y, k.z); k.g.rotation.y = k.a;
       for (const o of k.g.children) { const P = o.geometry.attributes.position, G = o.userData.goc; for (let i = 0; i < P.count; i++) { const x = G[i * 3], s = Math.max(0, (1 - x) / 2); P.array[i * 3 + 2] = G[i * 3 + 2] + Math.sin(k.p - s * 3.4) * (0.02 + 0.15 * s * s); } P.needsUpdate = true; }
     }
-    cho -= dt; if (cho < 0) { cho = 0.7 + rnd() * 1.6; const k = dan[(rnd() * dan.length) | 0], r = gon[ke++ % gon.length]; r.t = 0; r.o.position.set(k.x + Math.cos(k.a) * 0.4, Y + 0.012, k.z - Math.sin(k.a) * 0.4); }
+    if (dich && (dich.t -= dt) <= 0) dich = null;
+    for (let i = cam.length - 1; i >= 0; i--) { const c = cam[i]; c.t += dt; if (c.t < 0) { c.o.visible = false; continue; } c.o.visible = true;
+      const u = Math.min(1, c.t / 0.7); c.o.position.lerpVectors(c.tu, c.den, u); c.o.position.y += Math.sin(u * Math.PI) * 0.45;
+      if (c.t > c.song || (c.t > 2.5 && dan.some((k) => Math.hypot(k.x + Math.cos(k.a) * 0.3 - c.den.x, k.z - Math.sin(k.a) * 0.3 - c.den.z) < 0.12))) { S.remove(c.o); cam.splice(i, 1); } }
+    cho -= dt; if (cho < 0) { cho = dich ? 0.12 : 0.7 + rnd() * 1.6; const k = dan[(rnd() * dan.length) | 0], r = gon[ke++ % gon.length]; r.t = 0; r.o.position.set(k.x + Math.cos(k.a) * 0.4, Y + 0.012, k.z - Math.sin(k.a) * 0.4); }
     for (const r of gon) { r.t += dt; const q = r.t / 2.2; r.o.scale.setScalar(0.08 + q * 0.75); r.o.material.opacity = q < 1 ? 0.5 * (1 - q) : 0; }
   }
   tick(0, 0);
-  return { tick, meshes };
+  return { tick, meshes, choAn };
 }
