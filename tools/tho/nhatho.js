@@ -354,11 +354,11 @@ function target() {
   e2.add(a2); if (s[1] < 6) e2.y = s[1];
 }
 let px = null, py = 0;
-const walk = diBo({ C, box });
+const walk = diBo({ C, box, S, onHuong: (d) => window.NhaTho.huong(d) });
 box.addEventListener("pointerdown", (e) => { if (walk.on) return; px = e.clientX; py = e.clientY; box.setPointerCapture(e.pointerId); });
 box.addEventListener("pointermove", (e) => { if (px === null) return; yaw = Math.max(-1.2, Math.min(1.2, yaw + (e.clientX - px) * 0.005)); pitch = Math.max(-0.35, Math.min(0.5, pitch + (e.clientY - py) * 0.004)); px = e.clientX; py = e.clientY; });
 box.addEventListener("pointerup", () => (px = null)); box.addEventListener("pointercancel", () => (px = null));
-function size() { const w = box.clientWidth, h = box.clientHeight; R.setSize(w, h, false); comp.setSize(w, h); R.domElement.style.width = w + "px"; R.domElement.style.height = h + "px"; C.aspect = w / h; C.fov = document.body.classList.contains("walk") ? (w < h ? 70 : 55) : w < h ? 58 : 42; C.updateProjectionMatrix(); }
+function size() { const w = box.clientWidth, h = box.clientHeight; R.setSize(w, h, false); comp.setSize(w, h); R.domElement.style.width = w + "px"; R.domElement.style.height = h + "px"; C.aspect = w / h; C.fov = document.body.classList.contains("walk") ? (w < h ? 66 : 52) : w < h ? 58 : 42; C.updateProjectionMatrix(); }
 new ResizeObserver(size).observe(box); size();
 let TT = null, NT = null;
 let last = performance.now();
@@ -387,4 +387,5 @@ window.NhaTho = { view(v, jump) { if (!STOPS[v]) return; if (walk.on) { walk.set
   cam(e, a) { walk.set(false); stop = "_"; STOPS._ = [...e, ...a, 0.1, 1]; first = true; },
   get info() { R.info.autoReset = false; R.info.reset(); R.render(S, C); const i = { calls: R.info.render.calls, tris: R.info.render.triangles }; R.info.autoReset = true; return i; },
   walk(v) { walk.set(v, stop); px = null; if (!v) first = true; if (TT) TT.stop(null); },
+  lam(ten) { walk.lam(ten); }, nguoi(l) { return l ? walk.chon(l) : walk.loai; },
   get pos() { return walk.pos; }, ready: false };
