@@ -130,9 +130,9 @@ export function noiThat({ S, mesh, bx, cyl, lathe, ball, tube, rb, inst, wood, l
   }
 
   /* ----- hậu cung: bàn thờ đã duyệt, thêm long ngai và bài vị ----- */
-  { const y = 1.77, k = 0.5, g = grp(0, y + 1.9 * k, -19.0); g.scale.setScalar(k); buildAltar(g);
+  { const y = 1.77, k = 0.5, g = grp(0, y + 1.9 * k, -19.0); g.scale.setScalar(k); buildAltar(g, { le: false });
     if (NHE) { const den2 = []; g.traverse((o) => o.isPointLight && den2.push(o)); den2.forEach((o) => o.parent.remove(o)); }
-    dang.hau = L.mamDang(0, y + 0.54, -18.55, 0.66, "co");
+    L.banLe(0, y, -17.7); dang.hau = L.mamDang(0, y + 0.77, -17.7, 1, "co");
     // long ngai trên bệ
     const n = new T.Group(); n.position.set(0, 0.85, -0.98); g.add(n);
     bx(1.15, 0.14, 0.5, gold, 0, 0.07, 0, n); bx(1.0, 0.16, 0.42, lacq, 0, 0.22, 0, n);

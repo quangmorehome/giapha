@@ -11,8 +11,8 @@ import * as T from "three";
 import { batHuongDong } from "./bathuong.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { FONT, relief, gv, spiral, petal, lotus, vine, beads, border, han } from "./chung.js";
-export function buildAltar(S) {
-''' + mats + carve + tables + "tables(); buildCarvings();\n" + bronze + offers + '''for (const k in O) O[k].g.visible = true;
+export function buildAltar(S, { le = true } = {}) {
+''' + mats + carve + tables + "tables(); buildCarvings();\n" + bronze + offers + '''for (const k in O) if (le) O[k].g.visible = true; else S.remove(O[k].g);
 mesh(rbox(2.3, 0.84, 0.5), wood, 0, 0.42, -0.98); mesh(rbox(2.32, 0.03, 0.52), gold, 0, 0.83, -0.98);
 return { flames };
 }

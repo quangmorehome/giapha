@@ -121,10 +121,10 @@ export function lapLe({ S, mesh, bx, cyl, lathe, ball, tube, rb, wood, lacq, gol
   function mamDang(x, y, z, k, man) {
     const tam = new T.Group(); tam.position.set(x, y, z); tam.scale.setScalar(k); const mon = {};
     const bay = {
-      hoa: () => loHoa(-0.98, 0, -0.17, 0.62, man === "co" ? (k < 1 ? true : "cuctrang") : "cucvang"), qua: () => mamQua(-0.55, 0, -0.14, 0.72),
-      banh: () => banhChung(0.56, 0, -0.17, 1.05), tra: () => tra(0.97, 0, -0.17, 0.72),
-      ruou: () => ruou(-0.66, 0, 0.19, 0.66), co: () => (man === "co" ? mamCo(0, 0, 0.02) : xoiGa(0, 0, 0.04, 1.25)),
-      trau: () => trauCau(0.62, 0, 0.18, 0.9), ma: () => tienVang(0.98, 0, 0.18, 0.95),
+      hoa: () => loHoa(-1.04, 0, -0.18, 0.62, man === "co" ? (k < 1 ? true : "cuctrang") : "cucvang"), qua: () => mamQua(-0.76, 0, -0.15, 0.72),
+      banh: () => banhChung(0.75, 0, -0.18, 0.95), tra: () => tra(1.05, 0, -0.18, 0.72),
+      ruou: () => ruou(-0.74, 0, 0.19, 0.66), co: () => (man === "co" ? mamCo(0, 0, 0.02) : xoiGa(0, 0, 0.04, 1.25)),
+      trau: () => trauCau(0.7, 0, 0.18, 0.85), ma: () => tienVang(1.01, 0, 0.18, 0.9),
     };
     for (const key in bay) { const n = S.children.length; bay[key](); const g = new T.Group(); for (const o of S.children.slice(n)) g.add(o); S.add(tam); tam.add(g); g.visible = false; mon[key] = g; }
     return mon;

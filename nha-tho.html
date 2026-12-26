@@ -87,7 +87,7 @@ document.getElementById("walk").onclick=function(){if(!window.NhaTho||!NhaTho.re
 <script>
 (function(){
 var $=function(s){return document.querySelector(s)},dien="tien",p=$("#dl"),mo=$("#mole");
-var LE=[["hoa","Hoa sen"],["qua","Ngũ quả"],["tra","Trà, nước"],["ruou","Rượu"],["banh","Bánh chưng"],["co","Xôi gà, mâm cỗ"],["trau","Trầu cau"],["ma","Vàng mã"]];
+var LE=[["hoa","Bình hoa"],["qua","Ngũ quả"],["tra","Trà, nước"],["ruou","Rượu"],["banh","Bánh chưng"],["co","Xôi gà, mâm cỗ"],["trau","Trầu cau"],["ma","Vàng mã"]];
 $("#dlm").innerHTML=LE.map(function(a){return '<button type="button" data-k="'+a[0]+'">'+a[1]+'</button>'}).join("");
 function ve(){var da=NhaTho.daDang(dien);Array.prototype.forEach.call($("#dlm").children,function(b){b.setAttribute("aria-pressed",da.indexOf(b.getAttribute("data-k"))>=0)});Array.prototype.forEach.call(document.querySelectorAll("#dld [data-d]"),function(b){b.setAttribute("aria-pressed",b.getAttribute("data-d")===dien)})}
 function toi(d){dien=d;NhaTho.view("le_"+d);Array.prototype.forEach.call($("#nav").children,function(x){x.setAttribute("aria-pressed",false)});ve()}
@@ -108,7 +108,7 @@ document.getElementById("walk").addEventListener("click",function(){if(window.Nh
 document.getElementById("nvl").onclick=function(e){var b=e.target.closest("button");if(b&&window.NhaTho)NhaTho.lam(b.getAttribute("data-l"))};})();
 </script>
 <script>(function(){var n=document.getElementById("nav");function h(){document.documentElement.style.setProperty("--nav",n.offsetHeight+"px")}addEventListener("resize",h);h()})();</script>
-<script defer src="assets/tho/nhatho.js?v=2612f"></script>
+<script defer src="assets/tho/nhatho.js?v=2612g"></script>
 <script>
 addEventListener("load",function(){var b=document.getElementById("q"),t=setInterval(function(){if(!window.NhaTho)return;clearInterval(t);var n=NhaTho.muc==="nhe";b.hidden=false;b.textContent=n?"Đồ hoạ: nhẹ":"Đồ hoạ: đẹp";b.onclick=function(){var u=new URLSearchParams(location.search);u.set("q",n?"cao":"nhe");location.search=u}},300)});
 </script>

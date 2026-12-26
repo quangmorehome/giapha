@@ -3,7 +3,7 @@ import * as T from "three";
 import { batHuongDong } from "./bathuong.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { FONT, relief, gv, spiral, petal, lotus, vine, beads, border, han } from "./chung.js";
-export function buildAltar(S) {
+export function buildAltar(S, { le = true } = {}) {
 /* ---------- vật liệu ---------- */
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 function canvas(w, h, draw) { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; }
@@ -199,7 +199,7 @@ offer("ma", (g) => {
   mesh(rbox(0.11, 0.004, 0.11), std(0xb3120c, 0.5), 1.24, Y + 0.19, 0.74, g);
 });
 
-for (const k in O) O[k].g.visible = true;
+for (const k in O) if (le) O[k].g.visible = true; else S.remove(O[k].g);
 mesh(rbox(2.3, 0.84, 0.5), wood, 0, 0.42, -0.98); mesh(rbox(2.32, 0.03, 0.52), gold, 0, 0.83, -0.98);
 return { flames };
 }

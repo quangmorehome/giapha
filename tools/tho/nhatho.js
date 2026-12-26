@@ -374,6 +374,18 @@ box.addEventListener("pointerup", () => (px = null)); box.addEventListener("poin
 function size() { const w = box.clientWidth, h = box.clientHeight; R.setSize(w, h, false); comp.setSize(w, h); R.domElement.style.width = w + "px"; R.domElement.style.height = h + "px"; C.aspect = w / h; C.fov = document.body.classList.contains("walk") ? (w < h ? 66 : 52) : w < h ? 58 : 42; C.updateProjectionMatrix(); }
 new ResizeObserver(size).observe(box); size();
 let TT = null, NT = null;
+// lễ vật được đưa lên, hạ xuống từ tốn
+const leDong = new Map();
+function leTick(dt) {
+  if (!leDong.size) return;
+  for (const [g, a] of leDong) {
+    if ((a.cho -= dt) > 0) continue;
+    a.p = Math.max(0, Math.min(1, a.p + (a.bat ? dt : -dt) / 0.9));
+    const e = a.p * a.p * (3 - 2 * a.p); g.visible = a.p > 0; g.position.set(0, (1 - e) * 0.32, (1 - e) * 0.22);
+    if (a.p === (a.bat ? 1 : 0)) leDong.delete(g);
+  }
+  R.shadowMap.needsUpdate = true;
+}
 let last = performance.now();
 function frame(ms) {
   const dt = Math.min(0.05, (ms - last) / 1000); last = ms; const now = ms / 1000;
@@ -382,7 +394,7 @@ function frame(ms) {
   C.position.set(aim.x + r * Math.cos(ph) * Math.sin(th), aim.y + r * Math.sin(ph), aim.z + r * Math.cos(ph) * Math.cos(th)); C.lookAt(aim); }
   if (walk.on) walk.tick(dt);
   for (const p of puffs) { const t = (now * 0.7 + p.a) % 6, q = t / 6, o = smokeSrc[0]; p.s.position.set(o.x + Math.sin(t * 1.6 + p.a) * 0.25 * q + q * q * 0.9, o.y + t * 0.55, o.z + Math.cos(t * 1.3 + p.a * 2) * 0.2 * q); const sc = 0.12 + q * 1.1; p.s.scale.set(sc, sc * 1.4, 1); p.s.material.opacity = Math.min(1, q * 8) * (1 - q) * 0.28; }
-  AO.tick(dt, now); if (NT) NT.tick(now); if (TT) TT.tick(dt, now);
+  AO.tick(dt, now); leTick(dt); if (NT) NT.tick(now); if (TT) TT.tick(dt, now);
   comp.render(); requestAnimationFrame(frame);
 }
 new FontFace("Tho", "url(" + HAN + ")").load().then((f) => document.fonts.add(f)).catch(() => {}).then(() => {
@@ -394,8 +406,10 @@ new FontFace("Tho", "url(" + HAN + ")").load().then((f) => document.fonts.add(f)
 window.NhaTho = { view(v, jump) { if (!STOPS[v]) return; if (walk.on) { walk.set(false); first = true; } stop = v; yaw = pitch = 0; if (jump) first = true; if (TT) TT.stop(v); },
   mode(m) { if (TT) TT.mode(m); R.shadowMap.needsUpdate = true; },
   muc: MUC,
-  dang(dien, mon, bat) { const d = NT && NT.dang[dien]; if (!d || !d[mon]) return; d[mon].visible = bat; R.shadowMap.needsUpdate = true; },
-  daDang(dien) { const d = NT && NT.dang[dien]; return d ? Object.keys(d).filter((k) => d[k].visible) : []; },
+  dang(dien, mon, bat) { const d = NT && NT.dang[dien]; if (!d || !d[mon]) return; const g = d[mon]; if (!!g.userData.bat === !!bat) return; g.userData.bat = !!bat;
+    const cu = leDong.get(g), cho = [...leDong.values()].filter((a) => a.bat === !!bat && a.cho > 0).length * 0.35;
+    leDong.set(g, { bat: !!bat, cho, p: cu ? cu.p : bat ? 0 : 1 }); },
+  daDang(dien) { const d = NT && NT.dang[dien]; return d ? Object.keys(d).filter((k) => d[k].userData.bat) : []; },
   huong(dien) { return TT ? TT.thap({ tien: "huong1", trung: "huong2", hau: "huong3" }[dien]) : false; },
   cam(e, a) { walk.set(false); stop = "_"; STOPS._ = [...e, ...a, 0.1, 1]; first = true; },
   get info() { R.info.autoReset = false; R.info.reset(); R.render(S, C); const i = { calls: R.info.render.calls, tris: R.info.render.triangles }; R.info.autoReset = true; return i; },
