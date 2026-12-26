@@ -55,7 +55,7 @@ export function makeKhung({ S, mesh, bx, lathe, tube, inst, wood, stone, gold, l
       }
     }
     // xà dọc hai lớp
-    for (const s of [-1, 1]) { const a = hd - 1.1; bx(hw * 2, 0.2, 0.14, lim, 0, fl + H + 0.05, z + s * a); bx(hw * 2, 0.025, 0.15, gold, 0, fl + H - 0.06, z + s * a); }
+    for (const s of [-1, 1]) { const a = hd - 1.5; bx(hw * 2, 0.2, 0.14, lim, 0, fl + H + 0.05, z + s * a); bx(hw * 2, 0.025, 0.15, gold, 0, fl + H - 0.06, z + s * a); }
   }
   return { column, khung, lim };
 }

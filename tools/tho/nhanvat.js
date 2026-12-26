@@ -414,10 +414,13 @@ export function nhanVat(loai) {
       tayDat(1, duoi.lerp(mieng, uong), w, xg);
       ngua(1, V(-0.55, 0.05 + uong * 0.2, 0.83).applyQuaternion(xg), len, w); // tay trái ngửa đỡ đáy chén
       const tach = giuaTay("L"); tach.y += 0.032;
+      // ấm nằm trên bàn; tay với tới quai, nhấc lên rót rồi đặt lại chỗ cũ
+      const [bc, bxa] = (ngoi && ngoi.ban) || [0.78, 0.5], choAm = goc.localToWorld(V(-0.17, bc + 0.045, bxa)), quai = choAm.clone().addScaledVector(ngang, -0.07);
+      const voi = ham(0.1, 0.8, p) * (1 - ham(3.9, 4.6, p)), nhac = ham(0.8, 1.4, p) * (1 - ham(3.1, 3.8, p));
       const nghiTay = dui("R", 0.55), rotTai = tach.clone().addScaledVector(ngang, -0.19); rotTai.y += 0.07;
-      tayDat(-1, nghiTay.lerp(rotTai, rot), w, xg);
+      tayDat(-1, nghiTay.lerp(quai, voi).lerp(rotTai, nhac), w, xg);
       chen.position.copy(goc.worldToLocal(tach.clone())); chen.rotation.x = -0.6 * uong;
-      am.position.copy(goc.worldToLocal(giuaTay("R"))); am.position.x += 0.07; am.position.y += 0.012; am.rotation.z = -0.62 * ham(1.2, 1.7, p) * (1 - ham(3, 3.5, p));
+      const cam_ = giuaTay("R").addScaledVector(ngang, 0.07); cam_.y += 0.012; am.position.copy(goc.worldToLocal(choAm.clone().lerp(cam_, nhac))); am.rotation.z = -0.62 * ham(1.2, 1.7, p) * (1 - ham(3, 3.5, p));
       tia.visible = !!ngoi && w > 0.9 && p > 1.65 && p < 3.1;
       if (tia.visible) { am.updateMatrix(); const tu = V(0.09, 0.027, 0).applyMatrix4(am.matrix), den = chen.position.clone(); den.y += 0.012;
         const v = tu.clone().sub(den); tia.position.copy(den).addScaledVector(v, 0.5); tia.scale.y = v.length(); tia.quaternion.setFromUnitVectors(len, v.normalize()); }
@@ -468,13 +471,14 @@ export function nhanVat(loai) {
     if (racW > 0.01) { // tay trái giữ bát, tay phải bốc rồi vẩy nhẹ về phía ao
       const tr = V(0, 0, 1).applyQuaternion(xg), nguc = M.X("Spine2").getWorldPosition(V());
       const diem = (x, y, z) => nguc.clone().addScaledVector(ngang, x * tl).addScaledVector(tr, z * tl).add(V(0, y * tl, 0));
-      tayDat(1, diem(0.12, -0.24, 0.24), racW, xg); ngua(1, V(-0.6, 0, 0.8).applyQuaternion(xg), V(0, 1, 0), racW);
-      const ch = giuaTay("L"); ch.y += 0.032; bat.position.copy(goc.worldToLocal(ch));
-      // bốc trong bát (0 → 0,35), đưa ra và thả nhẹ (0,35 → 0,7), thu về
-      const p = (Math.max(0, tc - 0.5) % 1.6) / 1.6, v = ham(0.3, 0.6, p) * (1 - ham(0.78, 1, p));
-      const boc = ch.clone().addScaledVector(ngang, -0.05 * tl).addScaledVector(tr, -0.05 * tl); boc.y += (0.05 + 0.05 * Math.sin(Math.min(1, p / 0.3) * Math.PI)) * tl * (p < 0.3 ? 1 : 0.4);
-      tayDat(-1, boc.lerp(diem(-0.12, -0.14, 0.44), v), racW, xg);
-      ngua(-1, V(0.15, -0.35 + v * 0.3, 0.9).applyQuaternion(xg), V(v > 0.5 ? 0.3 : 0, -1, 0).applyQuaternion(xg), racW * 0.8);
+      tayDat(1, diem(0.11, -0.23, 0.33), racW, xg); ngua(1, V(-0.6, 0, 0.8).applyQuaternion(xg), V(0, 1, 0), racW);
+      const ch = giuaTay("L"); ch.y += 0.032; bat.position.copy(goc.worldToLocal(ch.clone()));
+      // bốc trong bát rồi hất nhẹ cổ tay ra trước, tay không vung ra sau
+      const p = (Math.max(0, tc - 0.5) % 1.6) / 1.6, v = ham(0.35, 0.55, p) * (1 - ham(0.7, 0.95, p));
+      const boc = ch.clone().addScaledVector(ngang, -0.07 * tl); boc.y += (0.05 + 0.02 * Math.sin(Math.min(1, p / 0.35) * Math.PI * 2)) * tl;
+      const hat = boc.clone().addScaledVector(tr, 0.09 * tl).addScaledVector(ngang, -0.04 * tl); hat.y += 0.015 * tl;
+      tayDat(-1, boc.lerp(hat, v), racW, xg);
+      ngua(-1, V(0.25, -0.45 + v * 0.55, 0.85).applyQuaternion(xg), V(0, -1, 0), racW * 0.8);
     }
     uonTa(dt, toc);
   };

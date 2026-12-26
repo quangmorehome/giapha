@@ -1,6 +1,7 @@
 // Đợt 3: chạm xem ý nghĩa, đánh nhạc khí, thắp hương, ngày / đêm / ngày giỗ
 import * as T from "three";
 import { NHE } from "./muc.js";
+import { gioVN } from "./mua.js";
 
 // [mã, tên, giải nghĩa, tâm x,y,z, rộng,cao,sâu, hành động]
 const ITEMS = [
@@ -9,8 +10,8 @@ const ITEMS = [
   ["chieng", "Chiêng đồng", "Chiêng đi cùng trống trong nghi thức tế, điểm nhịp mỗi tuần lễ.", 6.7, 1.75, -1.45, 1.4, 2.0, 0.9, "chieng"],
   ["khanh", "Khánh đồng", "Khánh đồng âm với chữ “khánh” nghĩa là mừng, gửi mong ước phúc lành.", 4.95, 1.8, -1.8, 1.4, 1.8, 0.7, "khanh"],
   ["huongan", "Hương án tiền đường", "Bàn dâng hương, nơi con cháu đứng lễ trước khi vào trong.", 0, 1.5, -0.6, 2.2, 1.6, 0.9, "huong1"],
-  ["phan", "Phản gỗ", "Nơi các cụ và con cháu ngồi nghỉ, uống nước, bàn việc họ.", 7.2, 1.2, 3.0, 2.3, 0.9, 1.7],
-  ["phan2", "Phản gỗ", "Nơi các cụ và con cháu ngồi nghỉ, uống nước, bàn việc họ.", -7.2, 1.2, 3.0, 2.3, 0.9, 1.7],
+  ["phan", "Phản gỗ", "Nơi các cụ và con cháu ngồi nghỉ, uống nước, bàn việc họ.", 7.2, 1.2, 3, 2.3, 0.9, 1.7],
+  ["phan2", "Phản gỗ", "Nơi các cụ và con cháu ngồi nghỉ, uống nước, bàn việc họ.", -7.2, 1.2, 3, 2.3, 0.9, 1.7],
   ["chong", "Chõng tre", "Chiếc chõng quen thuộc của làng quê Bắc Bộ, để ngồi hóng mát.", -7.4, 0.5, 12, 2.2, 0.9, 1.3],
   ["chong2", "Chõng tre", "Chiếc chõng quen thuộc của làng quê Bắc Bộ, để ngồi hóng mát.", 7.2, 0.5, 12.4, 2.2, 0.9, 1.3],
   ["banda", "Bàn ghế đá", "Chỗ uống nước, hàn huyên ngoài sân ngày họp họ.", -8.2, 0.6, 17.2, 2.4, 1.2, 2.4],
@@ -21,20 +22,20 @@ const ITEMS = [
   ["batbuu2", "Bát bửu, chấp kích", "Bộ khí giới và bảo vật bày hai bên để tăng vẻ uy nghiêm, dùng khi rước.", -8.72, 2.0, 1.7, 0.8, 2.8, 3.6],
   ["tan", "Tàn, lọng", "Vật che trang trọng, tỏ lòng tôn kính với tiên tổ.", 2.4, 2.3, -2.15, 1.0, 2.6, 0.6],
   ["tan2", "Tàn, lọng", "Vật che trang trọng, tỏ lòng tôn kính với tiên tổ.", -2.4, 2.3, -2.15, 1.0, 2.6, 0.6],
-  ["congdong", "Ban công đồng", "Thờ chung các vị tiên tổ. Hoành phi 敬如在 (Kính như tại): kính cẩn như người đang còn đó.", 0, 2.7, -9.0, 3.2, 3.0, 1.2],
-  ["baivi", "Hậu cung: long ngai, bài vị", "Nơi tôn nghiêm nhất, đặt bài vị tiên tổ. Hoành phi 德流光 (Đức lưu quang): đức của tổ tiên toả sáng mãi.", 0, 3.3, -19.3, 2.4, 2.6, 0.8],
-  ["giapha", "Hòm gia phả", "Cất giữ gia phả, sắc phong và giấy tờ quý của dòng họ.", 3.05, 2.7, -19.0, 0.9, 1.3, 0.7],
-  ["giapha2", "Hòm gia phả", "Cất giữ gia phả, sắc phong và giấy tờ quý của dòng họ.", -3.05, 2.7, -19.0, 0.9, 1.3, 0.7],
+  ["congdong", "Ban công đồng", "Thờ chung các vị tiên tổ. Hoành phi 敬如在 (Kính như tại): kính cẩn như người đang còn đó.", 0, 2.7, -10.1, 3.2, 3.0, 1.2],
+  ["baivi", "Hậu cung: long ngai, bài vị", "Nơi tôn nghiêm nhất, đặt bài vị tiên tổ. Hoành phi 德流光 (Đức lưu quang): đức của tổ tiên toả sáng mãi.", 0, 3.3, -19.8, 2.4, 2.6, 0.8],
+  ["giapha", "Hòm gia phả", "Cất giữ gia phả, sắc phong và giấy tờ quý của dòng họ.", 3.05, 2.7, -19.5, 0.9, 1.3, 0.7],
+  ["giapha2", "Hòm gia phả", "Cất giữ gia phả, sắc phong và giấy tờ quý của dòng họ.", -3.05, 2.7, -19.5, 0.9, 1.3, 0.7],
   ["luhuong", "Lư hương ngoài sân", "Nén hương đầu tiên kính trời đất và tiên tổ trước khi vào nhà thờ.", 0, 1.4, 11.2, 2.4, 2.2, 2.0, "huong0"],
   ["binhphong", "Bình phong", "Chắn trước sân theo quan niệm phong thuỷ, giữ sự kín đáo, tụ khí lành.", 0, 1.6, 16.6, 4.0, 2.8, 0.8],
   ["bia", "Bia công đức", "Ghi công những người đóng góp dựng và tu sửa nhà thờ.", -9.2, 1.5, 13.5, 1.6, 2.6, 1.6],
   ["lau", "Lầu hoá vàng", "Nơi hoá vàng mã sau khi lễ xong.", 9.6, 1.5, 9.5, 1.7, 2.8, 1.7],
   ["thanlinh", "Ban Thần linh", "Thờ thần linh cai quản đất đai nơi dựng nhà thờ. Hoành phi 威靈顯赫 (Uy linh hiển hách).", -7.2, 1.9, 0.3, 1.9, 2.4, 0.9],
   ["thodia", "Ban Thổ địa", "Thờ Thổ công, Thổ địa trông coi, giữ yên đất hương hoả. Hoành phi 福德正神 (Phúc đức chính thần).", 7.2, 1.9, 0.3, 1.9, 2.4, 0.9],
-  ["anhhung", "Ban Anh hùng dân tộc", "Tưởng nhớ Đức Thánh Trần Hưng Đạo và các bậc anh hùng có công giữ nước. Hoành phi 陳朝顯聖 (Trần triều hiển thánh).", -6.2, 2.5, -9.15, 1.9, 2.6, 0.9],
-  ["bacho", "Ban thờ Bác Hồ", "Con cháu tưởng nhớ công ơn Chủ tịch Hồ Chí Minh.", 6.2, 2.5, -9.15, 1.9, 2.6, 0.9],
-  ["chieumuc", "Ban tả chiêu", "Bài vị các vị tiên tổ đời sau, xếp bên trái theo lối chiêu mục.", -4.6, 2.9, -19.0, 1.8, 1.8, 0.8],
-  ["chieumuc2", "Ban hữu mục", "Bài vị các vị tiên tổ đời sau, xếp bên phải theo lối chiêu mục.", 4.6, 2.9, -19.0, 1.8, 1.8, 0.8],
+  ["anhhung", "Ban Anh hùng dân tộc", "Tưởng nhớ Đức Thánh Trần Hưng Đạo và các bậc anh hùng có công giữ nước. Hoành phi 陳朝顯聖 (Trần triều hiển thánh).", -6.2, 2.5, -10.25, 1.9, 2.6, 0.9],
+  ["bacho", "Ban thờ Bác Hồ", "Con cháu tưởng nhớ công ơn Chủ tịch Hồ Chí Minh.", 6.2, 2.5, -10.25, 1.9, 2.6, 0.9],
+  ["chieumuc", "Ban tả chiêu", "Bài vị các vị tiên tổ đời sau, xếp bên trái theo lối chiêu mục.", -4.6, 2.9, -19.5, 1.8, 1.8, 0.8],
+  ["chieumuc2", "Ban hữu mục", "Bài vị các vị tiên tổ đời sau, xếp bên phải theo lối chiêu mục.", 4.6, 2.9, -19.5, 1.8, 1.8, 0.8],
   ["cong", "Cổng nhà thờ", "宋族祠堂 (Tống tộc từ đường): nhà thờ họ Tống. Con cháu bước qua cổng là về với cội nguồn.", 0, 4.1, 29.5, 3.2, 1.4, 1.0],
   ["ho", "Hồ bán nguyệt", "Mặt nước trước nhà thờ, theo quan niệm xưa là nơi tụ phúc. Trong hồ có sen, súng và đàn cá koi.", 0, 0.3, 36.5, 12, 0.6, 6],
 ];
@@ -59,7 +60,7 @@ export function tuongTac({ S, C, R, box, sun, hemi, skyMat, smokeT, sunDir }) {
 
   /* ---------- hương mới thắp ---------- */
   const burns = [], tipM = new T.MeshStandardMaterial({ color: 0xff6a20, emissive: 0xff4a08, emissiveIntensity: 1.6 }), bodyM = new T.MeshStandardMaterial({ color: 0x6a4522, roughness: 0.9 });
-  const PLACE = { huong0: [0, 1.86, 11.85, 1.05], huong1: [0, 1.6, 1.25, 0.8], huong2: [0, 2.15, -6.92, 0.8], huong3: [0, 2.7, -17.07, 0.8] };
+  const PLACE = { huong0: [0, 1.86, 11.85, 1.05], huong1: [0, 1.6, 1.25, 0.8], huong2: [0, 2.15, -8.02, 0.8], huong3: [0, 2.7, -17.57, 0.8], huong4: [-7.2, 1.86, 0.44, 0.6], huong5: [7.2, 1.86, 0.44, 0.6], huong6: [-6.2, 2.36, -9.95, 0.45], huong7: [6.2, 2.42, -10.11, 0.6], huong8: [-4.6, 2.98, -19.4, 0.6], huong9: [4.6, 2.98, -19.4, 0.6] };
   function thap(k) {
     if (burns.some((b) => b.k === k)) return false;
     const [x, y, z, s] = PLACE[k], sticks = [-0.045, 0, 0.045].map((dx) => { const g = new T.Group(); g.position.set(x + dx * s, y, z); g.scale.setScalar(s); g.rotation.z = -dx * 1.6; const body = new T.Mesh(new T.CylinderGeometry(0.0055, 0.0055, 1, 6), bodyM), tip = new T.Mesh(new T.SphereGeometry(0.0075, 8, 6), tipM); g.add(body, tip); S.add(g); return { g, body, tip }; });
@@ -104,18 +105,35 @@ export function tuongTac({ S, C, R, box, sun, hemi, skyMat, smokeT, sunDir }) {
   const night = new T.Group(); night.visible = false; S.add(night);
   for (const [x, y, z, i, d] of NHE ? [[0, 4.2, 31.2, 14, 9], [0, 3, 12, 16, 20]] : [[-5, 1.5, 9, 6, 8], [5, 1.5, 9, 6, 8], [-5, 1.5, 14.2, 6, 8], [5, 1.5, 14.2, 6, 8], [0, 4.2, 31.2, 14, 9], [0, 2.3, 11.2, 8, 9], [-5, 1.5, 22, 6, 9], [5, 1.5, 22, 6, 9]]) { const l = new T.PointLight(0xffa040, i, d, 1.7); l.position.set(x, y, z); night.add(l); }
   const day = { sun: sun.color.getHex(), si: sun.intensity, hi: hemi.intensity, hc: hemi.color.getHex(), env: S.environmentIntensity, exp: R.toneMappingExposure, fog: S.fog.color.getHex() };
+  const nang0 = sunDir.clone(), mauSom = new T.Color(0xff9a50), suongSom = new T.Color(0xd9a98a);
+  let che = "ngay", cho_ = 0;
+  function anhSang(dark, vang) {
+    skyMat.uniforms.night.value = dark ? 1 : 0; skyMat.uniforms.vang.value = vang;
+    sun.color.setHex(dark ? 0x8ea8e0 : day.sun); hemi.color.setHex(dark ? 0x3a4a78 : day.hc); if (!dark) sun.color.lerp(mauSom, vang);
+    sun.intensity = dark ? 0.55 : day.si * (1 - vang * 0.3); hemi.intensity = dark ? 0.35 : day.hi * (1 - vang * 0.15);
+    S.environmentIntensity = dark ? 0.16 : day.env; R.toneMappingExposure = dark ? 1.1 : day.exp; S.fog.color.setHex(dark ? 0x0b1124 : day.fog); if (!dark) S.fog.color.lerp(suongSom, vang * 0.7);
+    night.visible = dark;
+    sun.position.copy(sunDir).multiplyScalar(60); R.shadowMap.needsUpdate = true;
+  }
+  // theo giờ thật: mặt trời mọc đằng đông (+x), lặn đằng tây, đứng bóng ở phía nam (+z, trước cổng)
+  function theoGio() {
+    const g = gioVN(), u = (g - 5.6) / 12.8, dark = u < -0.03 || u > 1.03;
+    if (dark) { sunDir.copy(nang0); return anhSang(true, 0); }
+    const v = Math.min(1, Math.max(0, u)), cao = Math.sin(v * Math.PI);
+    sunDir.set(Math.cos(v * Math.PI) * 0.85, 0.16 + cao * 0.78, 0.5).normalize();
+    anhSang(false, Math.max(0, 1 - cao * 2.4));
+  }
   function mode(m) {
-    const dark = m === "dem";
-    skyMat.uniforms.night.value = dark ? 1 : 0;
-    sun.color.setHex(dark ? 0x8ea8e0 : day.sun); sun.intensity = dark ? 0.55 : day.si; hemi.color.setHex(dark ? 0x3a4a78 : day.hc); hemi.intensity = dark ? 0.35 : day.hi;
-    S.environmentIntensity = dark ? 0.16 : day.env; R.toneMappingExposure = dark ? 1.1 : day.exp; S.fog.color.setHex(dark ? 0x0b1124 : day.fog);
-    night.visible = dark; fest.visible = m === "gio";
+    che = m; cho_ = 0; fest.visible = m === "gio";
+    if (m === "tu") return theoGio();
+    sunDir.copy(nang0); anhSang(m === "dem", 0);
   }
 
   return {
     mode, thap,
     stop(v) { const id = AT_STOP[v]; show(id ? ITEMS.find((i) => i[0] === id) : null); },
     tick(dt, now) {
+      if (che === "tu" && (cho_ += dt) > 30) { cho_ = 0; theoGio(); }
       for (let i = rings.length - 1; i >= 0; i--) { const r = rings[i]; r.t += dt; r.m.scale.setScalar(1 + r.t * 2.2); r.m.material.opacity = Math.max(0, 1 - r.t); r.m.quaternion.copy(C.quaternion); if (r.t > 1) { S.remove(r.m); rings.splice(i, 1); } }
       for (let i = burns.length - 1; i >= 0; i--) { const b = burns[i]; b.t += dt; const up = Math.min(1, b.t / 1.5), q = Math.min(1, Math.max(0, (b.t - 1.5) / 18)), len = 0.46 * (1 - 0.9 * q);
         for (const k of b.sticks) { k.g.position.y = b.top.y + (1 - up) * 0.4; k.body.scale.y = len; k.body.position.y = len / 2; k.tip.position.y = len; k.tip.visible = q < 1; }
