@@ -393,6 +393,7 @@ function frame(ms) {
   if (!walk.on) { const off = eye.clone().sub(aim), r = off.length(), th = Math.atan2(off.x, off.z) - yaw, ph = Math.max(0.02, Math.min(1.4, Math.asin(off.y / r) + pitch));
   C.position.set(aim.x + r * Math.cos(ph) * Math.sin(th), aim.y + r * Math.sin(ph), aim.z + r * Math.cos(ph) * Math.cos(th)); C.lookAt(aim); }
   if (walk.on) walk.tick(dt);
+  walk.canh(dt, !walk.on);
   for (const p of puffs) { const t = (now * 0.7 + p.a) % 6, q = t / 6, o = smokeSrc[0]; p.s.position.set(o.x + Math.sin(t * 1.6 + p.a) * 0.25 * q + q * q * 0.9, o.y + t * 0.55, o.z + Math.cos(t * 1.3 + p.a * 2) * 0.2 * q); const sc = 0.12 + q * 1.1; p.s.scale.set(sc, sc * 1.4, 1); p.s.material.opacity = Math.min(1, q * 8) * (1 - q) * 0.28; }
   AO.tick(dt, now); leTick(dt); if (NT) NT.tick(now); if (TT) TT.tick(dt, now);
   comp.render(); requestAnimationFrame(frame);
