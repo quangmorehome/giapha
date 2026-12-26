@@ -84,8 +84,8 @@ export function ao({ S, inst, V3, Z, Rr }) {
   const moiM = new T.MeshStandardMaterial({ color: 0xb9772e, emissive: 0x3a2206 }), moiG = new T.SphereGeometry(0.022, 6, 5), cam = []; let dich = null;
   function choAn(tu, x, z) {
     dich = { x, z, t: 14 };
-    for (let i = 0; i < 26; i++) { const o = new T.Mesh(moiG, moiM), a = rnd() * 6.28, r = Math.sqrt(rnd()) * 0.55; o.position.copy(tu); S.add(o);
-      cam.push({ o, tu: tu.clone(), den: V3(x + Math.cos(a) * r, Y + 0.012, z + Math.sin(a) * r), t: -i * 0.035, song: 5 + rnd() * 8 }); }
+    for (let i = 0; i < 4; i++) { const o = new T.Mesh(moiG, moiM), a = rnd() * 6.28, r = Math.sqrt(rnd()) * 0.22; o.scale.setScalar(0.55); o.position.copy(tu); S.add(o);
+      cam.push({ o, tu: tu.clone(), den: V3(x + Math.cos(a) * r, Y + 0.012, z + Math.sin(a) * r), t: -i * 0.07, song: 5 + rnd() * 8 }); }
   }
   function tick(dt, now) {
     for (const k of dan) {
@@ -101,7 +101,7 @@ export function ao({ S, inst, V3, Z, Rr }) {
     }
     if (dich && (dich.t -= dt) <= 0) dich = null;
     for (let i = cam.length - 1; i >= 0; i--) { const c = cam[i]; c.t += dt; if (c.t < 0) { c.o.visible = false; continue; } c.o.visible = true;
-      const u = Math.min(1, c.t / 0.7); c.o.position.lerpVectors(c.tu, c.den, u); c.o.position.y += Math.sin(u * Math.PI) * 0.45;
+      const u = Math.min(1, c.t / 0.85); c.o.position.lerpVectors(c.tu, c.den, u); c.o.position.y += Math.sin(u * Math.PI) * 0.16;
       if (c.t > c.song || (c.t > 2.5 && dan.some((k) => Math.hypot(k.x + Math.cos(k.a) * 0.3 - c.den.x, k.z - Math.sin(k.a) * 0.3 - c.den.z) < 0.12))) { S.remove(c.o); cam.splice(i, 1); } }
     cho -= dt; if (cho < 0) { cho = dich ? 0.12 : 0.7 + rnd() * 1.6; const k = dan[(rnd() * dan.length) | 0], r = gon[ke++ % gon.length]; r.t = 0; r.o.position.set(k.x + Math.cos(k.a) * 0.4, Y + 0.012, k.z - Math.sin(k.a) * 0.4); }
     for (const r of gon) { r.t += dt; const q = r.t / 2.2; r.o.scale.setScalar(0.08 + q * 0.75); r.o.material.opacity = q < 1 ? 0.5 * (1 - q) : 0; }

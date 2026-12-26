@@ -59,7 +59,7 @@ export function tuongTac({ S, C, R, box, sun, hemi, skyMat, smokeT, sunDir }) {
 
   /* ---------- hương mới thắp ---------- */
   const burns = [], tipM = new T.MeshStandardMaterial({ color: 0xff6a20, emissive: 0xff4a08, emissiveIntensity: 1.6 }), bodyM = new T.MeshStandardMaterial({ color: 0x6a4522, roughness: 0.9 });
-  const PLACE = { huong0: [0, 1.82, 11.65, 1.05], huong1: [0, 2.0, -0.28, 0.85], huong2: [0, 2.74, -8.75, 0.85], huong3: [0, 2.86, -18.99, 0.45] };
+  const PLACE = { huong0: [0, 1.86, 11.85, 1.05], huong1: [0, 1.6, 1.25, 0.8], huong2: [0, 2.15, -6.92, 0.8], huong3: [0, 2.7, -17.07, 0.8] };
   function thap(k) {
     if (burns.some((b) => b.k === k)) return false;
     const [x, y, z, s] = PLACE[k], sticks = [-0.045, 0, 0.045].map((dx) => { const g = new T.Group(); g.position.set(x + dx * s, y, z); g.scale.setScalar(s); g.rotation.z = -dx * 1.6; const body = new T.Mesh(new T.CylinderGeometry(0.0055, 0.0055, 1, 6), bodyM), tip = new T.Mesh(new T.SphereGeometry(0.0075, 8, 6), tipM); g.add(body, tip); S.add(g); return { g, body, tip }; });

@@ -160,18 +160,18 @@ function door(x, y, z, w, h, ry = 0) { const g = new T.Group(); g.position.set(x
   for (let i = 0; i < 6; i++) bx(0.028, h * 0.44, 0.035, wood, -w * 0.4 + (w * 0.8 * i) / 5, h * 0.71, 0.056, g);
   for (let i = 0; i < 7; i++) bx(w * 0.8, 0.028, 0.03, wood, 0, h * 0.5 + (h * 0.42 * i) / 6, 0.056, g);
 }
-function hall({ z, floor, hw, hd, H, roofH, bays, open, mo }) {
+function hall({ z, floor, hw, hd, H, roofH, bays, open, mo, xs }) {
   // nền đá bó vỉa
   bx(hw * 2 + 1.4, floor, hd * 2 + 1.4, brickM, 0, floor / 2, z); bx(hw * 2 + 1.6, 0.14, hd * 2 + 1.6, stone, 0, floor, z);
   const fl = floor + 0.07, bw = (hw * 2) / bays;
-  for (let i = 0; i <= bays; i++) { const x = -hw + i * bw; column(x, fl, z + hd, H); column(x, fl, z + hd - 1.1, H); column(x, fl, z - hd, H); if (hd > 3) column(x, fl, z - 0.2, H); }
+  for (let i = 0; i <= bays; i++) { const x = xs[i]; column(x, fl, z + hd, H); column(x, fl, z + hd - 1.1, H); column(x, fl, z - hd, H); if (hd > 3) column(x, fl, z - 0.2, H); }
   // tường hồi và tường hậu
   for (const s of [-1, 1]) { bx(0.3, H + 0.3, hd * 2 + 0.5, brickM, s * (hw + 0.48), fl + H / 2 + 0.15, z); const w = new T.Group(); w.position.set(s * (hw + 0.65), fl + H * 0.55, z); w.rotation.y = s * Math.PI / 2; S.add(w); mesh(new T.TorusGeometry(0.55, 0.08, 10, 40), lime, 0, 0, 0, w); mesh(new T.CircleGeometry(0.55, 40), M({ color: 0x1c100a }), 0, 0, -0.01, w); for (const a of [0, 1, 2, 3]) bx(1.05, 0.07, 0.05, lime, 0, 0, 0.02, w).rotation.z = (a * Math.PI) / 4; }
   if (!open) bx(hw * 2 + 1.2, H + 0.3, 0.3, brickM, 0, fl + H / 2 + 0.15, z - hd - 0.5);
   // cửa bức bàn: gian giữa mở
   const dz = z + hd - 1.1, mid = (bays - 1) / 2;
   for (let i = 0; i < bays; i++) {
-    const x0 = -hw + i * bw, n = 4, pw = (bw - 0.4) / n;
+    const x0 = xs[i], bw = xs[i + 1] - x0, n = 4, pw = (bw - 0.4) / n;
     for (let k = 0; k < n; k++) {
       if (mo.includes(i)) { if (k === 0 || k === 3) door(x0 + 0.2 + (k === 0 ? 0 : bw - 0.4), fl, dz - pw / 2, pw, H - 0.45, k === 0 ? Math.PI / 2 : -Math.PI / 2); }
       else door(x0 + 0.2 + pw * (k + 0.5), fl, dz, pw - 0.015, H - 0.45);
@@ -180,15 +180,15 @@ function hall({ z, floor, hw, hd, H, roofH, bays, open, mo }) {
   }
   // xà, kẻ hiên, diềm
   for (const zz of [z + hd, z + hd - 1.1, z - hd]) bx(hw * 2 + 0.5, 0.26, 0.2, wood, 0, fl + H + 0.33, zz);
-  for (let i = 0; i <= bays; i++) { const x = -hw + i * bw; tube([[x, fl + H - 0.1, z + hd], [x, fl + H + 0.3, z + hd + 0.45], [x, fl + H + 0.2, z + hd + 0.9]], 0.11, 0.05, wood, S, 20, 8); }
+  for (let i = 0; i <= bays; i++) { const x = xs[i]; tube([[x, fl + H - 0.1, z + hd], [x, fl + H + 0.3, z + hd + 0.45], [x, fl + H + 0.2, z + hd + 0.9]], 0.11, 0.05, wood, S, 20, 8); }
   const fr = relief(hw * 2, 0.34, (g, W, H2) => { vine(g, 8, H2 / 2, W - 8, H2 / 2, H2 * 0.24, bays * 8); g.strokeStyle = gv(220); g.lineWidth = 8; g.strokeRect(4, 4, W - 8, H2 - 8); }, { depth: 0.04 });
   fr.position.set(0, fl + H + 0.02, z + hd + 0.11); S.add(fr);
-  khung({ z, fl, hw, hd, H, roofH, bays });
+  khung({ z, fl, hw, hd, H, roofH, bays, xs });
   const top = roof(0, z, fl + H + 0.45, hw - 0.3, hw + 1.35, hd + 1.35, roofH, 0.75);
   dragon(-hw + 0.6, top + 0.3, z, 1, hw - 1.3); dragon(hw - 0.6, top + 0.3, z, -1, hw - 1.3); moon(0, top + 0.95, z);
   return fl;
 }
-const HALLS = [{ z: 1.6, floor: 0.6, hw: 9.2, hd: 4.2, H: 2.8, roofH: 2.7, bays: 5, open: true, mo: [1, 2, 3] }, { z: -8.2, floor: 1.15, hw: 7.8, hd: 2.8, H: 2.95, roofH: 2.4, bays: 5, open: true, mo: [1, 2, 3] }, { z: -17, floor: 1.7, hw: 6.4, hd: 3, H: 3.15, roofH: 2.6, bays: 3, mo: [0, 1, 2] }];
+const HALLS = [{ z: 1.6, floor: 0.6, hw: 9.2, hd: 4.2, H: 2.8, roofH: 2.7, bays: 5, open: true, mo: [1, 2, 3], xs: [-9.2, -5.95, -2.7, 2.7, 5.95, 9.2] }, { z: -8.2, floor: 1.15, hw: 7.8, hd: 2.8, H: 2.95, roofH: 2.4, bays: 5, open: true, mo: [1, 2, 3], xs: [-7.8, -5.2, -2.7, 2.7, 5.2, 7.8] }, { z: -17, floor: 1.7, hw: 6.4, hd: 3, H: 3.15, roofH: 2.6, bays: 3, mo: [0, 1, 2], xs: [-6.4, -3, 3, 6.4] }];
 for (const h of HALLS) hall(h);
 // bậc thềm giữa (rồng đá) và hai lối bên
 function steps(z, y0, y1, w, x = 0, rongDa = true) {
@@ -386,11 +386,28 @@ function leTick(dt) {
   }
   R.shadowMap.needsUpdate = true;
 }
+// phim giới thiệu toàn bộ nhà thờ, khoảng 29 giây: [giây, mắt, điểm nhìn, lời]
+const PHIM = [[0, [27, 24, 52], [0, 1.5, 6], "Toàn cảnh nhà thờ họ Tống"], [4, [6, 7, 48], [0, 1.5, 32], "Hồ bán nguyệt trước cổng"], [8, [0, 3.2, 37], [0, 3.6, 29], "Cổng: Quận Quốc công phủ"],
+  [11.5, [0, 3, 27], [0, 1.6, 14], "Sân, lư hương, bình phong"], [15, [3.6, 3.6, 15], [0, 1.6, 6], "Tiền đường"], [18.5, [0, 2.9, 4.4], [0, 1.7, -3], "Gian giữa tiền đường"],
+  [22, [0, 3.2, -4.2], [0, 2.1, -10], "Trung đường"], [25.5, [0, 3.7, -13.8], [0, 2.8, -19], "Hậu cung"], [29, [0, 3.6, -15], [0, 2.9, -19], "Hậu cung"]];
+let phim = null;
+const loiPhim = document.querySelector("#tip small"), loiCu = loiPhim ? loiPhim.textContent : "";
+const duong = [1, 2].map((k) => new T.CatmullRomCurve3(PHIM.map((m) => new T.Vector3(...m[k])), false, "centripetal"));
+function hetPhim() { if (!phim) return; phim = null; first = true; if (loiPhim) loiPhim.textContent = loiCu; }
+addEventListener("pointerdown", (e) => { if (phim && !(e.target.closest && e.target.closest("#gt"))) hetPhim(); }, true);
+function chayPhim(dt) {
+  const t = phim.t = (performance.now() - (phim.t0 ||= performance.now())) / 1000; if (t >= 29) { hetPhim(); stop = "toancanh"; yaw = pitch = 0; return; }
+  let i = 0; while (i < PHIM.length - 2 && t >= PHIM[i + 1][0]) i++;
+  const u = (i + (t - PHIM[i][0]) / (PHIM[i + 1][0] - PHIM[i][0])) / (PHIM.length - 1);
+  eye.copy(duong[0].getPoint(u)); aim.copy(duong[1].getPoint(u)); C.position.copy(eye); C.lookAt(aim);
+  if (loiPhim && loiPhim.textContent !== PHIM[i][3]) loiPhim.textContent = PHIM[i][3];
+}
 let last = performance.now();
 function frame(ms) {
   const dt = Math.min(0.05, (ms - last) / 1000); last = ms; const now = ms / 1000;
   target(); const k = first ? 1 : 1 - Math.pow(0.12, dt); first = false; eye.lerp(e2, k); aim.lerp(a2, k);
-  if (!walk.on) { const off = eye.clone().sub(aim), r = off.length(), th = Math.atan2(off.x, off.z) - yaw, ph = Math.max(0.02, Math.min(1.4, Math.asin(off.y / r) + pitch));
+  if (phim && !walk.on) chayPhim(dt);
+  else if (!walk.on) { const off = eye.clone().sub(aim), r = off.length(), th = Math.atan2(off.x, off.z) - yaw, ph = Math.max(0.02, Math.min(1.4, Math.asin(off.y / r) + pitch));
   C.position.set(aim.x + r * Math.cos(ph) * Math.sin(th), aim.y + r * Math.sin(ph), aim.z + r * Math.cos(ph) * Math.cos(th)); C.lookAt(aim); }
   if (walk.on) walk.tick(dt);
   walk.canh(dt, !walk.on);
@@ -404,7 +421,7 @@ new FontFace("Tho", "url(" + HAN + ")").load().then((f) => document.fonts.add(f)
   mon.forEach((g) => { gop(g, new Set()); g.traverse((o) => o.isMesh && giu.add(o)); });
   gop(S, giu); R.shadowMap.needsUpdate = true; TT = tuongTac({ S, C, R, box, sun, hemi, skyMat, smokeT, sunDir }); window.NhaTho.ready = true; requestAnimationFrame(frame);
 });
-window.NhaTho = { view(v, jump) { if (!STOPS[v]) return; if (walk.on) { walk.set(false); first = true; } stop = v; yaw = pitch = 0; if (jump) first = true; if (TT) TT.stop(v); },
+window.NhaTho = { gioiThieu() { if (walk.on) return; phim = { t: 0 }; }, view(v, jump) { hetPhim(); if (!STOPS[v]) return; if (walk.on) { walk.set(false); first = true; } stop = v; yaw = pitch = 0; if (jump) first = true; if (TT) TT.stop(v); },
   mode(m) { if (TT) TT.mode(m); R.shadowMap.needsUpdate = true; },
   muc: MUC,
   dang(dien, mon, bat) { const d = NT && NT.dang[dien]; if (!d || !d[mon]) return; const g = d[mon]; if (!!g.userData.bat === !!bat) return; g.userData.bat = !!bat;

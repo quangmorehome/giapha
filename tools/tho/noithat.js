@@ -48,10 +48,12 @@ export function noiThat({ S, mesh, bx, cyl, lathe, ball, tube, rb, inst, wood, l
 
   const L = lapLe({ S, mesh, bx, cyl, lathe, ball, tube, rb, wood, lacq, gold, bronze, brass, M, altar, batHuong, den, hoanh, grp });
 
+  function donHuong(y, z) { mesh(lathe([[0, 0], [0.2, 0], [0.12, 0.07], [0.08, 0.4], [0.13, 0.62], [0.25, 0.68], [0.25, 0.71], [0, 0.71]], 32), wood, 0, y, z); batHuong(0, y + 0.7, z, 0.8); }
+  donHuong(0.67, 1.25); donHuong(1.22, -6.92); donHuong(1.77, -17.07);
   const dang = {}; // lễ vật dâng theo từng điện
   /* ----- tiền đường ----- */
   { const y = 0.67;
-    altar(0, y, -0.6, 2.7, 0.85, 1.05); batHuong(0, y + 1.1, -0.45, 0.9); dinh(0, y + 1.1, -0.8, 0.55); for (const s of [-1, 1]) { den(s * 0.82, y + 1.1, -0.6, 0.8); hac(s * 1.85, y, -0.5, 1.25, -s); }
+    altar(0, y, -0.6, 2.7, 0.85, 1.05); batHuong(0, y + 1.1, -0.45, 0.9); dinh(0, y + 1.1, -0.8, 0.55); for (const s of [-1, 1]) { den(s * 0.82, y + 1.1, -0.6, 0.8); hac(s * 2.15, y, -0.5, 1.25, -s); }
     L.ruou(0.04, y + 1.1, -0.24, 0.8); L.trauCau(-0.3, y + 1.1, -0.72, 0.9);
     for (const e of [-1, 1]) L.denNhat(e * 1.18, y + 1.1, -0.45, 0.85);
     L.banLe(0, y, 0.62); dang.tien = L.mamDang(0, y + 0.77, 0.62, 1, "xoi");
@@ -143,8 +145,8 @@ export function noiThat({ S, mesh, bx, cyl, lathe, ball, tube, rb, inst, wood, l
     for (const x of [-3.05, 3.05]) { bx(0.9, 0.12, 0.6, wood, x, y + 0.9, -19.0); bx(0.8, 0.9, 0.5, lacq, x, y + 0.45, -19.0); bx(0.62, 0.34, 0.4, wood, x, y + 1.13, -19.0); ring(0.08, 0.012, gold, x, y + 1.13, -18.79, S, false); } // hòm gia phả
     // ván bưng gỗ sau bàn thờ
     bx(7.4, 3.1, 0.06, M({ map: wood.map, color: 0x8a6a58, roughness: 0.6 }), 0, y + 1.55, -19.63);
-    // tượng đồng tiên tổ hai bên bàn thờ chính, ban tả chiêu, hữu mục với bài vị
-    for (const s of [-1, 1]) { const x = s * 1.85; bx(0.66, 0.85, 0.52, lacq, x, y + 0.425, -18.8); bx(0.72, 0.06, 0.58, gold, x, y + 0.88, -18.8); L.tuong(x, y + 0.91, -18.8, 1.0, "quan");
+    // ban tả chiêu, hữu mục với bài vị
+    for (const s of [-1, 1]) { 
       const bx0 = s * 4.6; altar(bx0, y, -19.0, 1.75, 0.8, 1.0); const top = y + 1.05; for (let i = -1; i <= 1; i++) L.baiVi(bx0 + i * 0.46, top, -19.22 + Math.abs(i) * 0.04, "先祖神位", i ? 0.82 : 0.98);
       hoanh(s < 0 ? "左昭" : "右穆", bx0, y + 2.35, -19.55, 0.95, 0.4); batHuong(bx0, top, -18.9, 0.55); for (const e of [-1, 1]) den(bx0 + e * 0.74, top, -19.1, 0.6); L.mamQua(bx0 - 0.5, top, -18.85, 0.7); L.loHoa(bx0 + 0.52, top, -18.9, 0.7, true); L.ruou(bx0 + 0.03, top, -18.68, 0.65); }
     for (const s of [-1, 1]) { L.denDung(s * 1.28, y, -18.55, 1); L.denDung(s * 4.6 + s * 1.1, y, -18.8, 0.95); }

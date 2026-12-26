@@ -9,11 +9,14 @@ export function floorAt(x, z) {
   if (ax <= 9.9 && z >= -3.1 && z <= 6.5) return 0.67;
   if (ax <= 8.5 && z >= -11.6 && z <= -4.7) return 1.22;
   if (ax <= 7.1 && z >= -20.7 && z <= -13.3) return 1.77;
-  if (z > 6.5 && z < 8.1) return loi(1.5, 3.68, 1.1) ? (0.67 * (8.1 - z)) / 1.6 : 0;
-  if (ax > 6.2 && ax <= 7.6 && z > -4.7 && z < -3.1) return (0.67 * (7.6 - ax)) / 1.4; // bậc từ hông nhà lên sân trong
-  if (ax > 6.2 && ax <= 8.4 && z > -13.3 && z < -11.6) return (1.22 * (8.4 - ax)) / 2.2;
-  if (ax <= 6.2 && z > -4.7 && z < -3.1) return loi(1.3, 3.5, 1.0) ? 0.67 + 0.55 * clamp((-3.3 - z) / 1.4, 0, 1) : 0.67;
-  if (ax <= 6.2 && z > -13.3 && z < -11.6) return loi(1.3, 3.5, 1.0) ? 1.22 + 0.55 * clamp((-11.7 - z) / 1.6, 0, 1) : 1.22;
+  // mỗi bậc một độ cao đúng như khối đá
+  const bac = (z0, cao, thap, n) => { const j = Math.floor((z - z0) / 0.32); return j < n ? cao - ((cao - thap) / n) * Math.max(0, j) : thap; };
+  const hong = (L, h) => { const n = Math.ceil(h / 0.14), i = Math.floor(((ax - 6.2) / L) * n); return i < n ? (h * (n - i)) / n : 0; };
+  if (z > 6.5 && z < 8.11) return loi(1.5, 3.68, 1.1) ? bac(6.51, 0.67, 0, 5) : 0;
+  if (ax > 6.2 && ax <= 7.6 && z > -4.7 && z < -3.1) return hong(1.4, 0.67);
+  if (ax > 6.2 && ax <= 8.4 && z > -13.3 && z < -11.6) return hong(2.2, 1.22);
+  if (ax <= 6.2 && z > -4.7 && z < -3.1) return loi(1.3, 3.5, 1.0) ? bac(-4.7, 1.22, 0.67, 4) : 0.67;
+  if (ax <= 6.2 && z > -13.3 && z < -11.6) return loi(1.3, 3.5, 1.0) ? bac(-13.3, 1.77, 1.22, 4) : 1.22;
   return 0;
 }
 
@@ -29,10 +32,10 @@ const rect = (x0, x1, z0, z1) => rects.push([x0, x1, z0, z1]);
 const at = (x, z, w, d) => rect(x - w / 2, x + w / 2, z - d / 2, z + d / 2);
 const dot = (x, z, r) => circles.push([x, z, r]);
 // ba toà nhà: cột, cửa đóng, tường
-for (const h of [{ z: 1.6, hw: 9.2, hd: 4.2, bays: 5, mo: [1, 2, 3] }, { z: -8.2, hw: 7.8, hd: 2.8, bays: 5, mo: [1, 2, 3] }, { z: -17, hw: 6.4, hd: 3, bays: 3, mo: [0, 1, 2], kin: true }]) {
-  const bw = (h.hw * 2) / h.bays, dz = h.z + h.hd - 1.1;
-  for (let i = 0; i <= h.bays; i++) for (const zz of [h.z + h.hd, dz, h.z - h.hd, ...(h.hd > 3 ? [h.z - 0.2] : [])]) dot(-h.hw + i * bw, zz, 0.22);
-  for (let i = 0; i < h.bays; i++) if (!h.mo.includes(i)) { rect(-h.hw + i * bw, -h.hw + (i + 1) * bw, dz - 0.08, dz + 0.08); tuong.push(rects[rects.length - 1]); }
+for (const h of [{ z: 1.6, hw: 9.2, hd: 4.2, bays: 5, mo: [1, 2, 3], xs: [-9.2, -5.95, -2.7, 2.7, 5.95, 9.2] }, { z: -8.2, hw: 7.8, hd: 2.8, bays: 5, mo: [1, 2, 3], xs: [-7.8, -5.2, -2.7, 2.7, 5.2, 7.8] }, { z: -17, hw: 6.4, hd: 3, bays: 3, mo: [0, 1, 2], xs: [-6.4, -3, 3, 6.4], kin: true }]) {
+  const dz = h.z + h.hd - 1.1;
+  for (let i = 0; i <= h.bays; i++) for (const zz of [h.z + h.hd, dz, h.z - h.hd, ...(h.hd > 3 ? [h.z - 0.2] : [])]) dot(h.xs[i], zz, 0.22);
+  for (let i = 0; i < h.bays; i++) if (!h.mo.includes(i)) { rect(h.xs[i], h.xs[i + 1], dz - 0.08, dz + 0.08); tuong.push(rects[rects.length - 1]); }
   for (const s of [-1, 1]) { at(s * (h.hw + 0.48), h.z, 0.34, h.hd * 2 + 0.5); tuong.push(rects[rects.length - 1]); }
   if (h.kin) { rect(-h.hw - 0.6, h.hw + 0.6, h.z - h.hd - 0.65, h.z - h.hd - 0.3); tuong.push(rects[rects.length - 1]); }
 }
@@ -46,10 +49,13 @@ dot(0, 11.2, 1.3); at(0, 16.6, 4.4, 0.9); dot(-9.2, 13.5, 1.0); dot(9.6, 9.5, 1.
 for (const s of [-1, 1]) { dot(s * 5, 9, 0.35); dot(s * 5, 14.2, 0.35); for (const x of [5.6, 7.4, 9.2]) dot(s * x, 7.6, 0.42); dot(s * 11.3, 7, 0.25); dot(s * 10.6, 12, 0.25); dot(s * 11.6, 17.5, 0.25); }
 dot(-8.2, 17.2, 1.35); dot(8.4, 18.2, 1.35); at(-7.4, 12, 2.2, 1.2); at(7.2, 12.4, 2.2, 1.2);
 // đồ trong nhà
-at(0, -0.6, 2.8, 0.9); at(0, 0.62, 2.35, 0.75); at(0, -7.55, 2.35, 0.75);
-for (const s of [-1, 1]) { dot(s * 1.85, -0.5, 0.4); dot(s * 2.15, -2.15, 0.2); dot(s * 2.65, -2.15, 0.2); dot(s * 6.7, -1.45, 0.75); dot(s * 4.95, -1.8, 0.65); at(s * 8.72, 1.7, 0.4, 3.6); at(s * 7.2, 3.0, 2.3, 1.7); at(s * 7.2, 0.15, 2.0, 1.1); at(s * 6.2, -9.25, 2.0, 1.1); dot(s * 5.06, -9.03, 0.2); dot(s * 7.34, -9.03, 0.2); dot(s * 6.06, 0.42, 0.2); dot(s * 8.34, 0.42, 0.2); dot(s * 1.28, -18.55, 0.2); dot(s * 5.7, -18.8, 0.2); at(s * 1.85, -18.8, 0.7, 0.55); at(s * 4.6, -19.05, 1.8, 0.9); dot(s * 1.85, -8.8, 0.45); at(s * 3.05, -19.0, 0.95, 0.65); }
-at(0, -9.05, 3.6, 1.35); at(0, -19.05, 2.3, 1.5); at(0, -17.7, 2.35, 0.75);
+at(0, -0.6, 2.8, 0.9); at(0, 0.62, 2.95, 0.75); at(0, -7.55, 2.95, 0.75);
+for (const s of [-1, 1]) { dot(s * 2.15, -0.5, 0.4); dot(s * 2.15, -2.15, 0.2); dot(s * 2.65, -2.15, 0.2); dot(s * 6.7, -1.45, 0.75); dot(s * 4.95, -1.8, 0.65); at(s * 8.72, 1.7, 0.4, 3.6); at(s * 7.2, 3.0, 2.3, 1.7); at(s * 7.2, 0.15, 2.0, 1.1); at(s * 6.2, -9.25, 2.0, 1.1); dot(s * 5.06, -9.03, 0.2); dot(s * 7.34, -9.03, 0.2); dot(s * 6.06, 0.42, 0.2); dot(s * 8.34, 0.42, 0.2); dot(s * 1.28, -18.55, 0.2); dot(s * 5.7, -18.8, 0.2); at(s * 4.6, -19.05, 1.8, 0.9); dot(s * 1.85, -8.8, 0.45); at(s * 3.05, -19.0, 0.95, 0.65); }
+at(0, -9.05, 3.6, 1.35); at(0, -19.05, 2.3, 1.5); at(0, -17.7, 2.95, 0.75);
 
+for (const z of [1.25, -6.92, -17.07]) dot(0, z, 0.24); // đôn lư hương
+// rồng đá hai bên bậc thềm: không đi xuyên qua
+for (const [z0, x, d] of [[6.68, 1.78, 1.7], [-4.53, 1.58, 1.0], [-13.13, 1.58, 1.0]]) for (const s of [-1, 1]) rect(s * x - 0.2, s * x + 0.2, z0 - 0.55, z0 + d);
 const vach = (x, z) => x < -12.8 || x > 12.8 || z < -23.2 || tuong.some(([a, b, c, d]) => x > a - 0.15 && x < b + 0.15 && z > c - 0.15 && z < d + 0.15);
 export function blocked(x, z) {
   if (x < -12.6 || x > 12.6 || z < -23 || z > 43) return true;
@@ -117,25 +123,27 @@ export function diBo({ C, box, S, onHuong, onCa }) {
   function ngoiVao(c) { ngoi = { c, truoc: [p.x, p.z] }; p.x = c.x; p.z = c.z; mat = c.mat; nguoi.rotation.y = mat; nguoi.userData.ngoi({ kieu: c.kieu, cao: c.cao }); }
   function choCa() {
     let x, z; if (p.z < AO_Z) { x = clamp(p.x, -5.5, 5.5); z = AO_Z + 1.3; } else { const a = Math.atan2(p.z - AO_Z, p.x), r = AO_R - 1.4; x = Math.cos(a) * r; z = Math.max(AO_Z + 1, AO_Z + Math.sin(a) * r); }
+    // ném gần mép ao phía người đứng
+    { const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz) || 1, k = Math.min(d, 2.1) / d; x = p.x + dx * k; z = Math.max(AO_Z + 0.5, p.z + dz * k); }
     mat = Math.atan2(x - p.x, z - p.z); nguoi.userData.lam("rac");
-    // mỗi lần vẩy tay thì thức ăn rơi xuống
-    for (const t of [1.1, 2.3, 3.5]) hen(t, () => { if (onCa) onCa(nguoi.position.clone().add({ x: Math.sin(mat) * 0.45, y: nguoi.userData.cao * 0.62, z: Math.cos(mat) * 0.45 }), x + (Math.random() - 0.5), z + (Math.random() - 0.5)); });
-    hen(4.8, () => {});
+    // mỗi lần vẩy tay chỉ vài viên rời khỏi bàn tay
+    for (const t of [1.45, 3.05, 4.65]) hen(t, () => { if (onCa) onCa(nguoi.userData.tayPhai(), x + (Math.random() - 0.5) * 0.3, z + (Math.random() - 0.5) * 0.3); });
+    hen(5.9, () => {});
   }
-  function lamCuChi(ten) { const d = ten === "huong" && ganLu(); mat = d ? Math.atan2(CAM[d][0] - p.x, CAM[d][1] - 1 - p.z) : Math.atan2(-Math.sin(yaw), -Math.cos(yaw)); nguoi.userData.lam(ten); cho = ten === "huong" ? 8 : 0; }
+  function lamCuChi(ten) { const d = ten === "huong" && ganLu(); mat = d ? Math.atan2(-p.x, CAM[d][2] - p.z) : Math.atan2(-Math.sin(yaw), -Math.cos(yaw)); nguoi.userData.lam(ten); cho = ten === "huong" ? 8 : 0; }
   /* ----- tự đi một vòng quanh nhà thờ, làm đủ các việc ----- */
-  let vong = null;
+  let vong = null, dangDi = false, nhanh = 1;
   const nutVong = () => document.querySelector('#nvl [data-l="tour"]');
   function batVong() {
     huy(); dungDay(); p.x = 0; p.z = 31.6; y = floorAt(p.x, p.z); yaw = pitch = 0; mat = Math.PI; moi = true;
-    const den = (x, z) => () => diToi(chinh, x, z, () => {}), lam = (ten) => () => lamCuChi(ten);
+    const den = (x, z) => () => { dangDi = true; diToi(chinh, x, z, () => (dangDi = false)); }, lam = (ten) => () => hen(0.6, () => lamCuChi(ten));
     vong = [
       () => choCa(),
       den(0, 27), den(2.8, 19), den(2.8, 14.2), den(0, 13), lam("huong"),
       den(3.6, 12.5), den(3.6, 6.5), den(3.6, 3.2), den(0, 2.6), lam("huong"),
-      den(3.6, 3), den(3.6, -3.35), den(0, -3.35), den(0, -6.6), lam("huong"),
-      den(0, -3.35), den(3.6, -3.35), den(3.6, -11.75), den(3.5, -15.5), den(0, -15.8), lam("huong"),
-      den(-3.5, -15.5), den(-3.5, -11.75), den(-10.5, -11.75), den(-10.5, -3.35), den(-12, 1), den(-12, 6), den(-10.5, 6.6), den(-10.5, 8.8), den(-11.4, 10.2), den(-11.4, 14),
+      den(3.6, 3), den(3.6, -3.18), den(0, -3.18), den(0, -5.6), lam("huong"),
+      den(0, -3.18), den(3.6, -3.18), den(3.6, -11.75), den(3.9, -15.8), den(0, -16), lam("huong"),
+      den(-3.9, -15.8), den(-3.9, -11.75), den(-10.5, -11.75), den(-10.5, -3.18), den(-12, 1), den(-12, 6), den(-10.5, 6.6), den(-10.5, 8.8), den(-11.4, 10.2), den(-11.4, 14),
       () => { const c = GHE.find((g) => g.kieu === "tra" && g.x < 0 && g.z > 10); diToi(chinh, c.x + 1, c.z, () => hen(0.4, () => { ngoiVao(c); hen(11, dungDay); hen(12, () => {}); })); },
       den(-10.3, 19), den(-3, 19), den(0, 27), den(0, 31.6), lam("chap"), () => hen(3, () => {}),
     ];
@@ -144,9 +152,9 @@ export function diBo({ C, box, S, onHuong, onCa }) {
   function tatVong() { vong = null; const n = nutVong(); if (n) n.textContent = "▶ Tự đi một vòng"; }
   function chayVong(dt) {
     if (!vong) return;
-    if (!buoc && !viec.length && !phu && cho <= 0) { const v = vong.shift(); if (!v) { tatVong(); nguoi.userData.lam(null); return; } v(); }
+    if (!buoc && !viec.length && !phu && cho <= 0) { const v = vong.shift(); dangDi = false; if (!v) { tatVong(); nguoi.userData.lam(null); return; } v(); }
     // máy quay chỉ xoay theo khi đang đi; lúc làm động tác thì giữ nguyên góc nhìn
-    if (buoc && !phu) { let q = mat + Math.PI - yaw; q = Math.atan2(Math.sin(q), Math.cos(q)); yaw += q * Math.min(1, dt * 1.6); }
+    if (buoc && dangDi) { let q = mat + Math.PI - yaw; q = Math.atan2(Math.sin(q), Math.cos(q)); yaw += q * Math.min(1, dt * 1.6); }
   }
   /* ----- cảnh sinh hoạt khi ngắm toàn cảnh: trẻ nô đùa, người lớn uống trà ----- */
   let dan = null, tg = 0;
@@ -171,19 +179,22 @@ export function diBo({ C, box, S, onHuong, onCa }) {
   /* ----- việc hẹn giờ và dâng, cắm hương ----- */
   let viec = [], phu = null, buoc = null;
   const hen = (t, f) => viec.push({ t, f });
-  function huy() { tatVong(); chinh.toc = 0; viec = []; buoc = null; cho = 0; if (phu) { phu.n.visible = false; phu = null; } if (nguoi) nguoi.userData.lam(null); }
-  // chỗ cắm: đứng trước lư, bát hương của ban đang đứng
-  const CAM = { tien: [0, 1.3], trung: [0, -6.9], hau: [0, -17.1], san: [0, 12.85] };
+  function huy() { if (lui) { p.x = lui[0]; p.z = lui[1]; lui = null; } chinh.tuDo = false; tatVong(); chinh.toc = 0; viec = []; buoc = null; cho = 0; if (phu) { phu.n.visible = false; phu = null; } if (nguoi) nguoi.userData.lam(null); }
+  // chỗ cắm: [chỗ đứng z, độ cao miệng bát hương, z bát hương]
+  const CAM = { tien: [1.8, 1.6, 1.29], trung: [-6.37, 2.15, -6.88], hau: [-16.52, 2.7, -17.03], san: [12.35, 1.86, 11.85] };
+  let lui = null; // chỗ lùi ra sau khi cắm (lúc cắm đứng sát bệ)
   const ganLu = () => ganBan() || (Math.abs(p.x) < 2.2 && p.z > 12.4 && p.z < 15 ? "san" : null);
   // đi tới điểm (x, z) rồi làm tiếp; vướng thì dừng tại chỗ
   function diToi(a, x, z, xong) { let ket = 0; buoc = (dt) => {
     const dx = x - a.vt.x, dz = z - a.vt.z, d = Math.hypot(dx, dz), s = Math.min(d, 1.1 * dt), x0 = a.vt.x, z0 = a.vt.z;
-    if (d > 0.06) { if (a.tuDo) { a.vt.x += (dx / d) * s; a.vt.z += (dz / d) * s; } else step(a.vt, (dx / d) * s, (dz / d) * s); a.huong(Math.atan2(dx, dz)); }
+    a.huongDi = d; if (d > 0.06) { if (a.tuDo) { a.vt.x += (dx / d) * s; a.vt.z += (dz / d) * s; } else step(a.vt, (dx / d) * s, (dz / d) * s); a.huong(Math.atan2(dx, dz)); }
     const di = Math.hypot(a.vt.x - x0, a.vt.z - z0); a.toc = dt > 0 ? di / dt : 0; ket = di < s * 0.3 ? ket + dt : 0;
     if (d <= 0.06 || ket > 0.25) { a.toc = 0; buoc = null; xong(); } }; }
   const chinh = { vt: p, toc: 0, huong: (g) => (mat = g) };
-  function camHuong(a, n, d, xong) { const [lx, lz] = CAM[d]; n.userData.lam("dua");
-    diToi(a, clamp(a.vt.x, lx - 0.3, lx + 0.3), lz, () => { a.huong(Math.PI); hen(0.45, () => { n.userData.lam("cam"); hen(1.4, () => onHuong && onHuong(d)); hen(2.6, xong || (() => {})); }); }); }
+  function camHuong(a, n, d, xong) { const [sz, ly, lz] = CAM[d], tuDo = a.tuDo; n.userData.lam("dua");
+    diToi(a, 0, sz + 0.45, () => { a.tuDo = true; if (a === chinh) lui = [0, sz + 0.45];
+      diToi(a, 0, sz, () => { a.huong(Math.PI); hen(0.6, () => { n.userData.dich = { x: 0, y: ly, z: lz }; n.userData.lam("cam"); hen(1.45, () => onHuong && onHuong(d));
+        hen(2.7, () => diToi(a, 0, sz + 0.45, () => { a.tuDo = tuDo; if (a === chinh) lui = null; a.huong(Math.PI); if (xong) xong(); })); }); }); }); }
   function sauVai() { const d = ganLu(); if (!d) return nguoi.userData.lam(null);
     if (loai !== "be" && loai !== "gai") return camHuong(chinh, nguoi, d);
     // trẻ con: người lớn tới đón hương sau khi vái rồi cắm hộ
@@ -204,7 +215,7 @@ export function diBo({ C, box, S, onHuong, onCa }) {
     get on() { return on; },
     get loai() { return loai; },
     chon, canh,
-    lam(ten) { if (!on || !nguoi) return; if (ten === "tour") return vong ? (huy(), dungDay()) : batVong(); huy(); dungDay(); lamCuChi(ten); },
+    lam(ten) { if (!on || !nguoi) return; if (ten === "speed") { nhanh = nhanh === 1 ? 1.5 : nhanh === 1.5 ? 2 : 1; const n = document.querySelector('#nvl [data-l="speed"]'); if (n) n.textContent = "Tốc độ ×" + String(nhanh).replace(".", ","); return; } if (ten === "tour") return vong ? (huy(), dungDay()) : batVong(); huy(); dungDay(); lamCuChi(ten); },
     pos: p,
     set(v, stop) {
       huy(); if (!v) dungDay(); ganGi = null; if (nutGan) nutGan.hidden = true;
@@ -219,19 +230,19 @@ export function diBo({ C, box, S, onHuong, onCa }) {
       const r = jx + (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
       yaw += ((keys.ArrowLeft ? 1 : 0) - (keys.ArrowRight ? 1 : 0)) * dt * 1.8;
       // yaw = 0 là nhìn về phía hậu cung (-z); vuốt sang phải thì cảnh chạy theo ngón tay
-      const fx = -Math.sin(yaw), fz = -Math.cos(yaw), sp = 1.8 * dt, x0 = p.x, z0 = p.z;
+      const fx = -Math.sin(yaw), fz = -Math.cos(yaw), sp = 1.8 * dt * nhanh, tdt = vong ? dt * nhanh : dt, x0 = p.x, z0 = p.z;
       if ((f || r) && ngoi) dungDay();
       if ((f || r) && (vong || cho > 0 || buoc || viec.length || phu)) huy();
       if (f || r) step(p, (fx * f - fz * r) * sp, (fz * f + fx * r) * sp);
       const dx = p.x - x0, dz = p.z - z0, toc = dt > 0 ? Math.hypot(dx, dz) / dt : 0;
       if (f || r) mat = Math.atan2(fx * f - fz * r, fz * f + fx * r);
-      chayViec(dt); chayVong(dt);
-      y += (floorAt(p.x, p.z) - y) * Math.min(1, dt * 10);
+      chayViec(tdt); chayVong(tdt);
+      y += (floorAt(p.x, p.z) - y) * Math.min(1, tdt * 18);
       nguoi.position.set(p.x, y, p.z);
       let q = mat - nguoi.rotation.y; q = Math.atan2(Math.sin(q), Math.cos(q)); nguoi.rotation.y += q * Math.min(1, dt * 12);
-      nguoi.userData.tick(dt, ngoi ? 0 : toc || chinh.toc);
+      nguoi.userData.tick(tdt, ngoi ? 0 : toc || chinh.toc);
       const g = timGan(); if (nutGan && (g && g.chu) !== (ganGi && ganGi.chu)) { nutGan.hidden = !g; if (g) nutGan.textContent = g.chu; } ganGi = g;
-      if (cho > 0 && (cho -= dt) <= 0) sauVai();
+      if (cho > 0 && (cho -= tdt) <= 0) sauVai();
       // máy quay đi sau lưng, gặp tường thì xích lại gần
       const cao = nguoi.userData.cao, ty = y + (ngoi ? ngoi.c.cao + cao * 0.3 : cao * 0.86), goc = clamp(0.3 + pitch, -0.1, 0.95), xa = ngoi ? 2.5 : 3.3;
       let d = xa * Math.cos(goc);

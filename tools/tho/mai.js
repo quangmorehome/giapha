@@ -20,7 +20,7 @@ export function makeKhung({ S, mesh, bx, lathe, tube, inst, wood, stone, gold, l
     if (!van) van = relief(1.5, 0.42, (g, W, H) => { g.strokeStyle = gv(220); g.lineWidth = 9; g.strokeRect(5, 5, W - 10, H - 10); lotus(g, W / 2, H / 2, H * 0.34); for (const k of [-1, 1]) vine(g, W / 2 + k * H * 0.5, H / 2, W / 2 + k * W * 0.45, H / 2, H * 0.22, 4); }, { depth: 0.04 });
     return van.clone();
   }
-  function khung({ z, fl, hw, hd, H, roofH, bays }) {
+  function khung({ z, fl, hw, hd, H, roofH, bays, xs }) {
     const y0 = fl + H + 0.45, D = hd + 1.35, rh = hw - 0.3, eh = hw + 1.35, bw = (hw * 2) / bays;
     const yR = (a) => y0 + roofH * Math.pow(Math.max(0, 1 - a / D), 1.45);                    // cao độ mái tại khoảng cách a tới nóc
     const aAt = (y) => D * (1 - Math.pow(Math.max(0, Math.min(1, (y - y0) / roofH)), 1 / 1.45));
@@ -39,7 +39,7 @@ export function makeKhung({ S, mesh, bx, lathe, tube, inst, wood, stone, gold, l
     inst(new T.BoxGeometry(0.085, 0.05, 1), lim, rui, false);
     // vì kèo trên từng hàng cột
     for (let i = 0; i <= bays; i++) {
-      const x = Math.max(-hw + 0.12, Math.min(hw - 0.12, -hw + i * bw));
+      const x = Math.max(-hw + 0.12, Math.min(hw - 0.12, xs[i]));
       const tiers = [], top = yR(0) - 0.55;
       for (let y = fl + H + 0.55; y < top - 0.2 && tiers.length < 4; y += 0.43) { const a = Math.min(hd - 0.05, aAt(y + 0.42) - 0.05); if (a < 0.35) break; tiers.push([y, a]); }
       tiers.forEach(([y, a], k) => {

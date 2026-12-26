@@ -351,6 +351,7 @@ export function nhanVat(loai) {
   }
   const ham = (x0, x1, x) => { const t = Math.max(0, Math.min(1, (x - x0) / (x1 - x0))); return t * t * (3 - 2 * t); };
   goc.userData.lam = (ten) => { cu = ten; tc = 0; };
+  goc.userData.tayPhai = () => (M ? M.X("R_Finger2").getWorldPosition(V()) : goc.position.clone().add(V(0, 1, 0)));
   // ngồi: { kieu: "tra" | "nghi", cao: độ cao mặt ghế so với đất } hoặc null để đứng dậy
   goc.userData.ngoi = (n) => { ngoi = n; if (n) { cu = null; gio = 0; } };
   const su = mat(0xf4f1e8, 0.25), lamSu = mat(0x24508c, 0.3), nauTu = mat(0x6b3a26, 0.3), nuocTra = mat(0x8a6a1e, 0.2);
@@ -438,7 +439,7 @@ export function nhanVat(loai) {
     // cử chỉ: chap chắp tay, vai vái, huong dâng hương, dua đưa hai tay, nhan đón hương, cam cắm hương, rac cho cá ăn
     let chap = 0, cui = 0, rac = 0, dich = V(0, -0.02, 0.25);
     if (cu && !ngoiW) { tc += dt;
-      const het = cu === "vai" ? 6.4 : cu === "cam" ? 2.5 : cu === "rac" ? 4.6 : 1e9;
+      const het = cu === "vai" ? 6.4 : cu === "cam" ? 2.5 : cu === "rac" ? 5.7 : 1e9;
       const vao = ham(0, 0.8, tc), ra = 1 - ham(het - 0.8, het, tc);
       if (cu === "chap" || cu === "vai" || cu === "huong") chap = vao * ra;
       if (cu === "huong") { const c_ = ham(0.8, 1.9, tc) * (1 - ham(7.3, 7.9, tc)); dich = V(0, -0.02 + c_ * 0.21, 0.25 + c_ * 0.04); }
@@ -458,6 +459,7 @@ export function nhanVat(loai) {
       const nghieng = xg.clone().premultiply(new T.Quaternion().setFromAxisAngle(ngang, gap * 0.45));
       const nguc = M.X("Spine2").getWorldPosition(V());
       const giua = dichTay.clone().multiplyScalar(tl).applyQuaternion(nghieng).add(nguc);
+      if (cu === "cam" && goc.userData.dich) { const d = goc.userData.dich; giua.lerp(V(d.x, d.y + 0.11, d.z), ham(0.15, 1.1, tc) * (1 - ham(1.7, 2.3, tc))); }
       for (const s of [1, -1]) tayToi(s, V(s * 0.03 * tl, -0.035 * tl, -0.01).applyQuaternion(nghieng).add(giua), tayW, nghieng);
       huong.position.copy(goc.worldToLocal(giua.clone())); huong.position.y += 0.02; huong.position.z += 0.005;
       for (const m of khoiM) { const p = (m.userData.p + gio * 0.28) % 1; m.position.set(Math.sin(p * 9 + m.userData.p * 20) * 0.018 * p, 0.31 + p * 0.32, Math.cos(p * 7) * 0.012 * p); m.scale.setScalar(0.5 + p * 1.8); m.material.opacity = (1 - p) * 0.28; }
@@ -468,9 +470,11 @@ export function nhanVat(loai) {
       const diem = (x, y, z) => nguc.clone().addScaledVector(ngang, x * tl).addScaledVector(tr, z * tl).add(V(0, y * tl, 0));
       tayDat(1, diem(0.12, -0.24, 0.24), racW, xg); ngua(1, V(-0.6, 0, 0.8).applyQuaternion(xg), V(0, 1, 0), racW);
       const ch = giuaTay("L"); ch.y += 0.032; bat.position.copy(goc.worldToLocal(ch));
-      const p = Math.max(0, tc - 0.5) % 1.2 / 1.2, v = ham(0.35, 0.58, p) * (1 - ham(0.75, 1, p));
-      tayDat(-1, diem(0.02, -0.2, 0.27).lerp(diem(-0.14, -0.04, 0.5), v), racW, xg);
-      ngua(-1, V(0.25 * (1 - v), -0.3 + v * 0.55, 0.9).applyQuaternion(xg), V(0, v > 0.5 ? 1 : -1, 0.2).applyQuaternion(xg), racW * 0.8);
+      // bốc trong bát (0 → 0,35), đưa ra và thả nhẹ (0,35 → 0,7), thu về
+      const p = (Math.max(0, tc - 0.5) % 1.6) / 1.6, v = ham(0.3, 0.6, p) * (1 - ham(0.78, 1, p));
+      const boc = ch.clone().addScaledVector(ngang, -0.05 * tl).addScaledVector(tr, -0.05 * tl); boc.y += (0.05 + 0.05 * Math.sin(Math.min(1, p / 0.3) * Math.PI)) * tl * (p < 0.3 ? 1 : 0.4);
+      tayDat(-1, boc.lerp(diem(-0.12, -0.14, 0.44), v), racW, xg);
+      ngua(-1, V(0.15, -0.35 + v * 0.3, 0.9).applyQuaternion(xg), V(v > 0.5 ? 0.3 : 0, -1, 0).applyQuaternion(xg), racW * 0.8);
     }
     uonTa(dt, toc);
   };
