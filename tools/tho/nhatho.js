@@ -71,6 +71,8 @@ const gold = M({ color: 0xd9a640, metalness: 1, roughness: 0.32 });
 const bronze = M({ color: 0x6f5230, metalness: 0.9, roughness: 0.45 });
 const lime = M({ map: stoneT, color: 0xd9d2bd, roughness: 0.9 });
 const darkLime = M({ map: stoneT, color: 0x8a7a68, roughness: 0.8 });
+// đá xanh Ninh Bình: chóp trụ, đỉnh đầu tường, đầu cột
+const daXanh = M({ map: stoneT, bumpMap: stoneT, bumpScale: 1.8, color: 0x647374, roughness: 0.62 });
 
 function mesh(geo, mat, x = 0, y = 0, z = 0, p = S) { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; p.add(m); return m; }
 const rb = (w, h, d, r = 0.04) => NHE && Math.min(w, h, d) < 0.16 ? new T.BoxGeometry(w, h, d) : new RoundedBoxGeometry(w, h, d, NHE ? 1 : 2, Math.min(r, w / 2.1, h / 2.1, d / 2.1));
@@ -210,15 +212,24 @@ bx(12.4, 0.67, 1.7, stone, 0, 0.335, -3.95); bx(12.4, 1.22, 1.9, stone, 0, 0.61,
 steps(-4.53, 0.67, 1.22, 2.6); for (const x of [-3.5, 3.5]) steps(-4.53, 0.67, 1.22, 2.0, x, false);
 steps(-13.13, 1.22, 1.77, 2.6); for (const x of [-3.5, 3.5]) steps(-13.13, 1.22, 1.77, 2.0, x, false);
 
+for (const [zc, h, L, d] of [[-3.95, 0.67, 1.4, 1.5], [-12.45, 1.22, 2.2, 1.6]]) { const n = Math.ceil(h / 0.14); for (const s of [-1, 1]) for (let i = 0; i < n; i++) { const t = (h * (n - i)) / n; bx(L / n + 0.01, t, d, stone, s * (6.2 + ((i + 0.5) * L) / n), t / 2, zc); } }
 /* ---------- cổng, tường bao, bình phong ---------- */
-function pillar(x, z, h, w) { bx(w + 0.3, 0.5, w + 0.3, stone, x, 0.25, z); bx(w, h, w, wallM, x, h / 2 + 0.4, z); for (const y of [0.7, h - 0.2, h + 0.4]) bx(w + 0.16, 0.14, w + 0.16, lime, x, y, z); bx(w + 0.06, 0.5, w + 0.06, darkLime, x, h + 0.75, z); bx(w + 0.24, 0.1, w + 0.24, lime, x, h + 1.05, z);
+// bảng gỗ sơn son thiếp vàng đặt trên mái; chữ đọc từ phải sang trái
+function bangMai(text, y, z, w, h) {
+  mesh(rb(w + 0.16, h + 0.16, 0.1), wood, 0, y, z - 0.05);
+  const cs = [...text].reverse(), n = cs.length;
+  const m = relief(w, h, (g, W, H) => { border(g, 0, 0, W, H, H * 0.14); cs.forEach((c, i) => han(g, c, W * 0.07 + ((i + 0.5) * W * 0.86) / n, H / 2, Math.min(H * 0.6, (W * 0.8) / n))); }, { depth: 0.05 });
+  m.position.set(0, y, z + 0.02); S.add(m);
+  for (const s of [-1, 1]) bx(0.14, 0.5, 0.14, wood, s * w * 0.36, y - h / 2 - 0.2, z - 0.1);
+}
+function pillar(x, z, h, w) { bx(w + 0.3, 0.5, w + 0.3, stone, x, 0.25, z); bx(w, h, w, wallM, x, h / 2 + 0.4, z); for (const y of [0.7, h - 0.2, h + 0.4]) bx(w + 0.16, 0.14, w + 0.16, lime, x, y, z); bx(w + 0.06, 0.5, w + 0.06, daXanh, x, h + 0.75, z); bx(w + 0.24, 0.1, w + 0.24, daXanh, x, h + 1.05, z);
   // đỉnh trụ: đế sen và búp sen
-  mesh(lathe([[0, 0], [w * 0.34, 0], [w * 0.22, 0.12], [w * 0.44, 0.26], [w * 0.3, 0.3], [0, 0.3]]), mossStone, x, h + 1.1, z);
-  mesh(lathe([[0, 0], [w * 0.2, 0.02], [w * 0.36, 0.2], [w * 0.3, 0.42], [w * 0.1, 0.62], [0, 0.72]]), lime, x, h + 1.38, z);
-  for (let k = 0; k < 8; k++) { const g = new T.Group(); g.position.set(x, h + 1.4, z); g.rotation.y = k * Math.PI / 4; S.add(g); const l = mesh(new T.ConeGeometry(w * 0.13, 0.42, 4), mossStone, 0, 0.14, w * 0.34, g); l.rotation.x = 0.35; l.scale.z = 0.4; } }
+  mesh(lathe([[0, 0], [w * 0.34, 0], [w * 0.22, 0.12], [w * 0.44, 0.26], [w * 0.3, 0.3], [0, 0.3]]), daXanh, x, h + 1.1, z);
+  mesh(lathe([[0, 0], [w * 0.2, 0.02], [w * 0.36, 0.2], [w * 0.3, 0.42], [w * 0.1, 0.62], [0, 0.72]]), daXanh, x, h + 1.38, z);
+  for (let k = 0; k < 8; k++) { const g = new T.Group(); g.position.set(x, h + 1.4, z); g.rotation.y = k * Math.PI / 4; S.add(g); const l = mesh(new T.ConeGeometry(w * 0.13, 0.42, 4), daXanh, 0, 0.14, w * 0.34, g); l.rotation.x = 0.35; l.scale.z = 0.4; } }
 function couplet(text, x, y, z, w, h) { mesh(rb(w + 0.08, h + 0.08, 0.06), stone, x, y, z - 0.02); const m = relief(w, h, (g, W, H) => { border(g, 0, 0, W, H, W * 0.14); [...text].forEach((c, i) => han(g, c, W / 2, H * 0.09 + (i * H * 0.82) / (text.length - 1), Math.min(W * 0.58, H / text.length * 0.8))); }, { depth: 0.04 }); m.position.set(x, y, z + 0.02); S.add(m); }
 function smallRoof(x, z, y, hw, hd) { roof(x, z, y, hw * 0.6, hw, hd, 0.75, 0.35); }
-function wallSeg(x0, z0, x1, z1) { const L = Math.hypot(x1 - x0, z1 - z0), a = -Math.atan2(z1 - z0, x1 - x0), x = (x0 + x1) / 2, z = (z0 + z1) / 2; bx(L, 1.5, 0.3, wallM, x, 0.75, z).rotation.y = a; bx(L, 0.3, 0.36, brickM, x, 0.15, z).rotation.y = a; bx(L, 0.16, 0.5, darkLime, x, 1.58, z).rotation.y = a; bx(L, 0.1, 0.3, lime, x, 1.71, z).rotation.y = a; const n = Math.floor(L / 3.2); for (let i = 1; i < n; i++) { const t = i / n; bx(0.46, 1.9, 0.46, wallM, x0 + (x1 - x0) * t, 0.95, z0 + (z1 - z0) * t); mesh(lathe([[0, 0], [0.3, 0], [0.34, 0.1], [0.1, 0.3], [0, 0.4]], 16), darkLime, x0 + (x1 - x0) * t, 1.9, z0 + (z1 - z0) * t); } }
+function wallSeg(x0, z0, x1, z1) { const L = Math.hypot(x1 - x0, z1 - z0), a = -Math.atan2(z1 - z0, x1 - x0), x = (x0 + x1) / 2, z = (z0 + z1) / 2; bx(L, 1.5, 0.3, wallM, x, 0.75, z).rotation.y = a; bx(L, 0.3, 0.36, brickM, x, 0.15, z).rotation.y = a; bx(L, 0.16, 0.5, daXanh, x, 1.58, z).rotation.y = a; bx(L, 0.1, 0.3, daXanh, x, 1.71, z).rotation.y = a; const n = Math.floor(L / 3.2); for (let i = 1; i < n; i++) { const t = i / n; bx(0.46, 1.9, 0.46, wallM, x0 + (x1 - x0) * t, 0.95, z0 + (z1 - z0) * t); mesh(lathe([[0, 0], [0.3, 0], [0.34, 0.1], [0.1, 0.3], [0, 0.4]], 16), daXanh, x0 + (x1 - x0) * t, 1.9, z0 + (z1 - z0) * t); } }
 const GZ = 29.5;
 wallSeg(-13, GZ, -5.6, GZ); wallSeg(5.6, GZ, 13, GZ); wallSeg(-13, -23.5, -13, GZ); wallSeg(13, -23.5, 13, GZ); wallSeg(-13, -23.5, 13, -23.5);
 function gate() {
@@ -233,12 +244,14 @@ function gate() {
   const top = roof(0, GZ, 4.85, 1.35, 2.35, 0.95, 1.0, 0.5); moon(0, top + 0.75, GZ);
   const pl = relief(2.8, 0.78, (g, W, H) => { border(g, 0, 0, W, H, H * 0.16); ["堂", "祠", "族", "宋"].forEach((c, i) => han(g, c, W * 0.17 + i * W * 0.22, H / 2, H * 0.52)); }, { depth: 0.05 });
   pl.position.set(0, 4.2, GZ + 0.23); S.add(pl);
+  bangMai("郡國公府", 5.55, GZ + 0.8, 2.4, 0.62);
   couplet("祖德流芳千載盛", 2.25, 2.45, GZ + 0.6, 0.62, 3.1); couplet("兒孫積善萬年榮", -2.25, 2.45, GZ + 0.6, 0.62, 3.1);
 }
+bangMai("宋宗家族", 4.72, 6.75, 3.3, 0.82);
 function screen(z) { // bình phong cuốn thư
   bx(3.8, 0.3, 0.9, stone, 0, 0.15, z); bx(3.4, 0.35, 0.6, brickM, 0, 0.47, z); bx(3.0, 1.55, 0.34, wallM, 0, 1.42, z);
-  for (const s of [-1, 1]) { bx(0.34, 2.0, 0.46, wallM, s * 1.66, 1.64, z); mesh(lathe([[0, 0], [0.24, 0], [0.28, 0.1], [0.08, 0.28], [0, 0.45]], 20), mossStone, s * 1.66, 2.64, z); const curl = new T.Mesh(new T.TorusGeometry(0.34, 0.12, 12, 32), mossStone); curl.position.set(s * 1.98, 0.95, z); curl.castShadow = true; S.add(curl); }
-  bx(3.3, 0.16, 0.5, lime, 0, 2.27, z); smallRoof(0, z, 2.38, 1.7, 0.45);
+  for (const s of [-1, 1]) { bx(0.34, 2.0, 0.46, wallM, s * 1.66, 1.64, z); mesh(lathe([[0, 0], [0.24, 0], [0.28, 0.1], [0.08, 0.28], [0, 0.45]], 20), daXanh, s * 1.66, 2.64, z); }
+  bx(3.3, 0.16, 0.5, daXanh, 0, 2.27, z); smallRoof(0, z, 2.38, 1.7, 0.45);
   for (const s of [1, -1]) { const m = relief(2.7, 1.35, (g, W, H) => { border(g, 0, 0, W, H, H * 0.13); g.strokeStyle = gv(230); g.lineWidth = H * 0.035; g.beginPath(); g.arc(W / 2, H / 2, H * 0.3, 0, 7); g.stroke(); han(g, s > 0 ? "福" : "壽", W / 2, H / 2, H * 0.36); for (const k of [-1, 1]) { lotus(g, W / 2 + k * W * 0.31, H / 2, H * 0.14); vine(g, W / 2 + k * H * 0.36, H * 0.3, W / 2 + k * W * 0.42, H * 0.3, H * 0.07, 3); vine(g, W / 2 + k * H * 0.36, H * 0.7, W / 2 + k * W * 0.42, H * 0.7, H * 0.07, 3); } }, { depth: 0.06 }); m.position.set(0, 1.45, z + s * 0.2); if (s < 0) m.rotation.y = Math.PI; S.add(m); }
 }
 /* ---------- lư hương lớn, bia, lầu hoá vàng, đèn đá ---------- */

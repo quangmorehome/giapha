@@ -26,7 +26,7 @@ export function noiThat({ S, mesh, bx, cyl, lathe, ball, tube, rb, inst, wood, l
   function batHuong(x, y, z, k = 1) {
     const b = batHuongDong({ parent: S, mat: bronze, matNoi: brass }); b.position.set(x, y, z); b.scale.setScalar(k);
     mesh(cyl(0.2 * k, 0.2 * k, 0.02, 32), M({ color: 0x8d8579, roughness: 1 }), x, y + 0.29 * k, z);
-    for (let i = -3; i <= 3; i++) { mesh(cyl(0.006, 0.006, 0.4, 6), lacq, x + i * 0.025 * k, y + 0.46 * k, z - Math.abs(i) * 0.008); mesh(ball(0.011), flame, x + i * 0.025 * k, y + 0.46 * k + 0.2, z - Math.abs(i) * 0.008); }
+    for (let i = -3; i <= 3; i++) { mesh(cyl(0.0028, 0.0028, 0.4, 5), lacq, x + i * 0.025 * k, y + 0.46 * k, z - Math.abs(i) * 0.008); mesh(ball(0.0048), flame, x + i * 0.025 * k, y + 0.46 * k + 0.2, z - Math.abs(i) * 0.008); }
   }
   function den(x, y, z, k = 1) { mesh(lathe([[0, 0], [0.15, 0], [0.12, 0.05], [0.04, 0.14], [0.08, 0.24], [0.03, 0.36], [0.035, 0.52], [0.11, 0.58], [0, 0.57]]), brass, x, y, z).scale.setScalar(k); mesh(cyl(0.045, 0.048, 0.32, 16), lacq, x, y + 0.73 * k, z).scale.setScalar(k); const f = mesh(ball(0.028), flame, x, y + 0.93 * k, z); f.scale.set(k, k * 2, k); }
   function dinh(x, y, z, k = 1) { const g = grp(x, y, z); g.scale.setScalar(k);

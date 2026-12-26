@@ -10,6 +10,8 @@ export function floorAt(x, z) {
   if (ax <= 8.5 && z >= -11.6 && z <= -4.7) return 1.22;
   if (ax <= 7.1 && z >= -20.7 && z <= -13.3) return 1.77;
   if (z > 6.5 && z < 8.1) return loi(1.5, 3.68, 1.1) ? (0.67 * (8.1 - z)) / 1.6 : 0;
+  if (ax > 6.2 && ax <= 7.6 && z > -4.7 && z < -3.1) return (0.67 * (7.6 - ax)) / 1.4; // bậc từ hông nhà lên sân trong
+  if (ax > 6.2 && ax <= 8.4 && z > -13.3 && z < -11.6) return (1.22 * (8.4 - ax)) / 2.2;
   if (ax <= 6.2 && z > -4.7 && z < -3.1) return loi(1.3, 3.5, 1.0) ? 0.67 + 0.55 * clamp((-3.3 - z) / 1.4, 0, 1) : 0.67;
   if (ax <= 6.2 && z > -13.3 && z < -11.6) return loi(1.3, 3.5, 1.0) ? 1.22 + 0.55 * clamp((-11.7 - z) / 1.6, 0, 1) : 1.22;
   return 0;
