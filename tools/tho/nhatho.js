@@ -302,7 +302,17 @@ function frangipani(x, z) {
 }
 frangipani(-10, 10); frangipani(8.6, 15);
 burner(9.6, 9.5);
-const lettered = () => { stele(-9.2, 13.5, Math.PI / 2.4); screen(16.6); gate(); };
+// vách sau ban thờ tiền đường: che gian giữa, hai gian bên làm lối vào trung đường
+function vachTien(z) {
+  const nen = 0.67, giua = (w, h, y, chu, doc) => { const m = relief(w, h, (g, W, H) => { border(g, 0, 0, W, H, Math.min(W, H) * 0.14); const n = chu.length; [...(doc ? chu : [...chu].reverse().join(""))].forEach((c, i) => han(g, c, doc ? W / 2 : W / 2 + (i - (n - 1) / 2) * H * 0.7, doc ? H / 2 + (i - (n - 1) / 2) * H * 0.2 : H / 2, doc ? W * 0.52 : H * 0.5)); }, { depth: 0.05 }); m.position.set(0, y, z + 0.1); S.add(m); return m; };
+  bx(5.15, 3.05, 0.14, lacq, 0, nen + 1.52, z);
+  for (const y of [nen + 0.06, nen + 2.3, nen + 3.02]) bx(5.2, 0.09, 0.19, gold, 0, y, z);
+  for (const x of [-2.55, -1.62, 1.62, 2.55]) bx(0.07, 3.05, 0.19, gold, x, nen + 1.52, z);
+  giua(2.6, 0.6, nen + 2.66, "木本水源"); // hoành phi "Mộc bản thuỷ nguyên": cây có gốc, nước có nguồn
+  for (const [x, chu] of [[2.08, "祖功宗德"], [-2.08, "子孝孫賢"]]) giua(0.62, 2.0, nen + 1.16, chu, true).position.x = x;
+  for (const mat of [1, -1]) { const m = relief(2.9, 1.9, (g, W, H) => { border(g, 0, 0, W, H, H * 0.09); g.strokeStyle = gv(230); g.lineWidth = H * 0.03; g.beginPath(); g.arc(W / 2, H * 0.44, H * 0.27, 0, 7); g.stroke(); han(g, "壽", W / 2, H * 0.44, H * 0.34); for (const k of [-1, 1]) { vine(g, W / 2 + k * H * 0.32, H * 0.3, W / 2 + k * W * 0.42, H * 0.3, H * 0.13, 4); vine(g, W / 2 + k * H * 0.32, H * 0.66, W / 2 + k * W * 0.42, H * 0.66, H * 0.13, 4); lotus(g, W / 2 + k * W * 0.26, H * 0.82, H * 0.11); } }, { depth: 0.05 }); m.position.set(0, nen + 1.2, z + mat * 0.1); if (mat < 0) m.rotation.y = Math.PI; S.add(m); }
+}
+const lettered = () => { stele(-9.2, 13.5, Math.PI / 2.4); screen(16.6); gate(); vachTien(-2.6); };
 inst(new T.PlaneGeometry(0.09, 0.06), leafM, bush);
 // luỹ tre, cây làng phía sau
 const clumps = [];
@@ -387,7 +397,7 @@ function leTick(dt) {
 // phim giới thiệu toàn bộ nhà thờ, khoảng 29 giây: [giây, mắt, điểm nhìn, lời]
 const PHIM = [[0, [27, 24, 52], [0, 1.5, 6], "Toàn cảnh nhà thờ họ Tống"], [4, [6, 7, 48], [0, 1.5, 32], "Hồ bán nguyệt trước cổng"], [8, [0, 3.2, 37], [0, 3.6, 29], "Cổng: Quận Quốc công phủ"],
   [11.5, [0, 3, 27], [0, 1.6, 14], "Sân, lư hương, bình phong"], [15, [3.6, 3.6, 15], [0, 1.6, 6], "Tiền đường"], [18.5, [0, 2.9, 4.4], [0, 1.7, -3], "Gian giữa tiền đường"],
-  [22, [0, 3.2, -4.2], [0, 2.1, -10], "Trung đường"], [25.5, [0, 3.7, -13.8], [0, 2.8, -19], "Hậu cung"], [29, [0, 3.6, -15], [0, 2.9, -19], "Hậu cung"]];
+  [20.3, [4.1, 3.0, -1.4], [1.2, 1.9, -6.5], "Lối bên vào trung đường"], [22, [2.4, 3.2, -4.4], [0, 2.1, -10], "Trung đường"], [25.5, [0, 3.7, -13.8], [0, 2.8, -19], "Hậu cung"], [29, [0, 3.6, -15], [0, 2.9, -19], "Hậu cung"]];
 let phim = null;
 const loiPhim = document.querySelector("#tip small"), loiCu = loiPhim ? loiPhim.textContent : "";
 const duong = [1, 2].map((k) => new T.CatmullRomCurve3(PHIM.map((m) => new T.Vector3(...m[k])), false, "centripetal"));

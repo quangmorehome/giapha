@@ -41,6 +41,8 @@ for (const h of [{ z: 1.6, hw: 9.2, hd: 4.2, bays: 5, mo: [1, 2, 3], xs: [-9.2, 
   for (const s of [-1, 1]) { at(s * (h.hw + 0.48), h.z, 0.34, h.hd * 2 + 0.5); tuong.push(rects[rects.length - 1]); }
   if (h.kin) { rect(-h.hw - 0.6, h.hw + 0.6, h.z - h.hd - 0.65, h.z - h.hd - 0.3); tuong.push(rects[rects.length - 1]); }
 }
+// vách sau ban thờ tiền đường
+rect(-2.7, 2.7, -2.68, -2.52); tuong.push(rects[rects.length - 1]);
 // tường bao, cổng
 rect(-13, -1.75, 29.2, 29.8); rect(1.75, 13, 29.2, 29.8); dot(-2.25, 29.5, 0.6); dot(2.25, 29.5, 0.6);
 tuong.push([-13, -1.75, 29.2, 29.8], [1.75, 13, 29.2, 29.8], [-2.2, 2.2, 16.15, 17.05]);
@@ -144,7 +146,7 @@ export function diBo({ C, box, S, onHuong, onCa }) {
       () => choCa(),
       den(0, 27), den(2.8, 19), den(2.8, 14.2), den(0, 13), lam("huong"),
       den(3.6, 12.5), den(3.6, 6.5), den(3.6, 3.2), den(0, 2.6), lam("huong"),
-      den(3.6, 3), den(3.6, -1.5), den(0, -1.5), den(0, -6.2), lam("huong"),
+      den(3.6, 3), den(3.6, -1.5), den(0, -1.5), den(3.6, -1.5), den(3.6, -6.2), den(0, -6.2), lam("huong"),
       den(0, -6.2), den(3.6, -6.2), den(3.6, -11.75), den(3.9, -16.3), den(0, -16.3), lam("huong"),
       den(-3.9, -16.3), den(-3.9, -11.75), den(-10.5, -11.75), den(-10.5, -3.18), den(-12, 1), den(-12, 6), den(-10.5, 6.6), den(-10.5, 8.8), den(-11.4, 10.2), den(-11.4, 14),
       () => { const c = GHE.find((g) => g.kieu === "tra" && g.x < 0 && g.z > 10); diToi(chinh, c.x + 1, c.z, () => hen(0.4, () => { ngoiVao(c); hen(11, dungDay); hen(12, () => {}); })); },
