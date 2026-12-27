@@ -67,6 +67,7 @@ body.walk #mole{display:none}
 <button data-v="cong" aria-pressed="true">Cổng</button>
 <button data-v="san" aria-pressed="false">Sân đình</button>
 <button data-v="banda" aria-pressed="false">Bàn đá, chõng tre</button>
+<button data-v="lautra" aria-pressed="false">Lầu trà</button>
 <button data-v="luhuong" aria-pressed="false">Lư hương</button>
 <button data-v="tienduong" aria-pressed="false">Tiền đường</button>
 <button data-v="tdtrong" aria-pressed="false">Trong tiền đường</button>
@@ -114,12 +115,12 @@ document.getElementById("nvl").onclick=function(e){var b=e.target.closest("butto
 <script>(function(){var n=document.getElementById("nav");function h(){document.documentElement.style.setProperty("--nav",n.offsetHeight+"px")}addEventListener("resize",h);h()})();</script>
 <script src="assets/troi.js"></script>
 <script>TROI.on(function(d){var b=document.getElementById("troi");b.textContent=TROI.icon()+" TP.HCM"+(d.nhiet!=null?" "+Math.round(d.nhiet)+"°":"")+(d.aqi!=null?" · AQI "+Math.round(d.aqi):"");b.hidden=false});</script>
-<script defer src="assets/tho/nhatho.js?v=2812a"></script>
+<script defer src="assets/tho/nhatho.js?v=2812b"></script>
 <script>
 </script>
 <script>
 addEventListener("load",function(){var w=document.getElementById("wait");setTimeout(function(){var n=0,t=setInterval(function(){if(window.NhaTho&&NhaTho.ready){w.remove();clearInterval(t)}else if(++n>60){w.textContent="Máy này không dựng được hình 3D.";clearInterval(t)}},500)},100)});
 </script>
-<script src="assets/tho/zh.js?v=2712"></script>
+<script src="assets/tho/zh.js?v=2812"></script>
 </body>
 </html>

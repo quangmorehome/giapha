@@ -316,6 +316,53 @@ function vachTien(z) {
   for (const [x, chu] of [[2.08, "祖功宗德"], [-2.08, "子孝孫賢"]]) giua(0.62, 2.0, nen + 1.16, chu, true).position.x = x;
   for (const mat of [1, -1]) { const m = relief(2.9, 1.9, (g, W, H) => { border(g, 0, 0, W, H, H * 0.09); g.strokeStyle = gv(230); g.lineWidth = H * 0.03; g.beginPath(); g.arc(W / 2, H * 0.44, H * 0.27, 0, 7); g.stroke(); han(g, "壽", W / 2, H * 0.44, H * 0.34); for (const k of [-1, 1]) { vine(g, W / 2 + k * H * 0.32, H * 0.3, W / 2 + k * W * 0.42, H * 0.3, H * 0.13, 4); vine(g, W / 2 + k * H * 0.32, H * 0.66, W / 2 + k * W * 0.42, H * 0.66, H * 0.13, 4); lotus(g, W / 2 + k * W * 0.26, H * 0.82, H * 0.11); } }, { depth: 0.05 }); m.position.set(0, nen + 1.2, z + mat * 0.1); if (mat < 0) m.rotation.y = Math.PI; S.add(m); }
 }
+/* ---------- tùng la hán (tán tầng) ---------- */
+function tungLaHan() {
+  const la = [], than = M({ map: stoneT, color: 0x7a6450, roughness: 0.95 }), chau = M({ color: 0x8d877c, map: stoneT, roughness: 0.85 });
+  const tang = [[0.34, 0.95, 0.1, 0.56], [-0.46, 1.3, -0.08, 0.5], [0.4, 1.72, -0.2, 0.44], [-0.26, 2.08, 0.18, 0.4], [0.06, 2.55, 0, 0.42]];
+  for (const [x, z] of [[-3.7, 26.8], [3.7, 26.8], [7.9, 21.8], [7.9, 25.8], [-8.2, 27.4], [-9.6, 20.6]]) {
+    const lat = x < 0 ? 1 : -1;
+    mesh(cyl(0.55, 0.42, 0.4, 8), chau, x, 0.2, z); mesh(cyl(0.6, 0.6, 0.08, 8), chau, x, 0.42, z);
+    tube([[x, 0.4, z], [x + 0.2 * lat, 0.9, z + 0.05], [x - 0.14 * lat, 1.5, z - 0.08], [x + 0.12 * lat, 2.05, z + 0.04], [x + 0.06 * lat, 2.5, z]], 0.13, 0.04, than, S, 24, 8);
+    for (const [dx, y, dz, r] of tang) {
+      const cx = x + dx * lat, cz = z + dz;
+      tube([[x, y - 0.25, z], [cx, y - 0.04, cz]], 0.045, 0.025, than, S, 6, 6);
+      for (let i = 0; i < (NHE ? 230 : 500); i++) { const a = rnd() * 6.28, d = Math.sqrt(rnd()) * r; la.push({ p: V3(cx + Math.cos(a) * d, y + (1 - (d / r) ** 2) * 0.2 * rnd() + rnd() * 0.05, cz + Math.sin(a) * d), r: [rnd() * 1.6 - 0.8, rnd() * 6.28, rnd() * 1.6 - 0.8], c: [0x2f5a34, 0x3d6b3a, 0x274c30, 0x4c7a42][(rnd() * 4) | 0] }); }
+    }
+  }
+  inst(new T.PlaneGeometry(0.04, 0.17), M({ color: 0xffffff, roughness: 0.7, side: T.DoubleSide }), la);
+}
+/* ---------- lầu trà bát giác ---------- */
+function lauTra(cx, cz) {
+  const go = M({ color: 0x7a2a18, roughness: 0.45 }), ngoi = M({ map: stoneT, color: 0xb05a34, roughness: 0.75, side: T.DoubleSide }), su = M({ color: 0xe8ecec, roughness: 0.2 });
+  const goc = (i, r, y) => { const a = (i / 8) * Math.PI * 2 + Math.PI / 8; return [cx + Math.cos(a) * r, y, cz + Math.sin(a) * r]; };
+  const tru = (rt, rb, h, y, m) => { mesh(cyl(rt, rb, h, 8), m, cx, y, cz).rotation.y = Math.PI / 8; };
+  tru(2.05, 2.15, 0.14, 0.07, stone); tru(1.9, 1.9, 0.06, 0.17, brickM);
+  for (let i = 0; i < 8; i++) {
+    const [x, , z] = goc(i, 1.7, 0);
+    mesh(cyl(0.14, 0.17, 0.16, 10), stone, x, 0.28, z); mesh(cyl(0.085, 0.095, 2.2, 12), go, x, 1.4, z);
+    tube([goc(i, 1.7, 2.42), goc(i + 1, 1.7, 2.42)], 0.07, 0.07, go, S, 1, 6); tube([goc(i, 1.7, 2.22), goc(i + 1, 1.7, 2.22)], 0.03, 0.03, gold, S, 1, 6);
+    if (i !== 7 && i !== 1) { for (const y of [0.45, 0.82]) tube([goc(i, 1.7, y), goc(i + 1, 1.7, y)], 0.04, 0.04, go, S, 1, 6); // chừa hai lối vào
+      for (let k = 1; k < 7; k++) { const a = goc(i, 1.7, 0), b = goc(i + 1, 1.7, 0); bx(0.035, 0.38, 0.035, go, a[0] + ((b[0] - a[0]) * k) / 7, 0.63, a[2] + ((b[2] - a[2]) * k) / 7); } }
+    // bờ mái cong lên ở góc, hai tầng
+    for (const [r0, y0, r1, y1] of [[2.55, 2.55, 1.0, 3.25], [1.45, 3.45, 0.08, 4.35]]) {
+      tube([goc(i, r1, y1 + 0.04), goc(i, (r0 + r1) / 2, (y0 + y1) / 2 - 0.08), goc(i, r0, y0 + 0.04), goc(i, r0 + 0.22, y0 + 0.3)], 0.075, 0.03, darkLime, S, 16, 6);
+      vien.push([goc(i, r0, y0), goc(i + 1, r0, y0)].map((p) => V3(...p)));
+    }
+    if (i % 2 === 0) denTreo.push(V3(...goc(i, 2.05, 2.2)));
+  }
+  for (const [rt, rb, h, y] of [[1.0, 2.55, 0.7, 2.9], [0.06, 1.45, 0.9, 3.9]]) { const m = mesh(new T.CylinderGeometry(rt, rb, h, 8, 1, true), ngoi, cx, y, cz); m.rotation.y = -Math.PI / 8 + Math.PI / 2; }
+  tru(0.95, 0.95, 0.3, 3.35, go);
+  mesh(ball(0.17), gold, cx, 4.48, cz); mesh(ball(0.1), gold, cx, 4.72, cz); mesh(cyl(0.01, 0.03, 0.22, 8), gold, cx, 4.9, cz);
+  // bàn đá, đôn ngồi, ấm chén
+  mesh(cyl(0.16, 0.24, 0.55, 12), mossStone, cx, 0.47, cz); mesh(cyl(0.62, 0.62, 0.09, 32), stone, cx, 0.78, cz);
+  for (let k = 0; k < 4; k++) { const a = (k * Math.PI) / 2 + Math.PI / 4; mesh(lathe([[0, 0], [0.18, 0], [0.24, 0.2], [0.18, 0.4], [0, 0.4]], 16), mossStone, cx + Math.cos(a) * 1.0, 0.2, cz + Math.sin(a) * 1.0); }
+  mesh(ball(0.13), su, cx, 0.92, cz).scale.y = 0.85; mesh(ball(0.035), su, cx, 1.05, cz);
+  tube([[cx + 0.1, 0.9, cz], [cx + 0.2, 0.94, cz], [cx + 0.25, 1.02, cz]], 0.028, 0.016, su, S, 8, 6); mesh(new T.TorusGeometry(0.07, 0.015, 6, 16), su, cx - 0.14, 0.93, cz);
+  for (let k = 0; k < 4; k++) { const a = (k * Math.PI) / 2; mesh(cyl(0.05, 0.035, 0.06, 12), su, cx + Math.cos(a) * 0.36, 0.855, cz + Math.sin(a) * 0.36); }
+  vungSang.push([cx, 0.215, cz, 2.3]);
+}
+tungLaHan(); lauTra(-7.9, 23.8);
 /* ---------- đêm lên đèn: viền mái, đèn lồng, quầng sáng trên sân ---------- */
 const denDem = new T.Group(); denDem.visible = false; S.add(denDem);
 function lenDen() {
@@ -378,6 +425,7 @@ const STOPS = {
   trungduong: [0, 3.5, -6, 0, 2.15, -10.3, 2.2, 1.2],
   haucung: [0, 3.55, -15.2, 0, 3.25, -19.8, 1.45, 1.1],
   phan: [4.3, 3.1, 4.1, 8.2, 1.85, 1.1, 1.8, 1.0],
+  lautra: [-3.4, 3.2, 19.6, -7.9, 1.6, 23.8, 1.8, 1.0],
   banda: [-3.6, 3.2, 20.2, -8.0, 0.6, 16.0, 2.0, 1.1],
   maigo: [0, 1.9, 4.5, 0, 4.1, -0.4, 1.2, 1.0],
   ho: [2.5, 4.6, 42.5, 0, 0.2, 35.2, 4.2, 1.0],
