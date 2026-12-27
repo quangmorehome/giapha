@@ -42,6 +42,16 @@ const ITEMS = [
 const AT_STOP = { ho: "ho", thanlinh: "thanlinh", thodia: "thodia", anhhung: "anhhung", bacho: "bacho", chieumuc: "chieumuc2", luhuong: "luhuong", chiengtrong: "chieng", trongchuong: "trong", trungduong: "congdong", haucung: "baivi", tdtrong: "huongan" };
 const LABEL = { trong: "Đánh trống", chuong: "Thỉnh chuông", chieng: "Đánh chiêng", khanh: "Gõ khánh", huong0: "Thắp hương", huong1: "Thắp hương" };
 
+// hạt mưa rơi ngoài trời (chừa ba toà nhà có mái)
+function lamMua() {
+  const N = 900, p = new Float32Array(N * 6), v = [], nha = [[1.6, 10, 5], [-8.2, 8.6, 3.6], [-17, 7.2, 3.8]];
+  for (let i = 0; i < N; i++) { let x, z; do { x = (Math.random() - 0.5) * 40; z = -30 + Math.random() * 74; } while (nha.some((h) => Math.abs(x) < h[1] && Math.abs(z - h[0]) < h[2])); v.push([x, z, Math.random() * 14]); }
+  const g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(p, 3));
+  const o = new T.LineSegments(g, new T.LineBasicMaterial({ color: 0xcfe0f2, transparent: true, opacity: 0.45, depthWrite: false })); o.frustumCulled = false;
+  function roi(now) { v.forEach((d, i) => { const y = 14 - ((now * 13 + d[2]) % 14); p.set([d[0], y, d[1], d[0] - 0.05, y + 0.55, d[1]], i * 6); }); g.attributes.position.needsUpdate = true; }
+  roi(0); return { o, roi };
+}
+
 export function tuongTac({ S, C, R, box, sun, hemi, skyMat, smokeT, sunDir }) {
   /* ---------- âm thanh ---------- */
   let AC;
@@ -107,11 +117,20 @@ export function tuongTac({ S, C, R, box, sun, hemi, skyMat, smokeT, sunDir }) {
   const day = { sun: sun.color.getHex(), si: sun.intensity, hi: hemi.intensity, hc: hemi.color.getHex(), env: S.environmentIntensity, exp: R.toneMappingExposure, fog: S.fog.color.getHex() };
   const nang0 = sunDir.clone(), mauSom = new T.Color(0xff9a50), suongSom = new T.Color(0xd9a98a);
   let che = "ngay", cho_ = 0;
+  const U_TROI = { cloud: 0.55, fog: 0.7, rain: 1 }, xam = new T.Color(0xaab2b8);
+  let troi = window.TROI ? window.TROI.kind() : "clear";
+  const mua = lamMua(); S.add(mua.o); mua.o.visible = troi === "rain";
+  if (window.TROI) window.TROI.on(() => { const k = window.TROI.kind(); if (k === troi) return; troi = k; mua.o.visible = k === "rain"; mode(che); });
   function anhSang(dark, vang) {
     skyMat.uniforms.night.value = dark ? 1 : 0; skyMat.uniforms.vang.value = vang;
     sun.color.setHex(dark ? 0x8ea8e0 : day.sun); hemi.color.setHex(dark ? 0x3a4a78 : day.hc); if (!dark) sun.color.lerp(mauSom, vang);
     sun.intensity = dark ? 0.55 : day.si * (1 - vang * 0.3); hemi.intensity = dark ? 0.35 : day.hi * (1 - vang * 0.15);
     S.environmentIntensity = dark ? 0.16 : day.env; R.toneMappingExposure = dark ? 1.1 : day.exp; S.fog.color.setHex(dark ? 0x0b1124 : day.fog); if (!dark) S.fog.color.lerp(suongSom, vang * 0.7);
+    // trời thật: mây mù thì nắng dịu, trời xám; mưa sương thì xa mờ
+    const am = U_TROI[troi] || 0;
+    skyMat.uniforms.may.value = am; sun.intensity *= 1 - am * 0.6; hemi.intensity *= 1 - am * 0.12;
+    if (!dark) S.fog.color.lerp(xam, am * 0.8);
+    S.fog.near = troi === "fog" ? 18 : troi === "rain" ? 35 : 70; S.fog.far = troi === "fog" ? 105 : troi === "rain" ? 135 : 190;
     night.visible = dark;
     sun.position.copy(sunDir).multiplyScalar(60); R.shadowMap.needsUpdate = true;
   }
@@ -133,6 +152,7 @@ export function tuongTac({ S, C, R, box, sun, hemi, skyMat, smokeT, sunDir }) {
     mode, thap,
     stop(v) { const id = AT_STOP[v]; show(id ? ITEMS.find((i) => i[0] === id) : null); },
     tick(dt, now) {
+      if (mua.o.visible) mua.roi(now);
       if (che === "tu" && (cho_ += dt) > 30) { cho_ = 0; theoGio(); }
       for (let i = rings.length - 1; i >= 0; i--) { const r = rings[i]; r.t += dt; r.m.scale.setScalar(1 + r.t * 2.2); r.m.material.opacity = Math.max(0, 1 - r.t); r.m.quaternion.copy(C.quaternion); if (r.t > 1) { S.remove(r.m); rings.splice(i, 1); } }
       for (let i = burns.length - 1; i >= 0; i--) { const b = burns[i]; b.t += dt; const up = Math.min(1, b.t / 1.5), q = Math.min(1, Math.max(0, (b.t - 1.5) / 18)), len = 0.46 * (1 - 0.9 * q);

@@ -29,9 +29,9 @@ const V3 = (x, y, z) => new T.Vector3(x, y, z);
 
 /* ---------- trời, nắng ---------- */
 const sunDir = V3(0.55, 0.62, 0.56).normalize();
-const skyMat = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: { sun: { value: sunDir }, night: { value: 0 }, vang: { value: 0 } },
+const skyMat = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: { sun: { value: sunDir }, night: { value: 0 }, vang: { value: 0 }, may: { value: 0 } },
   vertexShader: "varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-  fragmentShader: `varying vec3 d;uniform vec3 sun;uniform float night;uniform float vang;
+  fragmentShader: `varying vec3 d;uniform vec3 sun;uniform float night;uniform float vang;uniform float may;
   float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}
   float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
   float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p*=2.03;a*=.5;}return v;}
@@ -39,6 +39,7 @@ const skyMat = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: 
   float cl=smoothstep(.48,.82,fbm(d.xz/(y+.12)*1.4));c=mix(c,vec3(.92,.91,.89),cl*smoothstep(.02,.25,y)*.85);
   c=mix(c,mix(vec3(1.,.52,.24),vec3(.30,.26,.46),pow(y,.45)),vang*(1.-smoothstep(.0,.8,y))*.85);
   float s=max(dot(d,sun),0.);c+=vec3(1.,.75,.45)*(pow(s,600.)*3.+pow(s,8.)*.18);
+  c=mix(c,mix(vec3(.62,.66,.70),vec3(.40,.45,.52),cl),may*.85);
   if(night>.5){vec3 k=mix(vec3(.035,.05,.11),vec3(.004,.008,.03),pow(y,.5));vec2 q=vec2(atan(d.z,d.x)*180.,d.y*220.);k+=step(.9965,h(floor(q)))*smoothstep(.05,.3,y)*.9;float mo=dot(d,normalize(vec3(-.35,.3,-.89)));k+=vec3(1.,.95,.8)*(smoothstep(.9993,.9996,mo)*1.6+pow(max(mo,0.),200.)*.18);c=mix(k,vec3(.02,.025,.05),cl*.5);}
   gl_FragColor=vec4(c,1.);}` });
 S.add(new T.Mesh(new T.SphereGeometry(300, 48, 24), skyMat));

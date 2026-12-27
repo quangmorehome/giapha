@@ -299,6 +299,8 @@
     if (tsl) { tsl.value = todNow(); if (tbt) tbt.textContent = ST.todPlay ? "⏸" : "▶"; tsl.addEventListener("input", function () { ST.todPlay = false; ST.tod = parseFloat(tsl.value); if (tlb) tlb.textContent = todFmt(ST.tod); if (tbt) tbt.textContent = "▶"; }); }
     var sb = document.getElementById("c3-sp"); if (sb) sb.classList.toggle("on", ST.sp);
     if (ST.sel && !BD.byKey[ST.sel]) ST.sel = "";
+    if (G.TROI) { if (ST.troiF) G.TROI.off(ST.troiF); ST.troiF = troiThat; G.TROI.on(troiThat); }
+    if (ST.wxUser) troiVe(ST.wx || "clear");
     meUi();
     if (ST.sel) SC.select(ST.sel); else if (ST.mode === "me" && ST.me && BD.byKey[ST.me]) { SC.select(ST.me); var pk = document.getElementById("c3-pick"); if (pk) pk.value = ST.me; }
     if (G.ResizeObserver) { var ro = new ResizeObserver(function () { if (!cv.isConnected) { ro.disconnect(); return; } SC.size(); }); ro.observe(wrap); }
@@ -333,7 +335,10 @@
     var cvx = document.createElement("canvas"); cvx.id = "c3-wxc"; cvx.className = "c3-wxc"; w.appendChild(cvx); var cx = cvx.getContext("2d"), dr = [], i; for (i = 0; i < 220; i++) dr.push([Math.random(), Math.random(), .6 + Math.random() * .8]);
     (function loop(ts) { if (!cvx.isConnected) return; var W = cvx.clientWidth, H = cvx.clientHeight, dp = Math.min(2, G.devicePixelRatio || 1); if (cvx.width !== W * dp) { cvx.width = W * dp; cvx.height = H * dp; } cx.setTransform(dp, 0, 0, dp, 0, 0); cx.clearRect(0, 0, W, H); cx.fillStyle = "rgba(40,55,75,.18)"; cx.fillRect(0, 0, W, H); cx.strokeStyle = "rgba(215,228,245,.5)"; cx.lineWidth = 1; cx.beginPath(); var t = ts / 1000; dr.forEach(function (r) { var x = ((r[0] * W - t * 80 * r[2]) % W + W) % W, y = (r[1] * H + t * 560 * r[2]) % H; cx.moveTo(x, y); cx.lineTo(x - 5, y + 15 * r[2]); }); cx.stroke(); wxRaf = requestAnimationFrame(loop); })(performance.now());
   }
-  U.acts["c3-wx"] = function (el) { var k = WXS[(WXS.indexOf(ST.wx || "clear") + 1) % 3]; wxApply(k); el.textContent = WXI[WXS.indexOf(k)]; };
+  function troiVe(k) { if (!document.getElementById("c3-wrap")) return; wxApply(k); var b = document.getElementById("c3-wx"); if (b) b.textContent = WXI[WXS.indexOf(k)]; }
+  // trời thật ở TP.HCM, trừ khi người xem tự chọn
+  function troiThat() { if (ST.wxUser || !G.TROI) return; var k = G.TROI.kind(); troiVe(k === "rain" || k === "fog" ? k : "clear"); }
+  U.acts["c3-wx"] = function (el) { ST.wxUser = 1; var k = WXS[(WXS.indexOf(ST.wx || "clear") + 1) % 3]; wxApply(k); el.textContent = WXI[WXS.indexOf(k)]; };
   U.acts["c3-snd"] = function (el) { var on = !(SC && SC.playing && SC.playing()); try { G.localStorage.setItem("gp.c3snd", on ? "1" : "0"); } catch (e) {} ST.snd = on; el.textContent = on ? "🔊" : "🔇"; if (SC && SC.sound) SC.sound(on); };
   U.acts["c3-todp"] = function (el) { ST.todPlay = !ST.todPlay; el.textContent = ST.todPlay ? "⏸" : "▶"; };
   U.acts["c3-auto"] = function (el) { ST.auto = !ST.auto; el.textContent = ST.auto ? "⏸" : "▶"; };

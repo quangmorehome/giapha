@@ -670,12 +670,15 @@
     wrapEl.appendChild(tb);
 
     var wb = document.createElement("div"); wb.className = "lh-tod lh-wx";
+    // trời thật ở TP.HCM, trừ khi người xem tự chọn
+    function troiThat() { var T = G.TROI; if (!T || ST.wxUser || !cv.isConnected || GEN !== ST.gen) return; var k = T.kind(); WX = k === "rain" || k === "fog" ? k : "clear"; Array.prototype.forEach.call(wb.children, function (x, i) { x.setAttribute("aria-pressed", ["clear", "rain", "fog"][i] === WX ? "true" : "false"); }); if (SN.ac) snLevel(); }
     [["clear", "🌤️", L("Trời quang", "Clear", "晴")], ["rain", "🌧️", L("Mưa", "Rain", "雨")], ["fog", "🌫️", L("Sương mù", "Fog", "雾")]].forEach(function (m, i) {
       var b = document.createElement("button"); b.type = "button"; b.textContent = m[1]; b.title = m[2]; b.setAttribute("aria-label", m[2]); b.setAttribute("aria-pressed", i === 0 ? "true" : "false");
-      b.onclick = function (e) { e.stopPropagation(); WX = m[0]; Array.prototype.forEach.call(wb.children, function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); if (SN.ac) snLevel(); };
+      b.onclick = function (e) { e.stopPropagation(); ST.wxUser = 1; WX = m[0]; Array.prototype.forEach.call(wb.children, function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); if (SN.ac) snLevel(); };
       wb.appendChild(b);
     });
     wrapEl.appendChild(wb);
+    if (G.TROI) { if (ST.troiF) G.TROI.off(ST.troiF); ST.troiF = troiThat; G.TROI.on(troiThat); }
     sb.onclick = function (e) { e.stopPropagation(); var on = !SN.on; try { G.localStorage.setItem("gp.lhsnd", on ? "1" : "0"); } catch (x) {} snOn(on); };
     cv.addEventListener("pointerdown", function () { if (!SN.on && prefOn()) snOn(true); }, { passive: true });
     document.addEventListener("visibilitychange", function () { if (!SN.ac) return; if (document.hidden) SN.ac.suspend(); else if (SN.on) SN.ac.resume(); });
