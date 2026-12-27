@@ -3,12 +3,13 @@
 import * as T from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
-export const LOAI = [["nam", "Nam"], ["nu", "Nữ"], ["cu", "Cụ ông"], ["be", "Bé trai"], ["gai", "Bé gái"]];
+export const LOAI = [["nam", "Nam"], ["nu", "Nữ"], ["cu", "Cụ ông"], ["ba", "Cụ bà"], ["be", "Bé trai"], ["gai", "Bé gái"]];
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 const KIEU = {
   nam: { ao: ["#14306e", "#d9b45a"], quan: 0xece7da, khan: 0x101c48, hai: 0x14100c, ta: 0.62, nu: false, cao: 1.69, net: { mat: 1.03, moMat: 0.93, mui: 0.9, cuoi: 0.12, cam: 0.09 } },
   nu: { ao: ["#b3122a", "#f2cc6a"], quan: 0xf4efe6, khan: 0xc21c33, hai: 0x8e1220, ta: 0.84, nu: true, hoa: true, xoa: true, net: { mat: 1.07, moMat: 0.93, mui: 0.85, cuoi: 0.25, cam: 0.12 }, cao: 1.62 },
   cu: { ao: ["#560d14", "#d4a84a"], quan: 0xece7da, khan: 0x1a100e, hai: 0x14100c, ta: 0.66, nu: false, cao: 1.66, gia: true, net: { mui: 0.95 } },
+  ba: { ao: ["#4a2410", "#d4a84a"], quan: 0x1a1412, khan: 0x241512, hai: 0x14100c, ta: 0.82, nu: true, gia: true, bac: true, glb: "nu", cao: 1.56, net: { mat: 0.93, moMat: 0.82, mui: 1.06, cuoi: -0.14 } },
   be: { ao: ["#e59a12", "#b3121c"], quan: 0xb81a20, khan: 0xc21c22, hai: 0x8e1220, ta: 0.5, nu: false, cao: 0.95, co: 0.73, dauTo: 1.34, chan: 0.82, tay: 0.86, map: 1.3, net: { mat: 1.22, mui: 0.64, cuoi: 0.35, ma: 0.04, ngan: 0.22 }, be: true },
   gai: { ao: ["#d92f66", "#ffd9a0"], quan: 0xf6f0e8, khan: 0, hai: 0x8e1220, ta: 0.6, nu: true, hoa: true, cao: 0.93, co: 0.72, dauTo: 1.33, chan: 0.82, tay: 0.86, map: 1.2, mai: true, net: { mat: 1.23, mui: 0.64, cuoi: 0.4, ma: 0.04, ngan: 0.21 }, be: true },
 };
@@ -117,9 +118,28 @@ function mayAo(goc, o, k) { // o: mô hình đã nạp (đơn vị cm, y hướn
   for (const F of phan) for (const mm of [].concat(F.m.material)) {
     if (mm === ao || mm === quan || mm === hai) continue;
     if (k.be && mm.name === "head") { mm.normalScale.set(0.12, 0.12); mm.roughness = 0.75; }
+    if (k.bac && mm.name === "opacity") mm.visible = false;
+    if (k.bac && mm.name === "head") { nhanNheo(mm); mm.customProgramCacheKey = () => "nhan"; }
     if (mm.map) { mm.emissive.set(0xffffff); mm.emissiveMap = mm.map; mm.emissiveIntensity = 0.1; mm.map.anisotropy = 4; }
   }
 
+  function nhanNheo(mm) {
+    const mt = P("LEye"), mo = P("MUpperLip").add(P("MBottomLip")).multiplyScalar(0.5);
+    mm.onBeforeCompile = (sh) => {
+      sh.uniforms.gia = { value: new T.Vector4(Math.abs(mt.x), mt.y, mo.y, mt.z) };
+      sh.vertexShader = "attribute vec3 cho; varying vec3 vK;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n vK = cho;");
+      sh.fragmentShader = "uniform vec4 gia; varying vec3 vK;\nfloat net(float d, float r){ return 1.0 - smoothstep(0.0, r, abs(d)); }\n" + sh.fragmentShader.replace("#include <map_fragment>", `#include <map_fragment>
+        float ax = abs(vK.x), y = vK.y, truoc = smoothstep(gia.w - 7.0, gia.w - 3.0, vK.z), sang = dot(diffuseColor.rgb, vec3(0.333));
+        if (sang < 0.22 && (y > gia.y + 2.0 || vK.z < gia.w - 4.0)) diffuseColor.rgb = vK.z > gia.w - 3.0 ? vec3(0.2, 0.19, 0.18) + diffuseColor.rgb * 0.8 : vec3(0.018, 0.009, 0.007); // tóc muối tiêu lộ trước trán
+        float n = 0.0;
+        for (int i = 0; i < 3; i++) n = max(n, net(y - (gia.y + 3.7 + float(i) * 1.15) - sin(vK.x * 0.9 + float(i)) * 0.18, 0.22) * (1.0 - smoothstep(2.5, 4.8, ax))); // trán
+        float ma = gia.x + 1.7; n = max(n, net(y - gia.y - (ax - ma) * 0.7, 0.17) * step(ma, ax) * (1.0 - step(ma + 1.8, ax))); n = max(n, net(y - gia.y + 0.8 + (ax - ma) * 0.2, 0.17) * step(ma, ax) * (1.0 - step(ma + 1.6, ax))); // đuôi mắt
+        float t = clamp((gia.y - 2.6 - y) / (gia.y - 2.6 - gia.z + 1.2), 0.0, 1.0); n = max(n, net(ax - (1.7 + t * 1.5), 0.34) * step(y, gia.y - 2.6) * step(gia.z - 1.4, y)); // rãnh cười
+        n = max(n, net(y - (gia.y - 1.7) + (ax - gia.x) * (ax - gia.x) * 0.12, 0.3) * (1.0 - smoothstep(0.9, 1.9, abs(ax - gia.x)))); // bọng mắt
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(sang) * vec3(1.02, 0.93, 0.85), 0.28 * truoc);
+        diffuseColor.rgb *= 1.0 - 0.34 * n * truoc;`).replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n totalEmissiveRadiance = diffuseColor.rgb * 0.1;");
+    };
+  }
   const tatCa = (dk, f) => { for (const F of phan) for (let i = 0; i < F.n; i++) if (dk(F, i)) f(F.cho[i * 3], F.cho[i * 3 + 1], F.cho[i * 3 + 2]); };
   const hop = (dk) => { const b = new T.Box3(), p = V(); tatCa(dk, (x, y, z) => b.expandByPoint(p.set(x, y, z))); return b; };
   const gan = (ten, nhom) => { goc.add(nhom); nhom.updateMatrixWorld(true); X(ten).attach(nhom); return nhom; };
@@ -167,7 +187,7 @@ function mayAo(goc, o, k) { // o: mô hình đã nạp (đơn vị cm, y hướn
 
   /* ----- khăn xếp, tóc dài, râu ----- */
   const dinh = hop((F, i) => F.bone[i] === "Head" || /Eye|Brow|Nose/.test(F.bone[i]));
-  if (k.khan && !k.xoa) { const khan = lua(k.khan, { emissive: k.khan, emissiveIntensity: 0.08 }), n = cm();
+  if (k.khan && !k.xoa && !k.bac) { const khan = lua(k.khan, { emissive: k.khan, emissiveIntensity: 0.08 }), n = cm();
     const day = dinh.max.y - 7.6 * tiLe;
     const chum = hop((F, i) => (F.bone[i] === "Head" || /Brow/.test(F.bone[i])) && F.cho[i * 3 + 1] > day + 0.5 * tiLe); // cả phần đầu phía trên vành khăn
     const rx = (chum.max.x - chum.min.x) / 2 + 0.35, rz = (chum.max.z - chum.min.z) / 2 + 0.35, cao = dinh.max.y - day;
@@ -182,6 +202,19 @@ function mayAo(goc, o, k) { // o: mô hình đã nạp (đơn vị cm, y hướn
     gan("Head", n); }
   if (k.xoa) tocDai();
   if (k.mai) toTe();
+  function toBac() { // cụ bà: khăn mỏ quạ trùm tóc, lộ viền tóc bạc ở trán
+    const khan = mat(k.khan, 0.95, { emissive: k.khan, emissiveIntensity: 0.25 }), toc = mat(0x8f8b85, 0.75, { emissive: 0x222020 }), n = cm();
+    const chum = hop((F, i) => F.bone[i] === "Head" && F.cho[i * 3 + 1] > dinh.max.y - 9 * tiLe);
+    const rx = (chum.max.x - chum.min.x) / 2 + 0.25, rz = (chum.max.z - chum.min.z) / 2 + 0.3, ry = 12 * tiLe;
+    n.position.set(0, dinh.max.y - ry + 0.9, (chum.max.z + chum.min.z) / 2);
+    const vom = (p0, pl, t1) => vat(n, new T.SphereGeometry(1, 40, 20, p0, pl, 0, t1), khan).scale.set(rx, ry, rz);
+    vom(0, 6.2832, 0.3 * Math.PI); // chỏm
+    vom(Math.PI / 2 + 0.95, 6.2832 - 1.9, 0.77 * Math.PI); // hai bên và sau gáy
+    const y = Math.cos(0.3 * Math.PI) * ry, r = Math.sin(0.3 * Math.PI);
+    vat(n, ong(Array.from({ length: 17 }, (_, j) => { const a = (j / 16 - 0.5) * 1.9; return V(Math.sin(a) * rx * r, y + (j === 8 ? -1.2 * tiLe : Math.abs(a) * 0.3), Math.cos(a) * rz * r + 0.1); }), 0.65 * tiLe, 40, 6), khan); // mỏ quạ
+    vat(n, ong(Array.from({ length: 17 }, (_, j) => { const a = (j / 16 - 0.5) * 1.8; return V(Math.sin(a) * rx * r * 0.99, y - 1.1 * tiLe - Math.abs(a) * 0.8 * tiLe, Math.cos(a) * rz * r); }), 0.55 * tiLe, 40, 6), toc);
+    gan("Head", n);
+  }
   function toTe() { // bé gái: tóc mái ngang và hai búi buộc nơ đỏ
     const toc = mat(0x17100d, 0.45, { metalness: 0.08 }), no = mat(0xd3142a, 0.5, { emissive: 0x3a0408 }), n = cm();
     const chum = hop((F, i) => F.bone[i] === "Head" && F.cho[i * 3 + 1] > dinh.max.y - 7 * tiLe);
@@ -231,7 +264,8 @@ function mayAo(goc, o, k) { // o: mô hình đã nạp (đơn vị cm, y hướn
       const n = cm(); vat(n, geo, toc); gan("Neck", n);
     }
   }
-  if (k.gia && X("MUpperLip")) {
+  if (k.bac) toBac();
+  if (k.gia && !k.nu && X("MUpperLip")) {
     const rau = mat(0xe6e2da, 0.8, { emissive: 0x3a3834 }), moi = P("MUpperLip"), moiD = P("MBottomLip"), n = cm();
     for (const s of [-1, 1]) for (let i = 0; i < 7; i++) vat(n, ong([V(s * 0.2, moi.y + 0.7 - i * 0.07, moi.z + 1.1), V(s * (2 + i * 0.12), moi.y + 0.2 - i * 0.12, moi.z + 0.7), V(s * (3 + i * 0.14), moiD.y - 1.2 - i * 0.3, moi.z - 0.3)], 0.09, 12, 4), rau);
     for (let i = -10; i <= 10; i++) for (let j = 0; j < 2; j++) { const x = i * 0.22, l = 8.5 - Math.abs(i) * 0.45 + j; vat(n, ong([V(x, moiD.y - 1.7 - j * 0.3, moiD.z - 0.2 - Math.abs(i) * 0.12 - j * 0.3), V(x * 0.95, moiD.y - 2 - l * 0.45, moiD.z + 0.7 - Math.abs(i) * 0.1), V(x * 0.4 + Math.sin(i * 2) * 0.3, moiD.y - 2 - l, moiD.z - 0.3)], 0.1, 10, 4), rau); }
@@ -257,7 +291,7 @@ export function nhanVat(loai) {
   let M = null, mixer = null, di = null, dung = null, v0 = 0, cu = null, tc = 0, tayW = 0, gap = 0, gio = 0, ngoi = null, ngoiW = 0, racW = 0; const dichTay = V(0, -0.02, 0.25);
   const giu = new Map(); // khớp bị chỉnh tay: trả về trước khi hoạt cảnh ghi tiếp
   goc.userData.cao = k.cao;
-  new GLTFLoader().load("assets/tho/nguoi/" + loai + ".glb?v=5", (gltf) => {
+  new GLTFLoader().load("assets/tho/nguoi/" + (k.glb || loai) + ".glb?v=5", (gltf) => {
     const o = gltf.scene; o.scale.setScalar(0.01);
     const khung = new T.Group(); khung.add(o);
     // may áo ở thế đứng gốc, lúc nhân vật còn ở gốc toạ độ

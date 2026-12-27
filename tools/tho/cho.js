@@ -44,12 +44,12 @@ export function danCho({ S }) {
   const thoang = (x0, z0, x1, z1) => { const n = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 0.25) || 1; for (let i = 1; i <= n; i++) { const x = x0 + ((x1 - x0) * i) / n, z = z0 + ((z1 - z0) * i) / n; if (blocked(x, z) || floorAt(x, z) > 0.01) return false; } return true; };
   const timCho = (c, gan) => { for (let i = 0; i < 30; i++) { const x = gan ? gan.x + (Math.random() - 0.5) * 3 : (Math.random() - 0.5) * 23, z = gan ? gan.z + (Math.random() - 0.5) * 3 : 8 + Math.random() * 20.5; if (Math.hypot(x - c.x, z - c.z) > (gan ? 0.5 : 3) && thoang(c.x, c.z, x, z)) return [x, z]; } return null; };
   const dat = (c, x, z) => Object.assign(c, { x, z, h: 0, viec: "nghi", con_lai: Math.random() * 2, dich: null });
-  dat(lon, -3.7, 27.2); dat(be[0], 3, 26.5); dat(be[1], 4, 27);
+  dat(lon, -3.2, 23.2); dat(be[0], 3, 26.5); dat(be[1], 4, 27);
   function song(c, dt, dem, t) {
     if ((c.con_lai -= dt) <= 0 || (c.viec === "di" && !c.dich)) {
       const r = Math.random();
       if (dem) { // đêm: về nằm cạnh cổng
-        const [gx, gz] = c === lon ? [-3.7, 27.2] : c === be[0] ? [-2.9, 27.6] : [-2.7, 26.8];
+        const [gx, gz] = c === lon ? [-3.2, 23.2] : c === be[0] ? [-2.4, 23.5] : [-2.3, 22.6];
         if (Math.hypot(gx - c.x, gz - c.z) > 0.4 && thoang(c.x, c.z, gx, gz)) { c.viec = "di"; c.dich = [gx, gz]; c.con_lai = 20; } else { c.viec = "ngu"; c.con_lai = 10; }
       } else if (r < (c.con ? 0.72 : 0.6)) { const ban = c === be[1] && r < 0.45 ? be[0] : c === be[0] && r < 0.15 ? lon : null; c.dich = timCho(c, ban) || timCho(c); c.viec = c.dich ? "di" : "nghi"; c.chay = c.con ? Math.random() < 0.75 : Math.random() < 0.2; c.con_lai = 16; }
       else if (r < 0.87) { c.viec = "nghi"; c.con_lai = 1.5 + Math.random() * 4; }

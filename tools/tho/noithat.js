@@ -168,8 +168,6 @@ export function noiThat({ S, mesh, bx, cyl, lathe, ball, tube, rb, inst, wood, l
   /* ----- sân: bàn ghế đá uống nước, chõng tre ----- */
   const da = M({ color: 0x9c978a, roughness: 0.75 }), men = M({ color: 0xdfe6dc, roughness: 0.15 }), dat = M({ color: 0x6b3a26, roughness: 0.35 });
   const am = (x, y, z) => { mesh(ball(0.11), dat, x, y + 0.085, z).scale.y = 0.8; mesh(cyl(0.05, 0.06, 0.03, 12), dat, x, y + 0.18, z); tube([[x + 0.08, y + 0.08, z], [x + 0.19, y + 0.15, z]], 0.02, 0.011, dat, S, 4, 6); mesh(new T.TorusGeometry(0.06, 0.013, NHE ? 4 : 6, NHE ? 10 : 16), dat, x - 0.13, y + 0.09, z); for (const [a, b] of [[0.26, 0.13], [-0.24, 0.17], [0.05, -0.27]]) mesh(cyl(0.042, 0.03, 0.06, 14), men, x + a, y + 0.03, z + b); };
-  for (const [x, z] of [[-8.2, 17.2], [8.4, 18.2]]) { mesh(lathe([[0, 0], [0.38, 0], [0.22, 0.14], [0.19, 0.55], [0.3, 0.66], [0, 0.66]], 32), da, x, 0, z); mesh(cyl(0.72, 0.68, 0.11, 48), da, x, 0.72, z); am(x, 0.78, z);
-    for (let i = 0; i < 4; i++) { const a = i * 1.571 + 0.6; mesh(lathe([[0, 0], [0.2, 0], [0.27, 0.12], [0.28, 0.26], [0.22, 0.42], [0, 0.44]], 24), da, x + Math.cos(a) * 1.08, 0, z + Math.sin(a) * 1.08); } }
   const tre = M({ color: 0xb79a55, roughness: 0.55 }), dot = M({ color: 0x8c7236, roughness: 0.6 });
   const dong = (a, b, r = 0.042) => { tube([a, b], r, r, tre, S, 6, 8); for (const t of [0.04, 0.5, 0.96]) mesh(ball(r * 1.18), dot, a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t); };
   for (const [x, z] of [[-7.4, 12.0], [7.2, 12.4]]) { for (const a of [-1, 1]) for (const b of [-1, 1]) dong([x + a * 0.95, 0, z + b * 0.52], [x + a * 0.95, 0.5, z + b * 0.52], 0.05);

@@ -23,7 +23,7 @@ export function floorAt(x, z) {
 const AO_Z = 32.7, AO_R = 7.5; // ao sen bán nguyệt trước cổng
 // chỗ ngồi: x, z, hướng mặt, độ cao mặt ghế (so với nền), kiểu
 const GHE = [];
-for (const [tx, tz] of [[-8.2, 17.2], [8.4, 18.2]]) for (let i = 0; i < 4; i++) { const a = i * 1.571 + 0.6, x = tx + Math.cos(a) * 1.08, z = tz + Math.sin(a) * 1.08; GHE.push({ x, z, mat: Math.atan2(tx - x, tz - z), cao: 0.44, kieu: "tra" }); }
+for (const [tx, tz] of [[-7.9, 17.6]]) for (let i = 0; i < 4; i++) { const a = i * 1.5708 + 0.7854, x = tx + Math.cos(a) * 1.0, z = tz + Math.sin(a) * 1.0; GHE.push({ x, z, mat: Math.atan2(tx - x, tz - z), cao: 0.45, kieu: "tra" }); }
 for (const [cx, cz] of [[-7.4, 12], [7.2, 12.4]]) for (const s of [-1, 1]) GHE.push({ x: cx + 0.15, z: cz + s * 0.42, mat: s > 0 ? 0 : Math.PI, cao: 0.54, kieu: "nghi" });
 // phản: ngồi xếp bằng trên mặt phản, hai chỗ đối diện nhau, không quay lưng về ban thờ
 for (const s of [-1, 1]) { GHE.push({ x: s * 6.42, z: 2.7, mat: s * Math.PI / 2, cao: 0.63, kieu: "xep" }); GHE.push({ x: s * 7.98, z: 2.7, mat: -s * Math.PI / 2, cao: 0.63, kieu: "xep" }); }
@@ -46,16 +46,17 @@ rect(-2.7, 2.7, -2.68, -2.52); tuong.push(rects[rects.length - 1]);
 // tường bao, cổng
 rect(-13, -1.75, 29.2, 29.8); rect(1.75, 13, 29.2, 29.8); dot(-2.25, 29.5, 0.6); dot(2.25, 29.5, 0.6);
 tuong.push([-13, -1.75, 29.2, 29.8], [1.75, 13, 29.2, 29.8], [-2.2, 2.2, 16.15, 17.05]);
-for (const s of [-1, 1]) { dot(s * 5, 20.4, 0.35); dot(s * 5, 25.4, 0.35); dot(s * 11.0, 22.8, 0.25); dot(s * 11.5, 27, 0.25); }
+for (const s of [-1, 1]) { dot(s * 5, 20.4, 0.35); dot(s * 5, 25.4, 0.35); if (s > 0) { dot(11.0, 22.8, 0.25); dot(11.5, 27, 0.25); } }
 if (TET) for (const s of [-1, 1]) { dot(s * 2.7, 9.1, 0.42); dot(s * 5.6, 9.3, 0.38); dot(s * 2.7, 4.6, 0.36); dot(s * 3.4, 27.6, 0.46); dot(s * 5.0, 27.8, 0.4); }
-// lầu trà (cột, lan can, bàn) và chậu tùng
-for (let i = 0; i < 8; i++) { const p = (k) => [-7.9 + Math.cos((k / 8) * 6.2832 + 0.3927) * 1.7, 23.8 + Math.sin((k / 8) * 6.2832 + 0.3927) * 1.7]; const a = p(i), b = p(i + 1); dot(a[0], a[1], 0.12); if (i !== 7 && i !== 1) for (const t of [0.25, 0.5, 0.75]) dot(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, 0.12); }
-dot(-7.9, 23.8, 0.62);
-for (const [x, z] of [[-3.7, 26.8], [3.7, 26.8], [7.9, 21.8], [7.9, 25.8], [-8.2, 27.4], [-9.6, 20.6]]) dot(x, z, 0.55);
+// lầu trà (cột, lan can, bàn)
+for (let i = 0; i < 8; i++) { const p = (k) => [-7.9 + Math.cos((k / 8) * 6.2832 + 0.3927) * 1.7, 17.6 + Math.sin((k / 8) * 6.2832 + 0.3927) * 1.7]; const a = p(i), b = p(i + 1); dot(a[0], a[1], 0.12); if (i !== 7 && i !== 1) for (const t of [0.25, 0.5, 0.75]) dot(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, 0.12); }
+dot(-7.9, 17.6, 0.62);
+// bệ trụ cổng và hai cánh cổng mở
+for (const s of [-1, 1]) { at(s * 2.25, 29.5, 1.25, 1.25); at(s * 5.2, 29.5, 1.05, 1.05); at(s * 1.55, 28.03, 0.18, 1.66); }
 // sân
 dot(0, 11.2, 1.3); at(0, 16.6, 4.4, 0.9); dot(-9.2, 13.5, 1.0); dot(9.6, 9.5, 1.0); dot(-10, 10, 0.35); dot(8.6, 15, 0.35);
 for (const s of [-1, 1]) { dot(s * 5, 9, 0.35); dot(s * 5, 14.2, 0.35); for (const x of [5.6, 7.4, 9.2]) dot(s * x, 7.6, 0.42); dot(s * 11.3, 7, 0.25); dot(s * 10.6, 12, 0.25); dot(s * 11.6, 17.5, 0.25); }
-dot(-8.2, 17.2, 1.35); dot(8.4, 18.2, 1.35); at(-7.4, 12, 2.2, 1.2); at(7.2, 12.4, 2.2, 1.2);
+at(-7.4, 12, 2.2, 1.2); at(7.2, 12.4, 2.2, 1.2);
 for (const s of [-1, 1]) for (const z of [-12.8, -17.3, -21.8]) dot(s * 10.3, z, 0.3); // gốc bàng, phượng
 // đồ trong nhà
 at(0, -0.6, 2.8, 0.9); at(0, 0.62, 2.95, 0.75); at(0, -8.65, 2.95, 0.75);
@@ -70,6 +71,7 @@ export function blocked(x, z) {
   if (x < -12.6 || x > 12.6 || z < -23 || z > 43) return true;
   if (z > AO_Z - R0 && Math.hypot(x, z - AO_Z) < AO_R + R0) return true; // mặt ao: đi vòng quanh được, không lội xuống
   for (const [a, b, c, d] of rects) if (x > a - R0 && x < b + R0 && z > c - R0 && z < d + R0) return true;
+  if (((x + 9) / 3.95) ** 2 + ((z - 24.6) / 4.25) ** 2 < 1) return true; // thảm cỏ quanh đại thụ
   for (const [a, b, r] of circles) if ((x - a) ** 2 + (z - b) ** 2 < (r + R0) ** 2) return true;
   return false;
 }
@@ -82,7 +84,7 @@ export function step(p, dx, dz) {
   }
 }
 
-const SPAWN = { thanlinh: [-5.4, 2.0], thodia: [5.4, 2.0], anhhung: [-4.4, -8.6], thanhtuong: [-4.4, -8.6], le_tien: [0, 2.4], le_trung: [0, -7.4], le_hau: [0, -16.6], bacho: [4.4, -8.6], chieumuc: [4.6, -16.6], maigo: [0, 2.8], luhuong: [0, 14.2], san: [0, 14.2], tienduong: [3.68, 9.5], tdtrong: [0, 2.6], chiengtrong: [3.4, 0.6], trongchuong: [-3.4, 0.6], phan: [4.4, 3.6], banda: [-5.6, 17], trungduong: [0, -7.4], haucung: [0, -16.2] };
+const SPAWN = { thanlinh: [-5.4, 2.0], thodia: [5.4, 2.0], anhhung: [-4.4, -8.6], thanhtuong: [-4.4, -8.6], le_tien: [0, 2.4], le_trung: [0, -7.4], le_hau: [0, -16.6], bacho: [4.4, -8.6], chieumuc: [4.6, -16.6], maigo: [0, 2.8], luhuong: [0, 14.2], san: [0, 14.2], tienduong: [3.68, 9.5], tdtrong: [0, 2.6], chiengtrong: [3.4, 0.6], trongchuong: [-3.4, 0.6], phan: [4.4, 3.6], lautra: [-4.6, 17.6], trungduong: [0, -7.4], haucung: [0, -16.2] };
 
 export function diBo({ C, box, S, onHuong, onCa }) {
   const nutGan = document.getElementById("gan"); let ganGi = null, ngoi = null;
@@ -152,9 +154,9 @@ export function diBo({ C, box, S, onHuong, onCa }) {
       den(3.6, 12.5), den(3.6, 6.5), den(3.6, 3.2), den(0, 2.6), lam("huong"),
       den(3.6, 3), den(3.6, -1.5), den(0, -1.5), den(3.6, -1.5), den(3.6, -6.2), den(0, -6.2), lam("huong"),
       den(0, -6.2), den(3.6, -6.2), den(3.6, -11.75), den(3.9, -16.3), den(0, -16.3), lam("huong"),
-      den(-3.9, -16.3), den(-3.9, -11.75), den(-10.5, -11.75), den(-10.5, -3.18), den(-12, 1), den(-12, 6), den(-10.5, 6.6), den(-10.5, 8.8), den(-11.4, 10.2), den(-11.4, 14),
-      () => { const c = GHE.find((g) => g.kieu === "tra" && g.x < 0 && g.z > 10); diToi(chinh, c.x + 1, c.z, () => hen(0.4, () => { ngoiVao(c); hen(11, dungDay); hen(12, () => {}); })); },
-      den(-10.3, 19), den(-3, 19), den(0, 27), den(0, 31.6), lam("chap"), () => hen(3, () => {}),
+      den(-3.9, -16.3), den(-3.9, -11.75), den(-10.5, -11.75), den(-10.5, -3.18), den(-12, 1), den(-12, 6), den(-10.5, 6.6), den(-10.5, 8.8), den(-5.6, 10.5), den(-3.4, 11), den(-3.4, 17.6), den(-5.4, 17.6),
+      () => { const c = GHE.find((g) => g.kieu === "tra" && g.x < 0 && g.z > 10); diToi(chinh, -6.2, 17.6, () => hen(0.4, () => { ngoiVao(c); hen(11, dungDay); hen(12, () => {}); })); },
+      den(-5.4, 17.6), den(-3, 19), den(0, 27), den(0, 31.6), lam("chap"), () => hen(3, () => {}),
     ];
     const n = nutVong(); if (n) n.textContent = "⏹ Dừng tự đi";
   }
@@ -170,8 +172,8 @@ export function diBo({ C, box, S, onHuong, onCa }) {
   function canh(dt, hien, dem) {
     if (!dan) { if (!hien) return;
       const ghe = GHE.filter((g) => g.kieu === "tra" && g.cao < 0.5);
-      const trai = ghe.filter((g) => g.x < 0).slice(0, 2), phai = ghe.filter((g) => g.x > 0).slice(0, 2);
-      dan = [...trai, ...phai].map((c, i) => { const n = nhanVat(["cu", "nam", "nu", "nam"][i]); S.add(n); n.position.set(c.x, floorAt(c.x, c.z), c.z); n.rotation.y = c.mat; n.userData.ngoi({ kieu: "tra", cao: c.cao, ban: banTra(c) }); return { n, lech: i * 2.7, ngay: i === 2 }; });
+      const nghi = GHE.find((g) => g.kieu === "nghi" && g.x > 0); // chỗ 0 trong lầu để trống cho người xem
+      dan = [ghe[1], ghe[2], ghe[3], nghi].map((c, i) => { const n = nhanVat(["cu", "ba", "nam", "nu"][i]); S.add(n); n.position.set(c.x, floorAt(c.x, c.z), c.z); n.rotation.y = c.mat; n.userData.ngoi({ kieu: c.kieu, cao: c.cao, ban: banTra(c) }); return { n, lech: i * 2.7, ngay: i === 2 }; });
       for (const [i, l] of ["be", "gai"].entries()) { const n = nhanVat(l); S.add(n); dan.push({ n, tre: i }); } }
     if (!hien) { for (const d of dan) d.n.visible = false; return; }
     tg += dt;

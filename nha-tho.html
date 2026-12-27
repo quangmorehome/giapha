@@ -52,7 +52,7 @@ body.walk #mole{display:none}
 <div id="joy" hidden role="group" aria-label="Cần điều khiển đi lại"><span></span></div>
 <button type="button" id="gan" hidden></button>
 <div id="nv" role="group" aria-label="Nhân vật">
-<div id="nvc"><button type="button" data-n="nam">Nam</button><button type="button" data-n="nu">Nữ</button><button type="button" data-n="cu">Cụ ông</button><button type="button" data-n="be">Bé trai</button><button type="button" data-n="gai">Bé gái</button></div>
+<div id="nvc"><button type="button" data-n="nam">Nam</button><button type="button" data-n="nu">Nữ</button><button type="button" data-n="cu">Cụ ông</button><button type="button" data-n="ba">Cụ bà</button><button type="button" data-n="be">Bé trai</button><button type="button" data-n="gai">Bé gái</button></div>
 <div id="nvl"><button type="button" data-l="chap">Chắp tay</button><button type="button" data-l="vai">Vái lạy</button><button type="button" data-l="huong">Thắp hương</button><button type="button" data-l="tour">▶ Tự đi một vòng</button><button type="button" data-l="speed">Tốc độ ×1</button></div>
 </div>
 <div id="card" hidden role="dialog" aria-labelledby="ct"><button type="button" id="cx" aria-label="Đóng">×</button><h2 id="ct"></h2><p id="cp" aria-live="polite"></p><button type="button" id="ca" hidden></button></div>
@@ -66,7 +66,6 @@ body.walk #mole{display:none}
 <button data-v="ho" aria-pressed="false">Hồ cá, hoa sen</button>
 <button data-v="cong" aria-pressed="true">Cổng</button>
 <button data-v="san" aria-pressed="false">Sân đình</button>
-<button data-v="banda" aria-pressed="false">Bàn đá, chõng tre</button>
 <button data-v="lautra" aria-pressed="false">Lầu trà</button>
 <button data-v="luhuong" aria-pressed="false">Lư hương</button>
 <button data-v="tienduong" aria-pressed="false">Tiền đường</button>
@@ -115,12 +114,12 @@ document.getElementById("nvl").onclick=function(e){var b=e.target.closest("butto
 <script>(function(){var n=document.getElementById("nav");function h(){document.documentElement.style.setProperty("--nav",n.offsetHeight+"px")}addEventListener("resize",h);h()})();</script>
 <script src="assets/troi.js"></script>
 <script>TROI.on(function(d){var b=document.getElementById("troi");b.textContent=TROI.icon()+" TP.HCM"+(d.nhiet!=null?" "+Math.round(d.nhiet)+"°":"")+(d.aqi!=null?" · AQI "+Math.round(d.aqi):"");b.hidden=false});</script>
-<script defer src="assets/tho/nhatho.js?v=2812b"></script>
+<script defer src="assets/tho/nhatho.js?v=2812c"></script>
 <script>
 </script>
 <script>
 addEventListener("load",function(){var w=document.getElementById("wait");setTimeout(function(){var n=0,t=setInterval(function(){if(window.NhaTho&&NhaTho.ready){w.remove();clearInterval(t)}else if(++n>60){w.textContent="Máy này không dựng được hình 3D.";clearInterval(t)}},500)},100)});
 </script>
-<script src="assets/tho/zh.js?v=2812"></script>
+<script src="assets/tho/zh.js?v=2812c"></script>
 </body>
 </html>
