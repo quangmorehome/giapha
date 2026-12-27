@@ -430,9 +430,24 @@ JS = """/*MOD:zhlich*/
       return r;
     };
   });
+  // Văn khấn, Gieo quẻ: chỉ đổi câu khớp nguyên văn (không đụng bài khấn và tên người)
+  var V = %s, hen = 0;
+  function khop() {
+    hen = 0;
+    var m = document.querySelector("main"); if (!m || U.lang !== "zh" || !/^#(van-khan|gieo-que)/.test(location.hash)) return;
+    var w = document.createTreeWalker(m, NodeFilter.SHOW_TEXT), n;
+    while ((n = w.nextNode())) {
+      var s = n.nodeValue.trim(), p = n.parentNode;
+      if (V.hasOwnProperty(s) && !(p.closest && p.closest(".vk-text,script,style"))) n.nodeValue = n.nodeValue.replace(s, function () { return V[s]; });
+    }
+    Array.prototype.forEach.call(m.querySelectorAll("[placeholder],[aria-label],[title]"), function (e) {
+      ["placeholder", "aria-label", "title"].forEach(function (a) { var v = e.getAttribute(a); if (v && V.hasOwnProperty(v)) e.setAttribute(a, V[v]); });
+    });
+  }
+  if (root.MutationObserver) new MutationObserver(function () { if (!hen) hen = setTimeout(khop, 30); }).observe(document.documentElement, { childList: true, subtree: true });
   GP.zhTr = tr;
 })(typeof window !== "undefined" ? window : globalThis);
 /*END:zhlich*/
 """
-open("tools/mods/m9n_zh.js", "w", encoding="utf-8").write(JS % (json.dumps(D, ensure_ascii=False, separators=(",", ":")), json.dumps(TERMS, ensure_ascii=False, separators=(",", ":")), json.dumps(LE, ensure_ascii=False, separators=(",", ":")), "|".join(v for v, _ in CAN), "|".join(v for v, _ in CHI)))
+open("tools/mods/m9n_zh.js", "w", encoding="utf-8").write(JS % (json.dumps(D, ensure_ascii=False, separators=(",", ":")), json.dumps(TERMS, ensure_ascii=False, separators=(",", ":")), json.dumps(LE, ensure_ascii=False, separators=(",", ":")), "|".join(v for v, _ in CAN), "|".join(v for v, _ in CHI), json.dumps(json.load(open("tools/zh_vk.json", encoding="utf-8")), ensure_ascii=False, separators=(",", ":"))))
 print(len(D))

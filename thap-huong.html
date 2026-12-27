@@ -93,5 +93,6 @@ function hong(){$("#stage").textContent="Máy này không dựng được hình 
 setTimeout(function(){var j=document.createElement("script");j.src="assets/tho/app.js?v=2512c";j.onerror=hong;j.onload=function(){var c=$("#cho");if(c)c.remove();if(!window.BanTho){hong();return}var q=$("#q"),n=BanTho.muc==="nhe";q.hidden=false;q.textContent=n?"Đồ hoạ: nhẹ":"Đồ hoạ: đẹp";q.onclick=function(){var u=new URLSearchParams(location.search);u.set("q",n?"cao":"nhe");location.search=u}};document.body.appendChild(j)},60);
 })();
 </script>
+<script src="assets/tho/zh.js?v=2712"></script>
 </body>
 </html>
