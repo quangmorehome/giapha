@@ -378,14 +378,16 @@ khoảng #:#, #/#=约 #:#，#/#
 📅 Về Lịch=📅 返回日历
 """)
 
+LE = json.load(open("tools/zh_le.json", encoding="utf-8"))
 JS = """/*MOD:zhlich*/
 // Tiếng Trung cho trang Chọn ngày và Việc tốt (sinh bởi tools/zh_gen.py, đừng sửa tay)
 (function (root) {
   "use strict";
   var GP = root.GP, U = GP && GP.ui; if (!U || !U.pages || !root.document) return;
-  var D = %s, T = %s;
+  var D = %s, T = %s, E = %s; // E: câu nguyên văn
   var CC = /(^|[^A-Za-zÀ-ỹ])((?:(?:%s) )?(?:%s))(?![A-Za-zÀ-ỹ])/g;
   function one(s) {
+    if (E[s] !== undefined) return E[s];
     var g;
     if ((g = /^(\\d+) Tháng (\\d+)( nhuận)?, (.+)$/.exec(s)) && T[g[4]]) return T[g[4]] + "年 " + (g[3] ? "闰" : "") + g[2] + "月" + g[1] + "日";
     if ((g = /^Giờ (.+?) · (\\d+:\\d+)$/.exec(s)) && T[g[1]]) return T[g[1]] + "时 · " + g[2];
@@ -415,16 +417,22 @@ JS = """/*MOD:zhlich*/
     });
     return t.innerHTML;
   }
-  ["ngay", "cat-lanh"].forEach(function (id) {
+  function dom() { // phần được vẽ thêm sau khi trang đã hiện
+    var w = document.createTreeWalker(document.querySelector("main") || document.body, NodeFilter.SHOW_TEXT), n, v;
+    while ((n = w.nextNode())) { if (/^(SCRIPT|STYLE)$/.test(n.parentNode.tagName)) continue; v = tr(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; }
+  }
+  ["ngay", "cat-lanh", "ngay-le", "ngay-tet"].forEach(function (id) {
     var old = U.pages[id]; if (!old) return;
     U.pages[id] = function () {
       var o = old.apply(this, arguments); if (U.lang !== "zh" || !o || typeof o.html !== "string") return o;
-      var r = {}; for (var k in o) r[k] = o[k]; r.html = zh(o.html); return r;
+      var r = {}; for (var k in o) r[k] = o[k]; r.html = zh(o.html);
+      r.after = function () { if (o.after) o.after.apply(this, arguments); setTimeout(dom, 0); };
+      return r;
     };
   });
   GP.zhTr = tr;
 })(typeof window !== "undefined" ? window : globalThis);
 /*END:zhlich*/
 """
-open("tools/mods/m9n_zh.js", "w", encoding="utf-8").write(JS % (json.dumps(D, ensure_ascii=False, separators=(",", ":")), json.dumps(TERMS, ensure_ascii=False, separators=(",", ":")), "|".join(v for v, _ in CAN), "|".join(v for v, _ in CHI)))
+open("tools/mods/m9n_zh.js", "w", encoding="utf-8").write(JS % (json.dumps(D, ensure_ascii=False, separators=(",", ":")), json.dumps(TERMS, ensure_ascii=False, separators=(",", ":")), json.dumps(LE, ensure_ascii=False, separators=(",", ":")), "|".join(v for v, _ in CAN), "|".join(v for v, _ in CHI)))
 print(len(D))
