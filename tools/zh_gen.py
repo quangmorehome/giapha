@@ -430,15 +430,15 @@ JS = """/*MOD:zhlich*/
       return r;
     };
   });
-  // Văn khấn, Gieo quẻ: chỉ đổi câu khớp nguyên văn (không đụng bài khấn và tên người)
+  // Các trang nhiều chữ: chỉ đổi câu khớp nguyên văn (không đụng bài khấn và tên người)
   var V = %s, hen = 0;
   function khop() {
     hen = 0;
-    var m = document.querySelector("main"); if (!m || U.lang !== "zh" || !/^#(van-khan|gieo-que)/.test(location.hash)) return;
+    var m = document.querySelector("main"); if (!m || U.lang !== "zh" || !/^(#\\/?)?($|(trang-chu|van-khan|gieo-que|dong-thoi-gian|anh-hung|gia-huan|bai-viet|phap-luat|thiep|ung-ho|gioi-thieu|lich|phong-thuy|phong-tuc|ngay|dao-mau|bia-mo|noi-guong|lang-ho|coi-nguon|hanh-trinh|cau-chuyen|tho-ca|ca-dao|tuc-ngu|hat-ru|dong-dao|truyen-co|sach-van-hoc|tim-ho-hang)(?![a-z]))/.test(location.hash)) return;\n    var so = /^#gia-huan/.test(location.hash) ? {"Một": "一", "Hai": "二", "Ba": "三", "Bốn": "四", "Năm": "五", "Sáu": "六", "Bảy": "七", "Tám": "八", "Chín": "九", "Mười": "十"} : {};
     var w = document.createTreeWalker(m, NodeFilter.SHOW_TEXT), n;
     while ((n = w.nextNode())) {
-      var s = n.nodeValue.trim(), p = n.parentNode;
-      if (V.hasOwnProperty(s) && !(p.closest && p.closest(".vk-text,script,style"))) n.nodeValue = n.nodeValue.replace(s, function () { return V[s]; });
+      var s = n.nodeValue.trim(), p = n.parentNode, z = V.hasOwnProperty(s) ? V[s] : so.hasOwnProperty(s) ? so[s] : null;
+      if (z !== null && !(p.closest && p.closest(".vk-text,script,style"))) n.nodeValue = n.nodeValue.replace(s, function () { return z; });
     }
     Array.prototype.forEach.call(m.querySelectorAll("[placeholder],[aria-label],[title]"), function (e) {
       ["placeholder", "aria-label", "title"].forEach(function (a) { var v = e.getAttribute(a); if (v && V.hasOwnProperty(v)) e.setAttribute(a, V[v]); });
