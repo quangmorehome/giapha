@@ -3,6 +3,7 @@
   "use strict";
   var GP = G.GP, U = GP.ui, P = U.pages, t = U.t, esc = U.esc;
   var ST = { root: "", mode: "all", sel: "", me: "", auto: true, full: false, sp: true, noGL: false, tod: null, todPlay: false, snd: true };
+  function T3(v, e, z) { return U.lang === "en" ? e : U.lang === "zh" ? z : v; }
   var RM = G.matchMedia && G.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function hash(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); }
@@ -129,7 +130,7 @@
       ctx.save(); ctx.globalAlpha = al; ctx.font = (strong ? "700 " : "600 ") + fs.toFixed(1) + "px " + font; ctx.textAlign = "center"; ctx.textBaseline = "top";
       var tx = q.x, ty = q.y + .34 * s * 1.05, nm = short(U.nameOf(n.id), 15); ctx.lineWidth = 3; ctx.strokeStyle = "rgba(14,8,18,.85)"; ctx.lineJoin = "round"; ctx.strokeText(nm, tx, ty);
       ctx.fillStyle = strong ? "#ffe39a" : n.dead ? "#e9c58c" : "#fff2dc"; ctx.fillText(nm, tx, ty);
-      if (s > 46 || strong) { var y2 = yrs(n.p), tt = "Đời " + U.gen(n.p) + (y2 ? " · " + y2 : ""); ctx.font = "500 " + Math.max(8, fs * .78).toFixed(1) + "px " + font; ctx.fillStyle = "rgba(255,226,170,.8)"; ctx.strokeText(tt, tx, ty + fs + 1); ctx.fillText(tt, tx, ty + fs + 1); }
+      if (s > 46 || strong) { var y2 = yrs(n.p), tt = T3("Đời " + U.gen(n.p), "Gen " + U.gen(n.p), "第" + U.gen(n.p) + "代") + (y2 ? " · " + y2 : ""); ctx.font = "500 " + Math.max(8, fs * .78).toFixed(1) + "px " + font; ctx.fillStyle = "rgba(255,226,170,.8)"; ctx.strokeText(tt, tx, ty + fs + 1); ctx.fillText(tt, tx, ty + fs + 1); }
       ctx.restore();
     }
     function frame(ts) {
@@ -247,11 +248,11 @@
     var c = document.getElementById("c3-card"); if (!c) return;
     var n = BD && id && BD.byKey[id]; if (!n) { c.className = "c3-card"; c.innerHTML = ""; return; }
     var line = [], real = !n.isSp || n.hasId, pid = n.id;
-    if (n.isSp) { line.push((n.g === "f" ? "Vợ" : n.g === "m" ? "Chồng" : "Vợ/chồng") + " của " + U.nameOf(n.host.id)); if (n.dead) line.push("Đã mất"); }
-    else { var p = n.p, ys = yrs(p), g = U.gen(p); if (g) line.push("Đời " + g); if (ys) line.push(ys); line.push(n.dead ? "Đã mất" : "Còn sống"); if (n.ch.length) line.push(n.ch.length + " con"); }
+    if (n.isSp) { line.push(T3((n.g === "f" ? "Vợ" : n.g === "m" ? "Chồng" : "Vợ/chồng") + " của " + U.nameOf(n.host.id), (n.g === "f" ? "Wife" : n.g === "m" ? "Husband" : "Spouse") + " of " + U.nameOf(n.host.id), U.nameOf(n.host.id) + "的" + (n.g === "f" ? "妻子" : n.g === "m" ? "丈夫" : "配偶"))); if (n.dead) line.push(T3("Đã mất", "Deceased", "已故")); }
+    else { var p = n.p, ys = yrs(p), g = U.gen(p); if (g) line.push(T3("Đời " + g, "Gen " + g, "第" + g + "代")); if (ys) line.push(ys); line.push(n.dead ? T3("Đã mất", "Deceased", "已故") : T3("Còn sống", "Living", "健在")); if (n.ch.length) line.push(n.ch.length + T3(" con", " children", "个子女")); }
     c.className = "c3-card on";
     c.innerHTML = '<b class="c3-n">' + esc(n.name) + "</b><small>" + esc(line.join(" · ")) + "</small>" + (!n.isSp && n.sp.length ? "<small>♥ " + esc(n.sp.join(", ")) + "</small>" : "") +
-      '<div class="c3-bt">' + (real ? '<a class="btn" href="#nguoi-' + esc(pid) + '">Xem hồ sơ</a>' : "") + (real && !n.isSp ? '<button type="button" class="btn" data-act="c3-me" data-id="' + esc(pid) + '">Tôi là người này</button>' : "") + '<button type="button" class="btn ghost" data-act="c3-x" aria-label="Đóng">✕</button></div>';
+      '<div class="c3-bt">' + (real ? '<a class="btn" href="#nguoi-' + esc(pid) + '">' + T3("Xem hồ sơ", "View profile", "查看档案") + '</a>' : "") + (real && !n.isSp ? '<button type="button" class="btn" data-act="c3-me" data-id="' + esc(pid) + '">' + T3("Tôi là người này", "This is me", "这是我") + '</button>' : "") + '<button type="button" class="btn ghost" data-act="c3-x" aria-label="' + T3("Đóng", "Close", "关闭") + '">✕</button></div>';
   }
   function dn(id) { return (function c(i, s) { if (s[i]) return 0; s[i] = 1; return 1 + kids(i).reduce(function (a, k) { return a + c(k.id, s); }, 0); })(id, {}); }
 
@@ -262,22 +263,22 @@
     var ngAll = (U.dgNgoaiRoots ? U.dgNgoaiRoots() : []).filter(function (p) { var h = {}; noi.forEach(function (q) { h[q.id] = 1; }); return !h[p.id]; }), ngSet = {}; ngAll.forEach(function (p) { ngSet[p.id] = 1; });
     (function () { var drop = {}; ngAll.forEach(function (p) { if (drop[p.id]) return; (U.spousesOf(p.id) || []).forEach(function (sp) { if (sp.spouse_person_id && sp.spouse_person_id !== p.id) drop[sp.spouse_person_id] = 1; }); }); var kc = {}; ngAll.forEach(function (p) { if (drop[p.id]) return; var ks = U.famKids(p.id).map(function (k) { return k.id; }); if (ks.some(function (k) { return kc[k]; })) drop[p.id] = 1; else ks.forEach(function (k) { kc[k] = 1; }); }); ngAll = ngAll.filter(function (p) { return !drop[p.id]; }); ngSet = {}; ngAll.forEach(function (p) { ngSet[p.id] = 1; }); })(); // vợ chồng cùng một gia đình: chỉ một gốc
     var roots = noi.concat(ngAll);
-    if (!roots.length) return { title: "Cây 3D", html: "<h1>🌌 Cây 3D</h1><p class='muted'>" + esc(t("lich.khong_co")) + "</p>" };
+    if (!roots.length) return { title: T3("Cây 3D", "3D tree", "3D家族树"), html: "<h1>🌌 " + T3("Cây 3D", "3D tree", "3D家族树") + "</h1><p class='muted'>" + esc(t("lich.khong_co")) + "</p>" };
     function dnx(id, ng) { var o = ST.ng; ST.ng = ng; var n = dn(id); ST.ng = o; return n; }
     if (!ST.root || !V.by[ST.root] || !roots.some(function (p) { return p.id === ST.root; })) ST.root = (noi.length ? noi : roots).slice().sort(function (a, b) { return dnx(b.id, false) - dnx(a.id, false); })[0].id;
     ST.ng = !!ngSet[ST.root];
     var vp = U.viewerPid && U.viewerPid(); if (!ST.me && vp) ST.me = vp;
     function opt(p, ng) { return '<option value="' + esc(p.id) + '"' + (p.id === ST.root ? " selected" : "") + ">" + esc(U.nameOf(p.id)) + " · " + dnx(p.id, ng) + "</option>"; }
-    var opts = roots.length > 1 ? '<select id="c3-root" class="c3-sel" data-on="c3-root" aria-label="Chọn gốc cây">' + (ngAll.length ? '<optgroup label="Nội tộc">' : "") + noi.map(function (p) { return opt(p, false); }).join("") + (ngAll.length ? '</optgroup><optgroup label="Ngoại tộc (thông gia)">' + ngAll.map(function (p) { return opt(p, true); }).join("") + "</optgroup>" : "") + "</select>" : "";
+    var opts = roots.length > 1 ? '<select id="c3-root" class="c3-sel" data-on="c3-root" aria-label="' + T3("Chọn gốc cây", "Choose root", "选择根") + '">' + (ngAll.length ? '<optgroup label="' + T3("Nội tộc", "Clan", "内族") + '">' : "") + noi.map(function (p) { return opt(p, false); }).join("") + (ngAll.length ? '</optgroup><optgroup label="' + T3("Ngoại tộc (thông gia)", "In-laws", "外族（姻亲）") + '">' + ngAll.map(function (p) { return opt(p, true); }).join("") + "</optgroup>" : "") + "</select>" : "";
     return {
-      title: "Cây 3D", after: mount,
-      html: "<h1>🌌 Cây 3D</h1><p class='muted c3-intro'>Vuốt để xoay, hai ngón để phóng to, chạm vào lá để xem người đó. Chế độ “Tôi là ai” làm sáng đường từ bạn lên thủy tổ.</p>" +
-        '<div class="c3-wrap" id="c3-wrap"><canvas id="c3-gl"></canvas><canvas id="c3-cv" tabindex="0" aria-label="Cây gia phả 3D"></canvas>' +
-        '<div class="c3-bar"><div class="c3-seg"><button type="button" data-act="c3-mode" data-k="all" class="on">Toàn cảnh</button><button type="button" data-act="c3-mode" data-k="me">Tôi là ai</button></div>' + opts + "</div>" +
-        '<div class="c3-tools"><button type="button" data-act="c3-z" data-v="0.8" aria-label="Phóng to">＋</button><button type="button" data-act="c3-z" data-v="1.25" aria-label="Thu nhỏ">−</button><button type="button" data-act="c3-reset" aria-label="Về toàn cảnh">⟲</button><button type="button" data-act="c3-fish" aria-label="Xem cá koi">🐟</button><button type="button" data-act="c3-sp" id="c3-sp" aria-label="Hiện vợ/chồng" class="on">♥</button><button type="button" data-act="c3-auto" id="c3-auto" aria-label="Tự xoay">⏸</button><button type="button" data-act="c3-full" aria-label="Toàn màn hình">⛶</button></div>' +
-        '<div class="c3-tod" id="c3-tod-w"><button type="button" class="c3-todp" id="c3-todp" data-act="c3-todp" aria-label="Chạy ngày đêm">▶</button><button type="button" class="c3-todp" id="c3-wx" data-act="c3-wx" aria-label="Thời tiết" title="Thời tiết">🌤️</button><button type="button" class="c3-todp" id="c3-snd" data-act="c3-snd" aria-label="Âm thanh thiên nhiên" title="Âm thanh: thác, suối, dế">' + (sndPref() ? "🔊" : "🔇") + '</button><div class="c3-todr"><input type="range" id="c3-tod" min="0" max="24" step="0.02" value="' + todNow() + '" aria-label="Thời gian trong ngày"><div class="c3-todi"><span>🌙</span><span>🌅</span><span>☀️</span><span>🌇</span><span>🌙</span></div></div><b id="c3-tod-t">' + todFmt(todNow()) + '</b></div>' +
+      title: T3("Cây 3D", "3D tree", "3D家族树"), after: mount,
+      html: "<h1>🌌 " + T3("Cây 3D", "3D tree", "3D家族树") + "</h1><p class='muted c3-intro'>" + T3("Vuốt để xoay, hai ngón để phóng to, chạm vào lá để xem người đó. Chế độ “Tôi là ai” làm sáng đường từ bạn lên thủy tổ.", "Swipe to rotate, pinch to zoom, tap a leaf to see the person. “Who am I” lights the path from you to the founding ancestor.", "滑动旋转，双指缩放，点击树叶查看人物。“我是谁”会点亮从您到始祖的路径。") + "</p>" +
+        '<div class="c3-wrap" id="c3-wrap"><canvas id="c3-gl"></canvas><canvas id="c3-cv" tabindex="0" aria-label="' + T3("Cây gia phả 3D", "3D family tree", "3D家族树") + '"></canvas>' +
+        '<div class="c3-bar"><div class="c3-seg"><button type="button" data-act="c3-mode" data-k="all" class="on">' + T3("Toàn cảnh", "Overview", "全景") + '</button><button type="button" data-act="c3-mode" data-k="me">' + T3("Tôi là ai", "Who am I", "我是谁") + '</button></div>' + opts + "</div>" +
+        '<div class="c3-tools"><button type="button" data-act="c3-z" data-v="0.8" aria-label="' + T3("Phóng to", "Zoom in", "放大") + '">＋</button><button type="button" data-act="c3-z" data-v="1.25" aria-label="' + T3("Thu nhỏ", "Zoom out", "缩小") + '">−</button><button type="button" data-act="c3-reset" aria-label="' + T3("Về toàn cảnh", "Reset view", "返回全景") + '">⟲</button><button type="button" data-act="c3-fish" aria-label="' + T3("Xem cá koi", "See koi", "看锦鲤") + '">🐟</button><button type="button" data-act="c3-sp" id="c3-sp" aria-label="' + T3("Hiện vợ/chồng", "Show spouses", "显示配偶") + '" class="on">♥</button><button type="button" data-act="c3-auto" id="c3-auto" aria-label="' + T3("Tự xoay", "Auto rotate", "自动旋转") + '">⏸</button><button type="button" data-act="c3-full" aria-label="' + T3("Toàn màn hình", "Full screen", "全屏") + '">⛶</button></div>' +
+        '<div class="c3-tod" id="c3-tod-w"><button type="button" class="c3-todp" id="c3-todp" data-act="c3-todp" aria-label="' + T3("Chạy ngày đêm", "Day-night cycle", "昼夜循环") + '">▶</button><button type="button" class="c3-todp" id="c3-wx" data-act="c3-wx" aria-label="' + T3("Thời tiết", "Weather", "天气") + '" title="' + T3("Thời tiết", "Weather", "天气") + '">🌤️</button><button type="button" class="c3-todp" id="c3-snd" data-act="c3-snd" aria-label="' + T3("Âm thanh thiên nhiên", "Nature sounds", "自然声音") + '" title="' + T3("Âm thanh: thác, suối, dế", "Waterfall, stream, crickets", "瀑布、溪流、蟋蟀") + '">' + (sndPref() ? "🔊" : "🔇") + '</button><div class="c3-todr"><input type="range" id="c3-tod" min="0" max="24" step="0.02" value="' + todNow() + '" aria-label="' + T3("Thời gian trong ngày", "Time of day", "时间") + '"><div class="c3-todi"><span>🌙</span><span>🌅</span><span>☀️</span><span>🌇</span><span>🌙</span></div></div><b id="c3-tod-t">' + todFmt(todNow()) + '</b></div>' +
         '<div class="c3-me" id="c3-me"></div><div class="c3-card" id="c3-card"></div></div>' +
-        '<p class="muted c3-leg"><span class="lg m"></span>Nam <span class="lg f"></span>Nữ <span class="lg d"></span>Đã mất · <a href="#cay-song">Xem cây phẳng</a></p>'
+        '<p class="muted c3-leg"><span class="lg m"></span>' + T3("Nam", "Male", "男") + ' <span class="lg f"></span>' + T3("Nữ", "Female", "女") + ' <span class="lg d"></span>' + T3("Đã mất", "Deceased", "已故") + ' · <a href="#cay-song">' + T3("Xem cây phẳng", "Flat tree", "平面树") + '</a></p>'
     };
   };
   if (U.hubWrap) U.hubWrap("cay-3d");
@@ -285,7 +286,7 @@
     var box = document.getElementById("c3-me"); if (!box) return;
     if (ST.mode !== "me") { box.className = "c3-me"; box.innerHTML = ""; return; }
     box.className = "c3-me on";
-    box.innerHTML = '<label>Tôi là <select id="c3-pick" data-on="c3-pick"><option value="">— chọn tên —</option>' + BD.nodes.map(function (n) { return '<option value="' + esc(n.id) + '"' + (n.id === ST.sel ? " selected" : "") + ">" + esc(U.nameOf(n.id)) + (U.gen(n.p) ? " · đời " + U.gen(n.p) : "") + "</option>"; }).join("") + "</select></label>";
+    box.innerHTML = '<label>' + T3("Tôi là", "I am", "我是") + ' <select id="c3-pick" data-on="c3-pick"><option value="">— ' + T3("chọn tên", "choose a name", "选择姓名") + ' —</option>' + BD.nodes.map(function (n) { return '<option value="' + esc(n.id) + '"' + (n.id === ST.sel ? " selected" : "") + ">" + esc(U.nameOf(n.id)) + (U.gen(n.p) ? T3(" · đời " + U.gen(n.p), " · gen " + U.gen(n.p), " · 第" + U.gen(n.p) + "代") : "") + "</option>"; }).join("") + "</select></label>";
   }
   function segSync() { var w = document.getElementById("c3-wrap"); if (w) Array.prototype.forEach.call(w.querySelectorAll(".c3-seg button"), function (b) { b.classList.toggle("on", b.getAttribute("data-k") === ST.mode); }); }
   function mount() {
@@ -320,7 +321,7 @@
   U.acts["c3-fish"] = function () {
     if (!SC || !SC.fish) return; var s = SC.fish(), w = document.getElementById("c3-wrap"); if (!w) return;
     var el = document.getElementById("c3-fl"); if (!el) { el = document.createElement("div"); el.id = "c3-fl"; el.className = "c3-fl"; w.appendChild(el); }
-    el.textContent = s || "Về toàn cảnh"; el.style.opacity = 1; clearTimeout(el._t); el._t = setTimeout(function () { el.style.opacity = 0; }, 3000);
+    el.textContent = s || T3("Về toàn cảnh", "Overview", "返回全景"); el.style.opacity = 1; clearTimeout(el._t); el._t = setTimeout(function () { el.style.opacity = 0; }, 3000);
   };
   U.acts["c3-reset"] = function () { if (SC) { SC.select(""); SC.reset(); } };
   U.acts["c3-x"] = function () { if (SC) { SC.select(""); if (ST.mode === "all") SC.reset(); } };
