@@ -130,7 +130,7 @@ export function tuongTac({ S, C, R, box, sun, hemi, skyMat, smokeT, sunDir, denD
     gioDang = h; const TD = todCalc(h), n = TD.night, se = TD.sd[1], vang = (1 - Math.min(1, Math.max(0, se / 0.2))) * (1 - n);
     const am = U_TROI[troi] || 0;
     skyMat.uniforms.night.value = n; skyMat.uniforms.vang.value = vang; skyMat.uniforms.may.value = am;
-    troiU.dat(TD, am);
+    troiU.dat(TD, am, h);
     const v = Math.min(1, Math.max(0, (h - 5.6) / 12.8)), cao = Math.sin(v * Math.PI);
     sunDir.set(Math.cos(v * Math.PI) * 0.85, 0.16 + cao * 0.78, 0.5).normalize().lerp(nang0, n).normalize();
     sun.color.setHex(day.sun).lerp(mauSom, vang).lerp(tmp.setHex(0x8ea8e0), n);
@@ -154,7 +154,7 @@ export function tuongTac({ S, C, R, box, sun, hemi, skyMat, smokeT, sunDir, denD
   return {
     mode, thap,
     mua: () => troi === "rain",
-    gio(h) { gioTay = h; if (h != null) { che = "tu"; fest.visible = false; theoGio(); } },
+    gio(h) { gioTay = h; if (h != null) { che = "tu"; fest.visible = false; } if (che === "tu") theoGio(); },
     gioDang: () => gioDang,
     troi(k) { troi = k; if (che === "tu") theoGio(); else mode(che); },
     stop(v) { const id = AT_STOP[v]; show(id ? ITEMS.find((i) => i[0] === id) : null); },

@@ -176,11 +176,18 @@ export function diBo({ C, box, S, onHuong, onCa }) {
     if (!dan) { if (!hien) return;
       const ghe = GHE.filter((g) => g.kieu === "tra" && g.cao < 0.5);
       const nghi = GHE.find((g) => g.kieu === "nghi" && g.x > 0); // chỗ 0 trong lầu để trống cho người xem
-      dan = [ghe[1], ghe[2], ghe[3], nghi].map((c, i) => { const n = nhanVat(["cu", "ba", "nam", "nu"][i]); S.add(n); n.position.set(c.x, floorAt(c.x, c.z), c.z); n.rotation.y = c.mat; n.userData.ngoi({ kieu: c.kieu, cao: c.cao, ban: banTra(c) }); return { n, lech: i * 2.7, ngay: i === 2 }; });
+      dan = [ghe[1], ghe[2], ghe[3], nghi].map((c, i) => { const n = nhanVat(["cu", "ba", "nam", "nu"][i]); S.add(n); n.position.set(c.x, floorAt(c.x, c.z), c.z); n.rotation.y = c.mat; n.userData.ngoi({ kieu: c.kieu, cao: c.cao, ban: banTra(c) }); return { n, lech: i * 2.7, ngay: i === 2, nghi: i === 3 ? c : null }; });
       for (const [i, l] of ["be", "gai"].entries()) { const n = nhanVat(l); S.add(n); dan.push({ n, tre: i }); } }
     if (!hien) { for (const d of dan) d.n.visible = false; return; }
     tg += dt;
     for (const d of dan) { d.n.visible = !(dem && (d.tre !== undefined || d.ngay)); if (!d.n.visible) continue;
+      // người ngồi ghế ngoài sân: mưa thì đứng dậy vào tiền đường, tạnh thì ra ngồi lại
+      if (d.nghi && (mua || d.tru)) {
+        const c = d.nghi, q = d.n.position; if (!d.tru) d.n.userData.ngoi(null);
+        const tr = tru(d, mua, q, 3.6, [3.1, 2.7], dt, 1.3);
+        if (tr) { q.set(tr.x, floorAt(tr.x, tr.z), tr.z); d.n.rotation.y = tr.h; d.n.userData.tick(dt, tr.di ? 1.3 : 0); continue; }
+        q.set(c.x, floorAt(c.x, c.z), c.z); d.n.rotation.y = c.mat; d.n.userData.ngoi({ kieu: c.kieu, cao: c.cao, ban: banTra(c) });
+      }
       if (d.tre === undefined) { d.n.userData.tick(dt + d.lech, 0); d.lech = 0; continue; }
       // đuổi nhau vòng quanh sân, thỉnh thoảng dừng lại
       const q = d.n.position, tr = tru(d, mua, q, 3.6, [[3.9, 3.1], [4.5, 4.4]][d.tre], dt, 2);

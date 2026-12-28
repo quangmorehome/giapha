@@ -14,7 +14,8 @@ import { makeDragon } from "./rong.js";
 import { gop } from "./gop.js";
 import { NHE, MUC } from "./muc.js";
 import { MUA, LA } from "./mua.js";
-import { luyTre, cayMua, bayBay, laG, laMat } from "./canhvat.js";
+import { luyTre, bayBay, laG, laMat } from "./canhvat.js";
+import { cayAnh } from "./cayanh.js";
 import { sonThuy } from "./sonthuy.js";
 import { trang3d } from "./trang3d.js";
 import { danCho } from "./cho.js";
@@ -425,6 +426,7 @@ function lauTra(cx, cz) {
 lauTra(-7.9, 17.6);
 /* ---------- đêm lên đèn: viền mái, đèn lồng, quầng sáng trên sân ---------- */
 const denDem = new T.Group(); denDem.visible = false; S.add(denDem);
+const longDen = new T.Group();
 function lenDen() {
   const sang = (c, o) => new T.MeshBasicMaterial(Object.assign({ color: c, toneMapped: false, fog: false }, o));
   const ong = vien.map((p) => new T.TubeGeometry(new T.CatmullRomCurve3(p), p.length * 2, 0.045, 4));
@@ -437,7 +439,7 @@ function lenDen() {
   for (let a = 0.2; a < 3; a += 0.31) hoaDang.push(V3(Math.cos(a) * (5.2 + (a * 7) % 1.4), 0.17, GZ + 3.2 + Math.sin(a) * (5.2 + (a * 5) % 1.4)));
   for (const x of [-4.5, -2, 2, 4.5]) vungSang.push([x, 0.09, GZ + 4.5, 1.1]); // ánh đèn loang mặt hồ
   vungSang.push([0, 0.07, 11.2, 3.2], [0, 0.07, GZ - 1.5, 3], [0, 0.07, 19, 5]);
-  const m4 = new T.Matrix4(), rai = (g, m, ds, dat) => { const o = new T.InstancedMesh(g, m, ds.length); ds.forEach((p, i) => o.setMatrixAt(i, dat(p))); denDem.add(o); };
+  const m4 = new T.Matrix4(), rai = (g, m, ds, dat) => { const o = new T.InstancedMesh(g, m, ds.length); ds.forEach((p, i) => o.setMatrixAt(i, dat(p))); longDen.add(o); };
   const day = (p) => p.day || 0.28, tai = (dy) => (p) => m4.makeTranslation(p.x, p.y + dy, p.z);
   // thân đèn lồng Hội An: múi tre nổi, bọc lụa đỏ sáng giữa
   const lua = cv(256, 64, (g, w, h) => { const d = g.createLinearGradient(0, 0, 0, h); d.addColorStop(0, "#8a1408"); d.addColorStop(0.5, "#ffb347"); d.addColorStop(1, "#8a1408"); g.fillStyle = d; g.fillRect(0, 0, w, h); for (let i = 0; i < 12; i++) { const x = (i * w) / 12; const s = g.createLinearGradient(x, 0, x + w / 12, 0); s.addColorStop(0, "rgba(60,0,0,.65)"); s.addColorStop(0.5, "rgba(255,200,120,.12)"); s.addColorStop(1, "rgba(60,0,0,.65)"); g.fillStyle = s; g.fillRect(x, 0, w / 12, h); } });
@@ -450,22 +452,17 @@ function lenDen() {
   rai(new T.SphereGeometry(0.05, 8, 6), sang(0xfff0b0), hoaDang, tai(0.03));
   const hao = cv(128, 128, (g, w, h) => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(0.35, "rgba(255,255,255,.38)"); r.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = r; g.fillRect(0, 0, w, h); });
   const mai = [[tileM, 0x6a2c0c], [lotM, 0x8a4a20]].map(([m, c]) => ({ m, c, cu: m.emissive.getHex() }));
-  denDem.userData.bat = (b) => mai.forEach((x) => x.m.emissive.setHex(b ? x.c : x.cu)); // ngói hắt ánh đèn
+  denDem.userData.bat = (b) => { mai.forEach((x) => x.m.emissive.setHex(b ? x.c : x.cu)); // ngói hắt ánh đèn
+    longDen.children.forEach((o) => { const c = (o.userData.goc ||= o.material.color.clone()); o.material.color.copy(c).multiplyScalar(b ? 1 : 0.55); }); };
   const cong = { map: hao, transparent: true, depthWrite: false, blending: T.AdditiveBlending };
   denDem.add(new T.Points(new T.BufferGeometry().setFromPoints(denTreo.concat(hoaDang)), new T.PointsMaterial(Object.assign({ color: 0xff9a30, size: 1.0, opacity: 0.55, toneMapped: false, fog: false }, cong))));
   const nen = new T.InstancedMesh(new T.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), sang(0xff9c38, Object.assign({ opacity: 0.55 }, cong)), vungSang.length);
   vungSang.forEach((v, i) => nen.setMatrixAt(i, m4.makeScale(v[3], 1, v[3]).setPosition(v[0], v[1], v[2]))); denDem.add(nen);
 }
 const lettered = () => { stele(-9.2, 13.5, Math.PI / 2.4); screen(16.6); gate(); vachTien(-1.5); };
-inst(new T.PlaneGeometry(0.09, 0.06), leafM, bush);
-// luỹ tre, cây làng phía sau
-const clumps = [];
-for (let i = 0; i < 75; i++) { const side = i % 3, x = side === 0 ? -15 - rnd() * 14 : side === 1 ? 15 + rnd() * 14 : rnd() * 46 - 23, z = side === 2 ? -27 - rnd() * 14 : rnd() * 52 - 24, h = 3 + rnd() * 4.5;
-  if (side === 1 && z < 14) continue; // chừa tầm nhìn bên hông cho điểm "Ba cấp nhà"
-  tube([[x, 0, z], [x + rnd() - 0.5, h * 0.6, z + rnd() - 0.5]], 0.16, 0.06, wood, S, 4, 5);
-  for (let k = 0; k < (NHE ? 90 : 300); k++) { const a = rnd() * 6.28, b = Math.acos(rnd() * 2 - 1), r = Math.cbrt(rnd()) * (1.3 + h * 0.18); clumps.push({ p: V3(x + Math.sin(b) * Math.cos(a) * r, h * 0.72 + Math.cos(b) * r * 0.8, z + Math.sin(b) * Math.sin(a) * r), r: [rnd() * 3, rnd() * 3, rnd() * 3], c: LA.cay[(rnd() * 4) | 0] }); } }
-luyTre({ S, inst, tube, M }); cayMua({ S, inst, tube, M, wood });
-inst(new T.PlaneGeometry(0.34, 0.16).scale(NHE ? 1.8 : 1, NHE ? 1.8 : 1, 1), leafM, clumps, !NHE);
+inst(laG(0.1, 0.09), laMat(), bush);
+// luỹ tre (cây lớn ngoài tường là cây ảnh, dựng sau khi gộp hình)
+luyTre({ S, inst, tube, M });
 inst(leafGeo(0.55, 0.11, 0.25), leafM, leaflets);
 inst(leafGeo(0.1, 0.065, -0.25), M({ color: 0xffffff, roughness: 0.5, side: T.DoubleSide, emissive: 0x2a281c }), petals5, false);
 
@@ -580,7 +577,7 @@ new FontFace("Tho", "url(" + HAN + ")").load().then((f) => document.fonts.add(f)
   // chữ Hán chỉ dựng sau khi phông đã nạp
   lettered(); NT = noiThat({ S, mesh, bx, cyl, lathe, ball, tube, rb, inst, wood, lacq, gold, bronze, M, V3 }); const giu = new Set(AO.meshes), mon = Object.values(NT.dang).flatMap((d) => Object.values(d));
   mon.forEach((g) => { gop(g, new Set()); g.traverse((o) => o.isMesh && giu.add(o)); });
-  lenDen(); gop(S, giu); choTick = danCho({ S }); bayTick = bayBay({ S }); sonThuy({ S, u: skyMat.uniforms, NHE }); R.shadowMap.needsUpdate = true; TT = tuongTac({ S, C, R, box, sun, hemi, skyMat, smokeT, sunDir, denDem }); trangTick = trang3d({ S, C, box, skyMat, TT, ngon: () => (localStorage.getItem("gp.lang") || "vi") }); window.NhaTho.ready = true; const nut = document.querySelector('#modes [aria-pressed="true"]'); TT.mode(nut ? nut.getAttribute("data-m") : "tu"); requestAnimationFrame(frame);
+  lenDen(); gop(S, giu); S.add(longDen); cayAnh({ S, R, u: skyMat.uniforms }); choTick = danCho({ S }); bayTick = bayBay({ S }); sonThuy({ S, u: skyMat.uniforms, NHE }); R.shadowMap.needsUpdate = true; TT = tuongTac({ S, C, R, box, sun, hemi, skyMat, smokeT, sunDir, denDem }); trangTick = trang3d({ S, C, box, skyMat, TT, ngon: () => (localStorage.getItem("gp.lang") || "vi") }); window.NhaTho.ready = true; const nut = document.querySelector('#modes [aria-pressed="true"]'); TT.mode(nut ? nut.getAttribute("data-m") : "tu"); requestAnimationFrame(frame);
 });
 window.NhaTho = { gioiThieu() { if (walk.on) return; phim = { t: 0 }; }, view(v, jump) { hetPhim(); if (!STOPS[v]) return; if (walk.on) { walk.set(false); first = true; } stop = v; yaw = pitch = 0; zoom = 1; if (jump) first = true; if (TT) TT.stop(v); },
   mode(m) { if (TT) TT.mode(m); R.shadowMap.needsUpdate = true; },

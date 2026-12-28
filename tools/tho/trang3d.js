@@ -44,7 +44,7 @@ export function trang3d({ S, C, box, skyMat, TT, ngon }) {
   const hop = document.createElement("div"); hop.innerHTML = thanhGio(T3, gioMay, () => false); const thanh = hop.firstChild; document.body.appendChild(thanh);
   const $ = (id) => thanh.querySelector("#" + id), sl = $("c3-tod"), lb = $("c3-tod-t"), bp = $("c3-todp"), bw = $("c3-wx"), bs = $("c3-snd");
   let chay = false, chon = false;
-  const dat = (h) => { chon = true; sl.value = h; lb.textContent = todFmt(h); TT.gio(h); };
+  const dat = (h) => { document.querySelectorAll("#modes button").forEach((b) => b.setAttribute("aria-pressed", "false")); chon = true; sl.value = h; lb.textContent = todFmt(h); TT.gio(h); };
   sl.addEventListener("input", () => { chay = false; bp.textContent = "▶"; dat(parseFloat(sl.value)); });
   bp.addEventListener("click", () => { chay = !chay; h0 = TT.gioDang(); bp.textContent = chay ? "⏸" : "▶"; });
   const troi = (k) => { wx.wxApply(k); bw.textContent = wx.WXI[wx.WXS.indexOf(k)]; TT.troi(k); };
