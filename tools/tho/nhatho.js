@@ -243,8 +243,11 @@ function gate() {
     bx(2.1, 2.4, 0.4, wallM, s * 3.72, 1.2, GZ); bx(1.1, 1.75, 0.46, M({ color: 0x120904 }), s * 3.72, 0.88, GZ); mesh(new T.TorusGeometry(0.55, 0.09, 8, 32, Math.PI), lime, s * 3.72, 1.76, GZ + 0.24); mesh(new T.CircleGeometry(0.55, 32, 0, Math.PI), M({ color: 0x120904 }), s * 3.72, 1.76, GZ + 0.232);
     bx(2.3, 0.3, 0.5, lime, s * 3.72, 2.5, GZ); smallRoof(s * 3.72, GZ, 2.65, 1.25, 0.65);
     // hai cánh cổng gỗ mở vào trong
-    door(s * 1.55, 0.05, GZ - 1.47, 1.65, 2.95, -s * Math.PI / 2);
+    door(s * 1.705, 0.05, GZ - 1.33, 1.65, 2.95, -s * Math.PI / 2);
+    mesh(cyl(0.085, 0.085, 3.1, 12), wood, s * 1.72, 1.55, GZ - 0.51); // trụ quay gắn cánh vào lưng trụ cổng
+    for (const y of [0.45, 1.55, 2.65]) bx(0.09, 0.09, 0.42, darkLime, s * 1.72, y, GZ - 0.66); // bản lề
   }
+  bx(3.72, 0.2, 0.2, wood, 0, 3.14, GZ - 0.52); // ngưỡng trên giữ hai trụ quay
   bx(3.6, 0.42, 0.55, wallM, 0, 3.45, GZ); bx(3.7, 0.12, 0.65, lime, 0, 3.7, GZ); bx(3.0, 0.95, 0.4, wallM, 0, 4.2, GZ); bx(3.7, 0.16, 0.65, lime, 0, 4.75, GZ);
   const top = roof(0, GZ, 4.85, 1.35, 2.35, 0.95, 1.0, 0.5); moon(0, top + 0.75, GZ);
   const pl = relief(2.8, 0.78, (g, W, H) => { border(g, 0, 0, W, H, H * 0.16); ["堂", "祠", "族", "宋"].forEach((c, i) => han(g, c, W * 0.17 + i * W * 0.22, H / 2, H * 0.52)); }, { depth: 0.05 });
