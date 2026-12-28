@@ -32,6 +32,7 @@
   };
   function door(href, ico, ten, mo) { return '<a class="card nt-door" href="' + href + '"><span class="nt-ico" aria-hidden="true">' + ico + "</span><span><b>" + esc(ten) + "</b><small>" + esc(mo) + "</small></span></a>"; }
   function doors() {
+    if (U.guestLocked && U.guestLocked("nha-tho")) return '<div class="nt-doors"><div class="card nt-door"><span class="nt-ico" aria-hidden="true">🔒</span><span><b>' + esc(L("Nhà thờ họ và bàn thờ", "Ancestral house and altar", "祠堂与神龛")) + "</b><small>" + esc(L("Đăng nhập để vào xem", "Sign in to enter", "登录后查看")) + "</small></span></div></div>";
     return '<div class="nt-doors">' + door("nha-tho.html", "🏯", L("Nhà thờ họ 3D", "Ancestral house 3D", "3D祠堂"), L("Đi dạo trong sân, lên ba cấp nhà, thắp hương, dâng lễ", "Walk the yard and halls, offer incense", "漫步庭院、上香献礼")) +
       door("thap-huong.html", "🪔", L("Bàn thờ gia tiên", "Family altar", "祖先神龛"), L("Thắp hương tưởng nhớ tổ tiên", "Offer incense to the ancestors", "上香缅怀先祖")) + "</div>";
   }
