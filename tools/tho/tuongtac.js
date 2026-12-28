@@ -118,8 +118,8 @@ export function tuongTac({ S, C, R, box, sun, hemi, skyMat, smokeT, sunDir, denD
   let che = "ngay", cho_ = 0;
   const U_TROI = { cloud: 0.55, fog: 0.7, rain: 1 }, xam = new T.Color(0xaab2b8);
   let troi = window.TROI ? window.TROI.kind() : "clear";
-  const mua = lamMua(); S.add(mua.o); mua.o.visible = troi === "rain";
-  if (window.TROI) window.TROI.on(() => { const k = window.TROI.kind(); if (k === troi) return; troi = k; mua.o.visible = k === "rain"; mode(che); });
+  const mua = lamMua(); S.add(mua.o); mua.o.visible = false;
+  if (window.TROI) window.TROI.on(() => { const k = window.TROI.kind(); if (k === troi) return; troi = k; mode(che); });
   function anhSang(dark, vang) {
     skyMat.uniforms.night.value = dark ? 1 : 0; skyMat.uniforms.vang.value = vang;
     sun.color.setHex(dark ? 0x8ea8e0 : day.sun); hemi.color.setHex(dark ? 0x8a78a0 : day.hc); if (!dark) sun.color.lerp(mauSom, vang);
@@ -135,8 +135,9 @@ export function tuongTac({ S, C, R, box, sun, hemi, skyMat, smokeT, sunDir, denD
     sun.position.copy(sunDir).multiplyScalar(60); R.shadowMap.needsUpdate = true;
   }
   // theo giờ thật: mặt trời mọc đằng đông (+x), lặn đằng tây, đứng bóng ở phía nam (+z, trước cổng)
+  let gioTay = null;
   function theoGio() {
-    const g = gioVN(), u = (g - 5.6) / 12.8, dark = u < -0.03 || u > 1.03;
+    const g = gioTay ?? gioVN(), u = (g - 5.6) / 12.8, dark = u < -0.03 || u > 1.03;
     if (dark) { sunDir.copy(nang0); return anhSang(true, 0); }
     const v = Math.min(1, Math.max(0, u)), cao = Math.sin(v * Math.PI);
     sunDir.set(Math.cos(v * Math.PI) * 0.85, 0.16 + cao * 0.78, 0.5).normalize();
@@ -150,6 +151,8 @@ export function tuongTac({ S, C, R, box, sun, hemi, skyMat, smokeT, sunDir, denD
 
   return {
     mode, thap,
+    gio(h) { gioTay = h; if (h != null) { che = "tu"; fest.visible = false; theoGio(); } },
+    troi(k) { troi = k; mua.o.visible = false; mode(che); },
     stop(v) { const id = AT_STOP[v]; show(id ? ITEMS.find((i) => i[0] === id) : null); },
     tick(dt, now) {
       if (mua.o.visible) mua.roi(now);

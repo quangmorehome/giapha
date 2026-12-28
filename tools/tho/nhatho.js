@@ -16,6 +16,7 @@ import { NHE, MUC } from "./muc.js";
 import { MUA, LA } from "./mua.js";
 import { luyTre, cayMua, bayBay } from "./canhvat.js";
 import { sonThuy } from "./sonthuy.js";
+import { trang3d } from "./trang3d.js";
 import { danCho } from "./cho.js";
 
 const box = document.querySelector("#stage");
@@ -515,16 +516,25 @@ const eye = V3(0, 0, 0), aim = V3(0, 0, 0), e2 = V3(0, 0, 0), a2 = V3(0, 0, 0);
 function target() {
   const s = STOPS[stop]; a2.set(s[3], s[4], s[5]); e2.set(s[0], s[1], s[2]).sub(a2);
   const need = s[6] / (Math.tan((C.fov * Math.PI) / 360) * C.aspect), d = e2.length(); if (need > d) e2.multiplyScalar(Math.min(need, d * (s[7] || (stop === "san" || stop === "tienduong" || stop === "luhuong" ? 1.15 : 2.2))) / d);
+  e2.multiplyScalar(zoom);
   e2.add(a2); if (s[1] < 6) e2.y = s[1];
 }
 let px = null, py = 0;
 const walk = diBo({ C, box, S, onHuong: (d) => window.NhaTho.huong(d), onCa: (tu, x, z) => AO.choAn(tu, x, z), ao: { z: GZ + 3.2, r: 7.5 } });
+// thu phóng: chụm hai ngón, lăn chuột hoặc nút ＋ －
+let zoom = 1; const ngon2 = new Map(); let cach = 0;
+const thuPhong = (k) => { zoom = Math.max(0.3, Math.min(2, zoom * k)); };
+box.addEventListener("wheel", (e) => { if (walk.on) return; e.preventDefault(); thuPhong(e.deltaY > 0 ? 1.1 : 0.9); }, { passive: false });
+for (const ev of ["pointerup", "pointercancel"]) box.addEventListener(ev, (e) => { ngon2.delete(e.pointerId); cach = 0; });
+box.addEventListener("pointerdown", (e) => { ngon2.set(e.pointerId, [e.clientX, e.clientY]); });
+box.addEventListener("pointermove", (e) => { if (!ngon2.has(e.pointerId)) return; ngon2.set(e.pointerId, [e.clientX, e.clientY]); if (ngon2.size < 2 || walk.on) return; const [a, b] = [...ngon2.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (cach && d) thuPhong(cach / d); cach = d; px = null; });
+{ const h = document.createElement("div"); h.id = "c3-zoom"; for (const [c, k, ten] of [["＋", 0.8, "Phóng to"], ["－", 1.25, "Thu nhỏ"]]) { const b = document.createElement("button"); b.type = "button"; b.className = "c3-todp"; b.textContent = c; b.setAttribute("aria-label", ten); b.onclick = () => thuPhong(k); h.appendChild(b); } document.body.appendChild(h); }
 box.addEventListener("pointerdown", (e) => { if (walk.on) return; px = e.clientX; py = e.clientY; box.setPointerCapture(e.pointerId); });
-box.addEventListener("pointermove", (e) => { if (px === null) return; yaw = Math.max(-1.2, Math.min(1.2, yaw + (e.clientX - px) * 0.005)); pitch = Math.max(-0.35, Math.min(0.5, pitch + (e.clientY - py) * 0.004)); px = e.clientX; py = e.clientY; });
+box.addEventListener("pointermove", (e) => { if (px === null || ngon2.size > 1) return; yaw = Math.max(-1.2, Math.min(1.2, yaw + (e.clientX - px) * 0.005)); pitch = Math.max(-0.35, Math.min(0.5, pitch + (e.clientY - py) * 0.004)); px = e.clientX; py = e.clientY; });
 box.addEventListener("pointerup", () => (px = null)); box.addEventListener("pointercancel", () => (px = null));
 function size() { const w = box.clientWidth, h = box.clientHeight; R.setSize(w, h, false); comp.setSize(w, h); R.domElement.style.width = w + "px"; R.domElement.style.height = h + "px"; C.aspect = w / h; C.fov = document.body.classList.contains("walk") ? (w < h ? 66 : 52) : w < h ? 58 : 42; C.updateProjectionMatrix(); }
 new ResizeObserver(size).observe(box); size();
-let TT = null, NT = null, choTick = null, bayTick = null;
+let trangTick = null, TT = null, NT = null, choTick = null, bayTick = null;
 // lễ vật được đưa lên, hạ xuống từ tốn
 const leDong = new Map();
 function leTick(dt) {
@@ -563,16 +573,16 @@ function frame(ms) {
   if (walk.on) walk.tick(dt);
   walk.canh(dt, !walk.on, skyMat.uniforms.night.value > 0.5);
   for (const p of puffs) { const t = (now * 0.7 + p.a) % 6, q = t / 6, o = smokeSrc[0]; p.s.position.set(o.x + Math.sin(t * 1.6 + p.a) * 0.25 * q + q * q * 0.9, o.y + t * 0.55, o.z + Math.cos(t * 1.3 + p.a * 2) * 0.2 * q); const sc = 0.12 + q * 1.1; p.s.scale.set(sc, sc * 1.4, 1); p.s.material.opacity = Math.min(1, q * 8) * (1 - q) * 0.28; }
-  AO.tick(dt, now); leTick(dt); if (choTick) { const dem = skyMat.uniforms.night.value > 0.5; choTick(dt, dem); bayTick(dt, now, dem); } if (NT) NT.tick(now); if (TT) TT.tick(dt, now);
+  AO.tick(dt, now); leTick(dt); if (choTick) { const dem = skyMat.uniforms.night.value > 0.5; choTick(dt, dem); bayTick(dt, now, dem); } if (NT) NT.tick(now); if (TT) TT.tick(dt, now); if (trangTick) trangTick(dt);
   comp.render(); requestAnimationFrame(frame);
 }
 new FontFace("Tho", "url(" + HAN + ")").load().then((f) => document.fonts.add(f)).catch(() => {}).then(() => {
   // chữ Hán chỉ dựng sau khi phông đã nạp
   lettered(); NT = noiThat({ S, mesh, bx, cyl, lathe, ball, tube, rb, inst, wood, lacq, gold, bronze, M, V3 }); const giu = new Set(AO.meshes), mon = Object.values(NT.dang).flatMap((d) => Object.values(d));
   mon.forEach((g) => { gop(g, new Set()); g.traverse((o) => o.isMesh && giu.add(o)); });
-  lenDen(); gop(S, giu); choTick = danCho({ S }); bayTick = bayBay({ S }); sonThuy({ S, u: skyMat.uniforms, NHE }); R.shadowMap.needsUpdate = true; TT = tuongTac({ S, C, R, box, sun, hemi, skyMat, smokeT, sunDir, denDem }); window.NhaTho.ready = true; const nut = document.querySelector('#modes [aria-pressed="true"]'); TT.mode(nut ? nut.getAttribute("data-m") : "tu"); requestAnimationFrame(frame);
+  lenDen(); gop(S, giu); choTick = danCho({ S }); bayTick = bayBay({ S }); sonThuy({ S, u: skyMat.uniforms, NHE }); R.shadowMap.needsUpdate = true; TT = tuongTac({ S, C, R, box, sun, hemi, skyMat, smokeT, sunDir, denDem }); trangTick = trang3d({ S, box, skyMat, TT, ngon: () => (localStorage.getItem("gp.lang") || "vi") }); window.NhaTho.ready = true; const nut = document.querySelector('#modes [aria-pressed="true"]'); TT.mode(nut ? nut.getAttribute("data-m") : "tu"); requestAnimationFrame(frame);
 });
-window.NhaTho = { gioiThieu() { if (walk.on) return; phim = { t: 0 }; }, view(v, jump) { hetPhim(); if (!STOPS[v]) return; if (walk.on) { walk.set(false); first = true; } stop = v; yaw = pitch = 0; if (jump) first = true; if (TT) TT.stop(v); },
+window.NhaTho = { gioiThieu() { if (walk.on) return; phim = { t: 0 }; }, view(v, jump) { hetPhim(); if (!STOPS[v]) return; if (walk.on) { walk.set(false); first = true; } stop = v; yaw = pitch = 0; zoom = 1; if (jump) first = true; if (TT) TT.stop(v); },
   mode(m) { if (TT) TT.mode(m); R.shadowMap.needsUpdate = true; },
   muc: MUC,
   dang(dien, mon, bat) { const d = NT && NT.dang[dien]; if (!d || !d[mon]) return; const g = d[mon]; if (!!g.userData.bat === !!bat) return; g.userData.bat = !!bat;
