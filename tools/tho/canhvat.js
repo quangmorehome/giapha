@@ -81,37 +81,3 @@ export function bayBay({ S }) { // thêm sau khi gộp hình, vì chuyển độ
     if (dem) { goc.forEach(([x, y, z, p], i) => { dd[i * 3] = x + Math.sin(now * 0.6 + p) * 0.8; dd[i * 3 + 1] = y + Math.sin(now * 0.9 + p * 2) * 0.35; dd[i * 3 + 2] = z + Math.cos(now * 0.5 + p) * 0.8; }); g.attributes.position.needsUpdate = true; dom.material.opacity = 0.65 + 0.35 * Math.sin(now * 3); }
   };
 }
-
-// núi non nhiều lớp, sông, suối và thác ngoài luỹ tre; đổi màu theo ngày đêm
-export function sonThuy({ S, u }) {
-  const uni = { night: u.night, vang: u.vang, may: u.may, t: { value: 0 } };
-  const chung = "uniform float night;uniform float vang;uniform float may;uniform float t;";
-  const theoGio = "c=mix(c,c*vec3(1.25,.8,.62),vang*.6);c=mix(c,vec3(.50,.55,.60),may*.4);if(night>.5)c=c*vec3(.13,.17,.30)+vec3(.008,.012,.035);";
-  const nui = (R, cao, mau, suong, pha) => {
-    const N = 220, pos = [], hh = [];
-    const dinh = (i) => { const a = (i % N) / N * 6.2832; return cao * (0.5 + 0.28 * Math.sin(a * 5 + pha) + 0.16 * Math.sin(a * 11 + pha * 2.3) + 0.08 * Math.sin(a * 29 + pha * 4.1) + 0.04 * Math.sin(a * 67 + pha)); };
-    for (let i = 0; i < N; i++) { const p = (k, y) => { const a = k / N * 6.2832; return [Math.cos(a) * R, y, Math.sin(a) * R]; }, h0 = Math.max(3, dinh(i)), h1 = Math.max(3, dinh(i + 1));
-      pos.push(...p(i, -1), ...p(i + 1, -1), ...p(i + 1, h1), ...p(i, -1), ...p(i + 1, h1), ...p(i, h0)); hh.push(0, 0, 1, 0, 1, 1); }
-    const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); g.setAttribute("hh", new T.Float32BufferAttribute(hh, 1));
-    const m = new T.ShaderMaterial({ side: T.DoubleSide, fog: false, uniforms: Object.assign({ mau: { value: new T.Color(mau) }, suong: { value: suong } }, uni),
-      vertexShader: "attribute float hh;varying float vh;varying vec3 w;void main(){vh=hh;w=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-      fragmentShader: chung + "uniform vec3 mau;uniform float suong;varying float vh;varying vec3 w;void main(){vec3 c=mau*(.82+.3*vh)*(.92+.08*sin(w.x*.35+w.y*.9)*sin(w.z*.3));c=mix(c,vec3(.60,.69,.76),clamp(suong+(1.-vh)*.35,0.,1.));" + theoGio + "gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\n}" });
-    const o = new T.Mesh(g, m); o.frustumCulled = false; S.add(o); };
-  nui(108, 19, 0x1f4a2c, 0.16, 1.3); nui(126, 34, 0x27506a, 0.42, 4.2);
-  const nuoc = new T.ShaderMaterial({ side: T.DoubleSide, fog: false, uniforms: uni,
-    vertexShader: "varying vec2 q;void main(){q=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-    fragmentShader: chung + "varying vec2 q;void main(){float s=sin(q.y*2.4-t*2.2+sin(q.x*9.)*1.6)*sin(q.y*.9-t*1.1+q.x*17.);float bo=smoothstep(.0,.16,q.x)*smoothstep(1.,.84,q.x);vec3 c=mix(vec3(.20,.24,.13),mix(vec3(.10,.30,.38),vec3(.62,.78,.82),smoothstep(.45,.95,s)),bo);" + theoGio + "if(night>.5)c+=vec3(.45,.5,.6)*smoothstep(.7,.98,s)*bo*.35;gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\n}" });
-  const dai = (pts, rong, y) => { const c = new T.CatmullRomCurve3(pts.map(([x, z, h]) => V(x, h ?? y, z))), N = 160, pos = [], uv = [], idx = [], dai_ = c.getLength();
-    for (let i = 0; i <= N; i++) { const k = i / N, p = c.getPointAt(k), tg = c.getTangentAt(k), n = V(-tg.z, 0, tg.x).normalize().multiplyScalar(rong / 2);
-      pos.push(p.x - n.x, p.y, p.z - n.z, p.x + n.x, p.y, p.z + n.z); uv.push(0, k * dai_, 1, k * dai_); if (i < N) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
-    const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
-    const o = new T.Mesh(g, nuoc); o.frustumCulled = false; o.onBeforeRender = () => { uni.t.value = performance.now() / 1000; }; S.add(o); };
-  // sông lớn bên trái, chảy từ chân thác xuống trước làng; suối nhỏ bên phải
-  dai([[-33, -52], [-27, -34], [-31, -12], [-26, 8], [-30, 28], [-25, 46], [-12, 58], [8, 62], [34, 68], [70, 84]], 6, 0.03);
-  dai([[58, -60], [40, -40], [29, -24], [25, -4], [29, 16], [24, 34], [28, 52], [34, 68]], 2.2, 0.04);
-  // vách đá và thác
-  const da = new T.MeshStandardMaterial({ color: 0x6a6e66, roughness: 0.95, flatShading: true }), reu = new T.MeshStandardMaterial({ color: 0x46603a, roughness: 0.95, flatShading: true });
-  for (const [x, y, z, r, m] of [[-40, 3, -63, 7, da], [-28, 3, -64, 6.5, da], [-34, 8, -67, 7, da], [-43, 10, -66, 4.5, reu], [-25, 9, -67, 4, reu], [-34, 14.5, -71, 4.5, reu], [-46, 1, -56, 4, reu], [-21, 1, -58, 3.5, da]]) {
-    const g = new T.IcosahedronGeometry(r, 3), P = g.attributes.position; for (let i = 0; i < P.count; i++) { const a = P.getX(i) / r, b = P.getY(i) / r, c = P.getZ(i) / r, k = 1 + 0.22 * Math.sin(a * 5 + x) * Math.sin(b * 7 + z) + 0.16 * Math.sin(c * 11 + a * 9) + 0.08 * Math.sin(b * 23 + c * 17); P.setXYZ(i, a * r * k, (Math.round(b * k * 6) / 6 * 0.6 + b * k * 0.4) * r * 1.25, c * r * k); } g.computeVertexNormals(); const o = new T.Mesh(g, m); o.position.set(x, y, z); o.rotation.y = rnd() * 6; S.add(o); }
-  dai([[-34, -66, 15], [-34, -61.5, 13.6], [-33.7, -58.6, 9], [-33.4, -57, 3], [-33, -55, 0.15], [-33, -51, 0.05]], 3, 0);
-}

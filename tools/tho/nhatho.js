@@ -14,7 +14,8 @@ import { makeDragon } from "./rong.js";
 import { gop } from "./gop.js";
 import { NHE, MUC } from "./muc.js";
 import { MUA, LA } from "./mua.js";
-import { luyTre, cayMua, bayBay, sonThuy } from "./canhvat.js";
+import { luyTre, cayMua, bayBay } from "./canhvat.js";
+import { sonThuy } from "./sonthuy.js";
 import { danCho } from "./cho.js";
 
 const box = document.querySelector("#stage");
@@ -29,9 +30,10 @@ const V3 = (x, y, z) => new T.Vector3(x, y, z);
 
 /* ---------- trời, nắng ---------- */
 const sunDir = V3(0.55, 0.62, 0.56).normalize();
-const skyMat = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: { sun: { value: sunDir }, night: { value: 0 }, vang: { value: 0 }, may: { value: 0 } },
+const skyMat = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: { sun: { value: sunDir }, night: { value: 0 }, vang: { value: 0 }, may: { value: 0 }, gio: { value: 0 } },
   vertexShader: "varying vec3 vd;void main(){vd=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-  fragmentShader: `varying vec3 vd;uniform vec3 sun;uniform float night;uniform float vang;uniform float may;
+  fragmentShader: `varying vec3 vd;uniform vec3 sun;uniform float night;uniform float vang;uniform float may;uniform float gio;
+  float h3(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
   float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}
   float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
   float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p*=2.03;a*=.5;}return v;}
@@ -43,18 +45,28 @@ const skyMat = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: 
   c+=vec3(1.,.93,.75)*smoothstep(.99925,.99955,s)*2.2*(1.-may*.9);
   if(night>.5){vec3 k=mix(vec3(.80,.36,.10),vec3(.20,.13,.30),smoothstep(.0,.13,y));k=mix(k,vec3(.035,.07,.20),smoothstep(.08,.5,y));
   float len=smoothstep(.05,.3,y);
-  // dải ngân hà vắt chéo trời
-  vec3 tr=normalize(vec3(.62,-.52,.59));float kc=dot(d,tr);vec3 u1=normalize(cross(tr,vec3(0.,1.,0.)));vec3 u2=cross(tr,u1);vec2 uv=vec2(atan(dot(d,u2),dot(d,u1))*5.,kc*9.);
-  float dai=exp(-kc*kc*26.);float bui=fbm(uv*1.7);float toi=smoothstep(.45,.75,fbm(uv*3.1+7.))*exp(-kc*kc*220.);
-  k+=mix(vec3(.20,.24,.42),vec3(.55,.46,.40),smoothstep(.45,.8,bui))*dai*(.25+bui*bui*1.3)*(1.-toi*.75)*len*.75;
-  vec2 q=vec2(atan(d.z,d.x)*180.,d.y*220.);float r=h(floor(q));k+=step(.9955-dai*.02,r)*len*(.55+h(floor(q)+3.)*.6)*(1.-smoothstep(.25,.5,length(fract(q)-.5)));
+  // sao, dải ngân hà, sao băng: theo Cây 3D
+  vec3 q=d*170.;vec3 id=floor(q);vec3 f=fract(q)-.5;float r=h3(id);vec3 jit=(vec3(h3(id+1.),h3(id+2.),h3(id+3.))-.5)*.5;
+  float st=step(.962,r)*smoothstep(.2,.0,length(f-jit))*(.75+.25*sin(gio*2.+r*90.))*(.45+.9*h3(id+7.));
+  vec3 gN=normalize(vec3(.62,-.52,.59));vec3 t1=normalize(cross(gN,vec3(0.,1.,0.)));vec3 t2=cross(gN,t1);float lat=dot(d,gN);vec2 gp=vec2(dot(d,t1),dot(d,t2));
+  float band=exp(-lat*lat/.02);float core=exp(-lat*lat/.0045)*(.45+.55*smoothstep(-.2,.8,gp.x));
+  float cm=fbm(gp*5.+lat*11.)*1.1+fbm(gp*14.+lat*30.+4.)*.4;float dust=smoothstep(.52,.72,fbm(gp*7.+lat*24.+9.))*band;
+  vec3 mw=mix(vec3(.28,.36,.78),vec3(1.,.82,.62),core)*(band*(.22+.95*cm)*.95)*(1.-dust*.8);
+  float fine=step(.94-band*cm*.08,h3(floor(d*430.)))*band*.5;
+  k+=(vec3(.85,.9,1.)*st*1.7+mw*.7+vec3(.9,.92,1.)*fine)*len;
+  for(int i=0;i<3;i++){float fi=float(i);float P=3.9+fi*2.3;float ph=gio/P+fi*.381;float cyc=floor(ph);float tt=fract(ph)*P/.75;
+   if(tt<1.){float r1=h(vec2(cyc,fi*7.3)),r2=h(vec2(cyc+3.1,fi*5.1)),r3=h(vec2(cyc+7.7,fi*2.9));
+    vec3 s0=normalize(vec3(r1*2.-1.,.1+r2*.5,r3*2.-1.));vec3 v=normalize(vec3(.62,-.3,.35)+(vec3(r2,r3,r1)-.5)*.14);v=normalize(v-s0*dot(v,s0));float ln=.36+.22*r1;
+    vec3 hd=normalize(s0+v*ln*tt);vec3 tl=normalize(s0+v*max(0.,ln*tt-.22-.1*r2));vec3 ab=tl-hd;float tp=clamp(dot(d-hd,ab)/max(dot(ab,ab),1e-6),0.,1.);float dd=length(d-(hd+ab*tp));
+    float br=(smoothstep(.0042,0.,dd)+smoothstep(.016,0.,dd)*.22)*pow(1.-tp,1.5)+smoothstep(.014,0.,length(d-hd))*.7;
+    k+=vec3(.92,.96,1.)*br*smoothstep(0.,.1,tt)*smoothstep(1.,.65,tt)*2.1*len;}}
   // chòm Bắc Đẩu
   vec3 bd[7];bd[0]=vec3(.30,.56,-.77);bd[1]=vec3(.36,.55,-.75);bd[2]=vec3(.41,.52,-.75);bd[3]=vec3(.47,.50,-.73);bd[4]=vec3(.47,.44,-.76);bd[5]=vec3(.56,.43,-.71);bd[6]=vec3(.57,.50,-.65);
   for(int i=0;i<7;i++){float m=dot(d,normalize(bd[i]));k+=vec3(1.,.97,.88)*(smoothstep(.999985,.999995,m)*1.4+pow(max(m,0.),20000.)*.25);}
   vec3 md=normalize(vec3(-.35,.3,-.89));float mo=dot(d,md);float dia=smoothstep(.99885,.99905,mo);vec3 mf=vec3(1.,.95,.80)*(1.-smoothstep(.42,.68,fbm(d.xy*95.))*.3);
   k=mix(k,mf*1.25,dia);k+=vec3(.9,.9,.8)*(pow(max(mo,0.),300.)*.25+pow(max(mo,0.),30.)*.07)*(1.-dia);c=mix(k,vec3(.10,.07,.16),cl*.55*(1.-dia*.8));}
   gl_FragColor=vec4(c,1.);}` });
-S.add(new T.Mesh(new T.SphereGeometry(300, 48, 24), skyMat));
+{ const troi = new T.Mesh(new T.SphereGeometry(300, 48, 24), skyMat); troi.onBeforeRender = () => { skyMat.uniforms.gio.value = performance.now() / 1000; }; S.add(troi); }
 { const es = new T.Scene(); es.add(new T.Mesh(new T.SphereGeometry(50, 32, 16), skyMat)); const gp = new T.Mesh(new T.CircleGeometry(48, 32), new T.MeshBasicMaterial({ color: 0x8a6a50 })); gp.rotation.x = -Math.PI / 2; gp.position.y = -2; es.add(gp);
   S.environment = new T.PMREMGenerator(R).fromScene(es, 0.02).texture; S.environmentIntensity = 0.55; }
 S.add(new T.HemisphereLight(0xcfe0f5, 0x7a5a40, 0.7));
@@ -97,8 +109,6 @@ function tube(pts, r0, r1, mat, p = S, seg = 48, radial = 12) { if (NHE) { seg =
 const inst = (geo, mat, list, cast = true) => { const m = new T.InstancedMesh(geo, mat, list.length), o = new T.Object3D(), c = new T.Color(); list.forEach((it, i) => { o.position.copy(it.p); o.scale.set(...(it.s || [1, 1, 1])); if (it.q) o.quaternion.copy(it.q); else o.rotation.set(...(it.r || [0, 0, 0])); o.updateMatrix(); m.setMatrixAt(i, o.matrix); if (it.c !== undefined) m.setColorAt(i, c.setHex(it.c)); }); m.castShadow = cast; m.receiveShadow = true; S.add(m); return m; };
 
 /* ---------- đất, sân ---------- */
-const grassT = cv(512, 512, (g, w, h) => { g.fillStyle = "#56672f"; g.fillRect(0, 0, w, h); for (let i = 0; i < 9000; i++) { const x = rnd() * w, y = rnd() * h; g.strokeStyle = "hsl(" + (70 + rnd() * 30) + ",40%," + (20 + rnd() * 30) + "%)"; g.beginPath(); g.moveTo(x, y); g.lineTo(x + rnd() * 6 - 3, y - 3 - rnd() * 8); g.stroke(); } }, 40, 40);
-mesh(new T.PlaneGeometry(260, 260), M({ map: grassT, roughness: 1 }), 0, -0.02, 0).rotation.x = -Math.PI / 2;
 mesh(new T.PlaneGeometry(26, 54), yardM, 0, 0.01, 3).rotation.x = -Math.PI / 2;
 bx(3.2, 0.04, 17, stone, 0, 0.02, 12.5); // đường thần đạo
 for (const x of [-1.75, 1.75]) bx(0.3, 0.1, 17, stone, x, 0.05, 12.5);
@@ -560,7 +570,7 @@ new FontFace("Tho", "url(" + HAN + ")").load().then((f) => document.fonts.add(f)
   // chữ Hán chỉ dựng sau khi phông đã nạp
   lettered(); NT = noiThat({ S, mesh, bx, cyl, lathe, ball, tube, rb, inst, wood, lacq, gold, bronze, M, V3 }); const giu = new Set(AO.meshes), mon = Object.values(NT.dang).flatMap((d) => Object.values(d));
   mon.forEach((g) => { gop(g, new Set()); g.traverse((o) => o.isMesh && giu.add(o)); });
-  lenDen(); gop(S, giu); choTick = danCho({ S }); bayTick = bayBay({ S }); sonThuy({ S, u: skyMat.uniforms }); R.shadowMap.needsUpdate = true; TT = tuongTac({ S, C, R, box, sun, hemi, skyMat, smokeT, sunDir, denDem }); window.NhaTho.ready = true; const nut = document.querySelector('#modes [aria-pressed="true"]'); TT.mode(nut ? nut.getAttribute("data-m") : "tu"); requestAnimationFrame(frame);
+  lenDen(); gop(S, giu); choTick = danCho({ S }); bayTick = bayBay({ S }); sonThuy({ S, u: skyMat.uniforms, NHE }); R.shadowMap.needsUpdate = true; TT = tuongTac({ S, C, R, box, sun, hemi, skyMat, smokeT, sunDir, denDem }); window.NhaTho.ready = true; const nut = document.querySelector('#modes [aria-pressed="true"]'); TT.mode(nut ? nut.getAttribute("data-m") : "tu"); requestAnimationFrame(frame);
 });
 window.NhaTho = { gioiThieu() { if (walk.on) return; phim = { t: 0 }; }, view(v, jump) { hetPhim(); if (!STOPS[v]) return; if (walk.on) { walk.set(false); first = true; } stop = v; yaw = pitch = 0; if (jump) first = true; if (TT) TT.stop(v); },
   mode(m) { if (TT) TT.mode(m); R.shadowMap.needsUpdate = true; },
