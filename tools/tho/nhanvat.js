@@ -444,23 +444,20 @@ export function nhanVat(loai) {
     if (nghi) { tayDat(1, dui("L", 0.72), w, xg); tayDat(-1, dui("R", 0.72), w, xg); }
     else {
       const nguc = M.X("Spine2").getWorldPosition(V()), mieng = M.X("Head").getWorldPosition(V()).addScaledVector(truoc, 0.19 * tl).addScaledVector(ngang, 0.04 * tl); mieng.y -= 0.07 * tl;
-      const duoi = nguc.clone().addScaledVector(truoc, 0.27 * tl).addScaledVector(ngang, 0.08 * tl); duoi.y -= 0.17 * tl;
-      tayDat(1, duoi.lerp(mieng, uong), w, xg);
-      ngua(1, V(-0.55, 0.05 + uong * 0.2, 0.83).applyQuaternion(xg), len, w); // tay trái ngửa đỡ đáy chén
-      const tach = giuaTay("L"); tach.y += 0.032;
-      // ấm nằm trên bàn; tay với tới quai, nhấc lên rót rồi đặt lại chỗ cũ
-      const [bc, bxa] = (ngoi && ngoi.ban) || [0.78, 0.5], choAm = goc.localToWorld(V(-0.17, bc + 0.045, bxa)), quai = choAm.clone().addScaledVector(ngang, -0.07);
-      const voi = ham(0.1, 0.8, p) * (1 - ham(3.9, 4.6, p)), nhac = ham(0.8, 1.4, p) * (1 - ham(3.1, 3.8, p));
-      const nghiTay = dui("R", 0.55), rotTai = tach.clone().addScaledVector(ngang, -0.19); rotTai.y += 0.07;
-      tayDat(-1, nghiTay.lerp(quai, voi).lerp(rotTai, nhac), w, xg);
-      chen.position.copy(goc.worldToLocal(tach.clone())); chen.rotation.x = -0.6 * uong;
-      const cam_ = giuaTay("R").addScaledVector(ngang, 0.07); cam_.y += 0.012; am.position.copy(goc.worldToLocal(choAm.clone().lerp(cam_, nhac))); am.rotation.z = -0.62 * ham(1.2, 1.7, p) * (1 - ham(3, 3.5, p));
-      tia.visible = !!ngoi && w > 0.9 && p > 1.65 && p < 3.1;
-      if (tia.visible) { am.updateMatrix(); const tu = V(0.09, 0.027, 0).applyMatrix4(am.matrix), den = chen.position.clone(); den.y += 0.012;
-        const v = tu.clone().sub(den); tia.position.copy(den).addScaledVector(v, 0.5); tia.scale.y = v.length(); tia.quaternion.setFromUnitVectors(len, v.normalize()); }
+      // tay phải cầm chén quanh thân chén, tay trái đặt úp trên mép bàn; cổ tay luôn cao hơn mặt bàn
+      const [bc] = (ngoi && ngoi.ban) || [0.78, 0.5], tren = (x, y, z) => goc.localToWorld(V(x, y, z));
+      const nghiChen = tren(-0.15, bc + 0.04, 0.38), giuaDuong = tren(-0.12, bc + 0.14, 0.37);
+      const cho_ = uong < 0.5 ? nghiChen.lerp(giuaDuong, uong * 2) : giuaDuong.lerp(mieng.clone().addScaledVector(ngang, -0.09 * tl).addScaledVector(truoc, -0.04 * tl).add(V(0, -0.04, 0)), uong * 2 - 1);
+      tayDat(-1, cho_, w, xg);
+      ngua(-1, V(0.5, 0.1 + uong * 0.25, 0.86).applyQuaternion(xg), ngang, w);
+      tayDat(1, tren(0.16, bc + 0.035, 0.36), w, xg);
+      ngua(1, V(-0.35, -0.05, 0.94).applyQuaternion(xg), V(0, -1, 0), w);
+      const tach = giuaTay("R").addScaledVector(ngang, 0.03); tach.y += 0.008;
+      chen.position.copy(goc.worldToLocal(tach)); chen.rotation.x = -0.6 * uong;
+      tia.visible = false;
       if (uong > 0.3) xoay(M.X("Head"), q.setFromAxisAngle(ngang, -0.12 * uong).clone(), w);
     }
-    chen.visible = am.visible = !!ngoi && !nghi && w > 0.7;
+    chen.visible = !!ngoi && !nghi && w > 0.7; am.visible = false;
     if (!chen.visible) tia.visible = false;
     bong.visible = w < 0.5;
   }

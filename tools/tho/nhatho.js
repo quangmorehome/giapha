@@ -319,31 +319,56 @@ function vachTien(z) {
   for (const [x, chu] of [[2.08, "祖功宗德"], [-2.08, "子孝孫賢"]]) giua(0.62, 2.0, nen + 1.16, chu, true).position.x = x;
   for (const mat of [1, -1]) { const m = relief(2.9, 1.9, (g, W, H) => { border(g, 0, 0, W, H, H * 0.09); g.strokeStyle = gv(230); g.lineWidth = H * 0.03; g.beginPath(); g.arc(W / 2, H * 0.44, H * 0.27, 0, 7); g.stroke(); han(g, "壽", W / 2, H * 0.44, H * 0.34); for (const k of [-1, 1]) { vine(g, W / 2 + k * H * 0.32, H * 0.3, W / 2 + k * W * 0.42, H * 0.3, H * 0.13, 4); vine(g, W / 2 + k * H * 0.32, H * 0.66, W / 2 + k * W * 0.42, H * 0.66, H * 0.13, 4); lotus(g, W / 2 + k * W * 0.26, H * 0.82, H * 0.11); } }, { depth: 0.05 }); m.position.set(0, nen + 1.2, z + mat * 0.1); if (mat < 0) m.rotation.y = Math.PI; S.add(m); }
 }
-/* ---------- đại thụ tùng la hán mấy trăm tuổi: góc trước bên trái, che mát sân ---------- */
-function daiTung(cx, cz) {
-  const vo = M({ map: stoneT, color: 0x6e5746, roughness: 1 }), la = [], co = [];
-  const ng = (pts, r0, r1, seg = 20) => tube(pts, r0, r1, vo, S, seg, 9);
-  // thân xoắn: ba bó cuộn vào nhau, rễ nổi
-  for (let k = 0; k < 3; k++) { const a = k * 2.1; ng([0, 0.8, 1.8, 2.9, 4.1, 5.4, 6.6].map((y, i) => { const q = a + i * 0.75, r = 0.34 * (1 - i / 8); return [cx + Math.cos(q) * r + Math.sin(i * 1.3) * 0.22, y, cz + Math.sin(q) * r]; }), 0.42, 0.1, 40); }
-  for (let k = 0; k < 7; k++) { const a = k * 0.9 + 0.3; ng([[cx, 0.7, cz], [cx + Math.cos(a) * 0.6, 0.22, cz + Math.sin(a) * 0.6], [cx + Math.cos(a) * 1.35, 0.02, cz + Math.sin(a) * 1.35]], 0.22, 0.04, 10); }
-  // cành ngang mang từng tầng tán: [dx, cao, dz, bán kính]
-  const tang = [[2.9, 4.1, -1.0, 1.7], [3.2, 5.0, 1.6, 1.6], [0.9, 4.4, -3.0, 1.6], [-1.9, 4.2, -1.3, 1.4], [-1.8, 5.0, 2.0, 1.5], [1.3, 4.6, 2.9, 1.5], [1.9, 6.0, -1.7, 1.7], [-1.0, 6.1, -0.6, 1.6], [2.0, 6.5, 0.9, 1.6], [-0.4, 6.7, 1.6, 1.5], [0.3, 7.5, -0.2, 1.9], [4.2, 4.6, 0.3, 1.2]];
-  const tan = M({ color: 0x2c5230, roughness: 0.95 });
-  for (const [dx, y, dz, r] of tang) {
-    const x = cx + dx, z = cz + dz;
-    ng([[cx + 0.1, y - 1.3, cz], [cx + dx * 0.4, y - 0.45, cz + dz * 0.4], [cx + dx * 0.75, y - 0.55, cz + dz * 0.75], [x, y - 0.12, z]], 0.17, 0.05);
-    mesh(new T.SphereGeometry(1, 14, 8), tan, x, y, z).scale.set(r * 0.7, r * 0.2, r * 0.7);
-    for (let i = 0; i < (NHE ? 420 : 900); i++) { const a = rnd() * 6.28, d = Math.sqrt(rnd()) * r; la.push({ p: V3(x + Math.cos(a) * d, y + (rnd() * 1.3 - 0.45) * r * 0.27 * (1 - (d / r) ** 2 * 0.8), z + Math.sin(a) * d), r: [rnd() * 1.8 - 0.9, rnd() * 6.28, rnd() * 1.8 - 0.9], c: [0x2f5a34, 0x41713a, 0x2a5030, 0x568448][(rnd() * 4) | 0] }); }
-  }
-  inst(new T.PlaneGeometry(0.07, 0.3), M({ color: 0xffffff, roughness: 0.7, side: T.DoubleSide }), la);
-  // thảm cỏ xanh quanh gốc và vòng đá trắng làm viền
-  const ox = -9, oz = 24.6, rx = 3.6, rz = 3.9;
-  mesh(new T.CircleGeometry(1, 48).rotateX(-Math.PI / 2), M({ color: 0x4f8a35, roughness: 1 }), ox, 0.035, oz).scale.set(rx, 1, rz);
-  for (let i = 0; i < (NHE ? 1400 : 3200); i++) { const a = rnd() * 6.28, d = Math.sqrt(rnd()) * 0.95; co.push({ p: V3(ox + Math.cos(a) * d * rx, 0.09, oz + Math.sin(a) * d * rz), r: [rnd() * 0.6 - 0.3, rnd() * 6.28, rnd() * 0.6 - 0.3], c: [0x5d9a3c, 0x6fae46, 0x47802f][(rnd() * 3) | 0] }); }
-  inst(new T.ConeGeometry(0.025, 0.14, 3), M({ color: 0xffffff, roughness: 0.9 }), co);
-  const da = M({ color: 0xeeebe2, roughness: 0.7, flatShading: true });
-  for (let i = 0; i < 40; i++) { const a = (i / 40) * 6.2832, r = 0.27 + rnd() * 0.14, m = mesh(new T.IcosahedronGeometry(r, 1), da, ox + Math.cos(a) * rx, r * 0.45, oz + Math.sin(a) * rz); m.scale.set(1.15, 0.65 + rnd() * 0.35, 0.9); m.rotation.y = -a + rnd() * 0.5; }
+/* ---------- tùng la hán tỉa mâm mây: đại thụ và bonsai ---------- */
+const laKimT = cv(256, 256, (g, w, h) => { g.fillStyle = "#24441f"; g.fillRect(0, 0, w, h); for (let i = 0; i < 2600; i++) { const x = rnd() * w, y = rnd() * h, a = rnd() * 6.28; g.strokeStyle = ["#3f6b30", "#4f7d38", "#2f5626", "#628f45", "#1b3518"][(rnd() * 5) | 0]; g.lineWidth = 1.4; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * 8, y + Math.sin(a) * 8); g.stroke(); } }, 3, 2);
+const voT = cv(256, 512, (g, w, h) => { g.fillStyle = "#6a5242"; g.fillRect(0, 0, w, h); for (let i = 0; i < 700; i++) { const x = rnd() * w, y = rnd() * h, l = 20 + rnd() * 70; g.strokeStyle = ["#3b2c22", "#4a382b", "#86705c", "#9a8672", "#58432f"][(rnd() * 5) | 0]; g.lineWidth = 1 + rnd() * 4; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + rnd() * 14 - 7, y + l / 2, x + rnd() * 10 - 5, y + l); g.stroke(); } }, 2, 2);
+const tanM = M({ map: laKimT, color: 0xd8e6c8, roughness: 0.95 }), voM = M({ map: voT, bumpMap: voT, bumpScale: 2.5, roughness: 0.95 }), laKim = [];
+const meo = (g, k, f) => { const P = g.attributes.position; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), n = 1 + k * (Math.sin(x * f + y * 2) * Math.sin(z * f - y * 3) + 0.5 * Math.sin((x - z) * f * 2.1)); P.setXYZ(i, x * n, y * n, z * n); } g.computeVertexNormals(); return g; };
+// một mâm lá: vòm tròn gọn, đáy phẳng, mặt phủ chùm lá ngắn
+function mamLa(x, y, z, r, cao = 0.42) {
+  const h = r * cao;
+  mesh(meo(new T.SphereGeometry(1, 36, 12, 0, 6.2832, 0, Math.PI / 2), 0.05, 9), tanM, x, y, z).scale.set(r, h, r);
+  mesh(new T.SphereGeometry(1, 36, 6, 0, 6.2832, Math.PI / 2, Math.PI / 2), tanM, x, y, z).scale.set(r * 0.99, h * 0.25, r * 0.99);
+  const n = Math.round(r * r * (NHE ? 240 : 520)) + 60;
+  for (let i = 0; i < n; i++) { const a = rnd() * 6.28, q = Math.sqrt(rnd()), dy = Math.sqrt(1 - q * q * 0.98); laKim.push({ p: V3(x + Math.cos(a) * q * r * 1.02, y + dy * h * 1.02, z + Math.sin(a) * q * r * 1.02), r: [Math.sin(a) * q * 1.3 + rnd() * 0.5 - 0.25, rnd() * 6.28, -Math.cos(a) * q * 1.3 + rnd() * 0.5 - 0.25], c: [0x3f6d32, 0x55843f, 0x335c2a, 0x6a9a4c][(rnd() * 4) | 0] }); }
 }
+const reCay = (cx, cz, y, r, dai, n) => { for (let k = 0; k < n; k++) { const a = (k / n) * 6.2832 + rnd() * 0.5, l = dai * (0.7 + rnd() * 0.5), c = Math.cos(a), d = Math.sin(a); tube([[cx, y + r * 1.8, cz], [cx + c * r * 1.1, y + r * 0.55, cz + d * r * 1.1], [cx + c * l * 0.7, y + r * 0.2, cz + d * l * 0.7], [cx + c * l, y - r * 0.15, cz + d * l]], r * 0.55, r * 0.08, voM, S, 12, 8); } };
+function daiTung(cx, cz) {
+  // thân một gốc to, lượn nhẹ, thuôn dần
+  const than = [[cx, -0.05, cz], [cx + 0.18, 1.1, cz + 0.05], [cx - 0.22, 2.3, cz + 0.12], [cx - 0.05, 3.5, cz - 0.18], [cx + 0.35, 4.7, cz], [cx + 0.1, 5.9, cz + 0.1], [cx + 0.25, 7.0, cz]];
+  tube(than.slice(0, 4), 0.62, 0.36, voM, S, 40, 20); tube(than.slice(3), 0.36, 0.1, voM, S, 40, 16);
+  reCay(cx, cz, 0.02, 0.42, 1.45, 8);
+  // cành ngang đỡ từng mâm: [dx, cao, dz, bán kính, cao thân nơi mọc]
+  for (const [dx, y, dz, r, y0] of [[2.7, 3.9, -0.9, 1.35, 2.9], [-1.8, 4.2, -1.2, 1.15, 3.3], [0.8, 4.4, 2.8, 1.3, 3.4], [1.0, 5.1, -2.6, 1.3, 4.1], [3.3, 5.1, 1.3, 1.25, 4.0], [-1.7, 5.3, 1.6, 1.2, 4.4], [2.1, 6.1, -0.4, 1.3, 5.2], [-1.1, 6.3, -0.7, 1.15, 5.5], [0.8, 6.6, 1.4, 1.15, 5.8], [0.3, 7.15, 0, 1.6, 6.5]]) {
+    const x = cx + dx, z = cz + dz;
+    tube([[cx, y0, cz], [cx + dx * 0.35, y0 + (y - y0) * 0.35, cz + dz * 0.35], [cx + dx * 0.7, y - 0.3, cz + dz * 0.7], [x, y + 0.02, z]], 0.17, 0.06, voM, S, 20, 10);
+    mamLa(x, y, z, r); mamLa(x + r * 0.5, y - 0.08, z + r * 0.3, r * 0.6); mamLa(x - r * 0.4, y - 0.05, z - r * 0.45, r * 0.55);
+  }
+  // nền cỏ rêu mịn quanh gốc, vài gò rêu, đá cuội trắng xám xếp viền
+  const ox = -9.35, oz = 24.6, rx = 3.15, rz = 3.8;
+  const coT = cv(256, 256, (g, w, h) => { g.fillStyle = "#4c7030"; g.fillRect(0, 0, w, h); for (let i = 0; i < 5000; i++) { g.fillStyle = "hsla(" + (75 + rnd() * 35) + ",45%," + (22 + rnd() * 26) + "%,.7)"; g.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 2, 1 + rnd() * 3); } }, 4, 4);
+  const coM = M({ map: coT, bumpMap: coT, bumpScale: 1.5, roughness: 1 });
+  mesh(new T.CircleGeometry(1, 64).rotateX(-Math.PI / 2), coM, ox, 0.04, oz).scale.set(rx, 1, rz);
+  for (const [dx, dz, r, h] of [[0, 0, 1.5, 0.14], [1.4, 1.6, 0.8, 0.12], [-1.2, -1.8, 0.9, 0.12], [1.5, -1.7, 0.6, 0.1], [-1.5, 1.9, 0.7, 0.1]]) mesh(meo(new T.SphereGeometry(1, 32, 8, 0, 6.2832, 0, Math.PI / 2), 0.07, 4), coM, cx + dx * 0.8, 0.02, cz + dz).scale.set(r, h, r);
+  const daM = [0xd9d6cc, 0xc4c1b8, 0xe6e3da].map((c) => M({ map: stoneT, bumpMap: stoneT, bumpScale: 3, color: c, emissive: 0x222220, roughness: 0.85 })), da = [0, 1, 2, 3].map((k) => meo(new T.SphereGeometry(1, 20, 14), 0.13 + k * 0.02, 2.2 + k * 0.7));
+  const vienDa = (a, r, ra) => { const m = mesh(da[(rnd() * 4) | 0], daM[(rnd() * 3) | 0], ox + Math.cos(a) * rx * ra, r * 0.3, oz + Math.sin(a) * rz * ra); m.scale.set(r * (1 + rnd() * 0.3), r * (0.55 + rnd() * 0.25), r * 0.85); m.rotation.y = Math.PI / 2 - Math.atan2(Math.cos(a) * rz, -Math.sin(a) * rx) + rnd() * 0.4; };
+  for (let a = 0; a < 6.2; a += 0.11 + rnd() * 0.04) vienDa(a, 0.17 + rnd() * 0.12, 1);
+  for (let i = 0; i < 14; i++) vienDa(rnd() * 6.28, 0.07 + rnd() * 0.07, 1.04);
+}
+// bonsai trên đôn đá
+function bonsai(x, z, k) {
+  const chau = M({ color: [0x2f4a6b, 0x7a3a26, 0x3d5348][k % 3], roughness: 0.25 }), h = [0.55, 0.42, 0.68][k % 3], d = k % 2 ? 1 : -1;
+  bx(0.95, 0.08, 0.62, stone, x, h, z); for (const s of [-1, 1]) bx(0.12, h, 0.52, stone, x + s * 0.32, h / 2, z);
+  mesh(lathe([[0, 0], [0.34, 0], [0.42, 0.18], [0.45, 0.19], [0.4, 0.21], [0, 0.19]], 32), chau, x, h + 0.04, z).scale.z = 0.66;
+  const y = h + 0.23, P = (dx, dy, dz = 0) => [x + dx * d, y + dy, z + dz];
+  tube([P(-0.12, -0.03), P(0.02, 0.2), P(-0.14, 0.42), P(0.04, 0.62), P(0, 0.82)], 0.085, 0.022, voM, S, 28, 10);
+  reCay(x - 0.12 * d, z, y - 0.02, 0.055, 0.24, 5);
+  for (const [dx, dy, dz, r, y0] of [[0.42, 0.3, 0.02, 0.27, 0.2], [-0.4, 0.5, -0.04, 0.24, 0.42], [0.26, 0.66, 0.06, 0.21, 0.55], [0, 0.86, 0, 0.25, 0.75]]) { tube([P(-0.05, y0), P(dx * 0.6, dy - 0.06, dz), P(dx, dy, dz)], 0.03, 0.014, voM, S, 10, 6); mamLa(...P(dx, dy, dz), r, 0.48); }
+  mesh(ball(0.07), mossStone, x + 0.22 * d, y, z + 0.08).scale.y = 0.6;
+}
+daiTung(-9.6, 24.9);
+[[-3.7, 25.2], [3.7, 25.2], [8.2, 18.2], [8.0, 22.6], [8.2, 26.6]].forEach(([x, z], i) => bonsai(x, z, i));
+inst(new T.PlaneGeometry(0.03, 0.085), M({ color: 0xffffff, roughness: 0.7, side: T.DoubleSide }), laKim, false);
 /* ---------- lầu trà bát giác ---------- */
 function lauTra(cx, cz) {
   const go = M({ color: 0x7a2a18, roughness: 0.45 }), ngoi = M({ map: stoneT, color: 0xb05a34, roughness: 0.75, side: T.DoubleSide }), su = M({ color: 0xe8ecec, roughness: 0.2 });
@@ -374,7 +399,7 @@ function lauTra(cx, cz) {
   for (let k = 0; k < 4; k++) { const a = (k * Math.PI) / 2; mesh(cyl(0.05, 0.035, 0.06, 12), su, cx + Math.cos(a) * 0.36, 0.8, cz + Math.sin(a) * 0.36); }
   vungSang.push([cx, 0.1, cz, 2.3]);
 }
-daiTung(-9.6, 24.9); lauTra(-7.9, 17.6);
+lauTra(-7.9, 17.6);
 /* ---------- đêm lên đèn: viền mái, đèn lồng, quầng sáng trên sân ---------- */
 const denDem = new T.Group(); denDem.visible = false; S.add(denDem);
 function lenDen() {

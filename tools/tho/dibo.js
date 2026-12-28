@@ -53,6 +53,7 @@ for (let i = 0; i < 8; i++) { const p = (k) => [-7.9 + Math.cos((k / 8) * 6.2832
 dot(-7.9, 17.6, 0.62);
 // bệ trụ cổng và hai cánh cổng mở
 for (const s of [-1, 1]) { at(s * 2.25, 29.5, 1.25, 1.25); at(s * 5.2, 29.5, 1.05, 1.05); at(s * 1.705, 28.17, 0.18, 1.66); }
+for (const [x, z] of [[-3.7, 25.2], [3.7, 25.2], [8.2, 18.2], [8.0, 22.6], [8.2, 26.6]]) dot(x, z, 0.55); // bonsai
 // sân
 dot(0, 11.2, 1.3); at(0, 16.6, 4.4, 0.9); dot(-9.2, 13.5, 1.0); dot(9.6, 9.5, 1.0); dot(-10, 10, 0.35); dot(8.6, 15, 0.35);
 for (const s of [-1, 1]) { dot(s * 5, 9, 0.35); dot(s * 5, 14.2, 0.35); for (const x of [5.6, 7.4, 9.2]) dot(s * x, 7.6, 0.42); dot(s * 11.3, 7, 0.25); dot(s * 10.6, 12, 0.25); dot(s * 11.6, 17.5, 0.25); }
@@ -71,7 +72,7 @@ export function blocked(x, z) {
   if (x < -12.6 || x > 12.6 || z < -23 || z > 43) return true;
   if (z > AO_Z - R0 && Math.hypot(x, z - AO_Z) < AO_R + R0) return true; // mặt ao: đi vòng quanh được, không lội xuống
   for (const [a, b, c, d] of rects) if (x > a - R0 && x < b + R0 && z > c - R0 && z < d + R0) return true;
-  if (((x + 9) / 3.95) ** 2 + ((z - 24.6) / 4.25) ** 2 < 1) return true; // thảm cỏ quanh đại thụ
+  if (((x + 9.35) / 3.5) ** 2 + ((z - 24.6) / 4.15) ** 2 < 1) return true; // thảm cỏ quanh đại thụ
   for (const [a, b, r] of circles) if ((x - a) ** 2 + (z - b) ** 2 < (r + R0) ** 2) return true;
   return false;
 }
