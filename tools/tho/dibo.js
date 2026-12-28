@@ -1,4 +1,5 @@
 // Đi lại tự do: góc nhìn người đứng, cần điều khiển, bậc thềm, chặn tường và đồ vật
+import { tru } from "./tru.js";
 import { TET } from "./tet.js";
 import { nhanVat } from "./nhanvat.js";
 const R0 = 0.26;
@@ -171,7 +172,7 @@ export function diBo({ C, box, S, onHuong, onCa }) {
   }
   /* ----- cảnh sinh hoạt khi ngắm toàn cảnh: trẻ nô đùa, người lớn uống trà ----- */
   let dan = null, tg = 0;
-  function canh(dt, hien, dem) {
+  function canh(dt, hien, dem, mua) {
     if (!dan) { if (!hien) return;
       const ghe = GHE.filter((g) => g.kieu === "tra" && g.cao < 0.5);
       const nghi = GHE.find((g) => g.kieu === "nghi" && g.x > 0); // chỗ 0 trong lầu để trống cho người xem
@@ -182,6 +183,8 @@ export function diBo({ C, box, S, onHuong, onCa }) {
     for (const d of dan) { d.n.visible = !(dem && (d.tre !== undefined || d.ngay)); if (!d.n.visible) continue;
       if (d.tre === undefined) { d.n.userData.tick(dt + d.lech, 0); d.lech = 0; continue; }
       // đuổi nhau vòng quanh sân, thỉnh thoảng dừng lại
+      const q = d.n.position, tr = tru(d, mua, q, 3.6, [[3.9, 3.1], [4.5, 4.4]][d.tre], dt, 2);
+      if (tr) { q.set(tr.x, floorAt(tr.x, tr.z), tr.z); d.n.rotation.y = tr.h; d.n.userData.tick(dt, tr.di ? 2 : 0); continue; }
       const t = tg % 14, chay = t < 11 ? 1 : 0; d.g = (d.g === undefined ? d.tre * 1.3 : d.g) + dt * 0.42 * Math.min(1, t, Math.max(0, 11 - t));
       const r = 2.5 + Math.sin(d.g * 2 + d.tre * 2) * 0.5, x = Math.sin(d.g) * r, z = 22.4 + Math.cos(d.g) * r;
       const vx = x - d.n.position.x, vz = z - d.n.position.z, v = dt > 0 ? Math.hypot(vx, vz) / dt : 0;

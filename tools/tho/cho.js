@@ -1,6 +1,7 @@
 // Chó giữ nhà: một chó lớn và hai chó con lông vàng — nằm ngủ, đi tuần, đuổi nhau
 import * as T from "three";
 import { blocked, floorAt } from "./dibo.js";
+import { tru } from "./tru.js";
 
 export function danCho({ S }) {
   const M = (c, r = 0.85) => new T.MeshStandardMaterial({ color: c, roughness: r });
@@ -31,7 +32,7 @@ export function danCho({ S }) {
   be.forEach((b) => b.g.scale.setScalar(0.55)); lon.g.scale.setScalar(1.08);
   // dáng: nằm = hạ thân, duỗi chân trước, gập chân sau
   function dang(c, x, z, huong, di, ngu, t, dt) {
-    c.g.position.set(x, 0, z); let d = huong - c.g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); c.g.rotation.y += d * Math.min(1, dt * 8);
+    c.g.position.set(x, floorAt(x, z), z); let d = huong - c.g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); c.g.rotation.y += d * Math.min(1, dt * 8);
     c.nam = (c.nam || 0) + ((ngu ? 1 : 0) - (c.nam || 0)) * Math.min(1, dt * 3); const n = c.nam;
     const nhip = t * (c.con ? 13 : 7.5) + c.pha, nhay = di && c.con ? Math.abs(Math.sin(nhip * 0.5)) * 0.09 : 0;
     c.than.position.y = 0.34 * (1 - n) + 0.15 * n + nhay + (ngu ? Math.sin(t * 2 + c.pha) * 0.006 : 0);
@@ -61,8 +62,12 @@ export function danCho({ S }) {
     dang(c, c.x, c.z, c.h, di, c.viec === "ngu", t, dt);
   }
   let t = 0, truoc = null;
-  return (dt, dem) => {
+  return (dt, dem, mua) => {
     t += dt; if (dem !== truoc) { truoc = dem; for (const c of [lon, ...be]) c.con_lai = dem ? 0 : Math.random() * 2; }
-    for (const c of [lon, ...be]) song(c, dt, dem, t);
+    [lon, ...be].forEach((c, i) => {
+      const r = tru(c, mua, c, -3.6, [[-3.9, 3.1], [-4.6, 4.3], [-3.5, 4.6]][i], dt, 2.4);
+      if (!r) return song(c, dt, dem, t);
+      c.x = r.x; c.z = r.z; if (r.di) c.h = r.h; else c.h = 0; c.viec = "nghi"; c.dich = null; c.con_lai = 1; dang(c, c.x, c.z, c.h, r.di, false, t, dt);
+    });
   };
 }

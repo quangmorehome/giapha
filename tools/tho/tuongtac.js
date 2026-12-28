@@ -42,6 +42,8 @@ const AT_STOP = { ho: "ho", thanlinh: "thanlinh", thodia: "thodia", anhhung: "an
 const LABEL = { trong: "Đánh trống", chuong: "Thỉnh chuông", chieng: "Đánh chiêng", khanh: "Gõ khánh", huong0: "Thắp hương", huong1: "Thắp hương" };
 
 // hạt mưa rơi ngoài trời (chừa ba toà nhà có mái)
+import { todCalc } from "./cay3d_lay.js";
+import { bauTroi } from "./troi3d.js";
 function lamMua() {
   const N = 900, p = new Float32Array(N * 6), v = [], nha = [[1.6, 10, 5], [-8.2, 8.6, 3.6], [-17, 7.2, 3.8]];
   for (let i = 0; i < N; i++) { let x, z; do { x = (Math.random() - 0.5) * 40; z = -30 + Math.random() * 74; } while (nha.some((h) => Math.abs(x) < h[1] && Math.abs(z - h[0]) < h[2])); v.push([x, z, Math.random() * 14]); }
@@ -120,39 +122,41 @@ export function tuongTac({ S, C, R, box, sun, hemi, skyMat, smokeT, sunDir, denD
   let troi = window.TROI ? window.TROI.kind() : "clear";
   const mua = lamMua(); S.add(mua.o); mua.o.visible = false;
   if (window.TROI) window.TROI.on(() => { const k = window.TROI.kind(); if (k === troi) return; troi = k; mode(che); });
-  function anhSang(dark, vang) {
-    skyMat.uniforms.night.value = dark ? 1 : 0; skyMat.uniforms.vang.value = vang;
-    sun.color.setHex(dark ? 0x8ea8e0 : day.sun); hemi.color.setHex(dark ? 0x8a78a0 : day.hc); if (!dark) sun.color.lerp(mauSom, vang);
-    sun.intensity = dark ? 0.8 : day.si * (1 - vang * 0.3); hemi.intensity = dark ? 1.5 : day.hi * (1 - vang * 0.15);
-    S.environmentIntensity = dark ? 0.16 : day.env; R.toneMappingExposure = dark ? 1.1 : day.exp; S.fog.color.setHex(dark ? 0x3a2430 : day.fog); if (!dark) S.fog.color.lerp(suongSom, vang * 0.7);
-    // trời thật: mây mù thì nắng dịu, trời xám; mưa sương thì xa mờ
+  // bầu trời, màu nắng, đêm ngày: tính liên tục theo giờ bằng bảng màu của Cây 3D
+  const troiU = bauTroi(S, skyMat), dem0 = night.children.map((l) => l.intensity), huongCu = new T.Vector3(), tmp = new T.Color();
+  const tron = (a, b, k) => a + (b - a) * k;
+  let gioTay = null, gioDang = 10, demCu = -1;
+  function anhSang(h) {
+    gioDang = h; const TD = todCalc(h), n = TD.night, se = TD.sd[1], vang = (1 - Math.min(1, Math.max(0, se / 0.2))) * (1 - n);
     const am = U_TROI[troi] || 0;
-    skyMat.uniforms.may.value = am; sun.intensity *= 1 - am * 0.6; hemi.intensity *= 1 - am * 0.12;
-    if (!dark) S.fog.color.lerp(xam, am * 0.8);
+    skyMat.uniforms.night.value = n; skyMat.uniforms.vang.value = vang; skyMat.uniforms.may.value = am;
+    troiU.dat(TD, am);
+    const v = Math.min(1, Math.max(0, (h - 5.6) / 12.8)), cao = Math.sin(v * Math.PI);
+    sunDir.set(Math.cos(v * Math.PI) * 0.85, 0.16 + cao * 0.78, 0.5).normalize().lerp(nang0, n).normalize();
+    sun.color.setHex(day.sun).lerp(mauSom, vang).lerp(tmp.setHex(0x8ea8e0), n);
+    hemi.color.setHex(day.hc).lerp(tmp.setHex(0x8a78a0), n); hemi.groundColor.setHex(day.dat).lerp(tmp.setHex(0xe09048), n);
+    sun.intensity = tron(day.si * (1 - vang * 0.3), 0.8, n) * (1 - am * 0.6); hemi.intensity = tron(day.hi * (1 - vang * 0.15), 1.5, n) * (1 - am * 0.12);
+    S.environmentIntensity = tron(day.env, 0.16, n); R.toneMappingExposure = tron(day.exp, 1.32, n);
+    S.fog.color.setHex(day.fog).lerp(suongSom, vang * 0.7).lerp(xam, am * 0.8 * (1 - n)).lerp(tmp.setHex(0x3a2430), n);
     S.fog.near = troi === "fog" ? 18 : troi === "rain" ? 35 : 70; S.fog.far = troi === "fog" ? 105 : troi === "rain" ? 135 : 190;
-    night.visible = dark; if (denDem) { denDem.visible = dark; if (denDem.userData.bat) denDem.userData.bat(dark); }
-    hemi.groundColor.setHex(dark ? 0xe09048 : day.dat); if (dark) R.toneMappingExposure = 1.32;
-    sun.position.copy(sunDir).multiplyScalar(60); R.shadowMap.needsUpdate = true;
+    night.visible = n > 0.01; night.children.forEach((l, i) => (l.intensity = dem0[i] * n));
+    if (denDem) { const bat = n > 0.4; denDem.visible = bat; if (denDem.userData.bat) denDem.userData.bat(bat); }
+    sun.position.copy(sunDir).multiplyScalar(60);
+    if (huongCu.distanceTo(sunDir) > 0.025 || Math.abs(n - demCu) > 0.2) { huongCu.copy(sunDir); demCu = n; R.shadowMap.needsUpdate = true; }
   }
-  // theo giờ thật: mặt trời mọc đằng đông (+x), lặn đằng tây, đứng bóng ở phía nam (+z, trước cổng)
-  let gioTay = null;
-  function theoGio() {
-    const g = gioTay ?? gioVN(), u = (g - 5.6) / 12.8, dark = u < -0.03 || u > 1.03;
-    if (dark) { sunDir.copy(nang0); return anhSang(true, 0); }
-    const v = Math.min(1, Math.max(0, u)), cao = Math.sin(v * Math.PI);
-    sunDir.set(Math.cos(v * Math.PI) * 0.85, 0.16 + cao * 0.78, 0.5).normalize();
-    anhSang(false, Math.max(0, 1 - cao * 2.4));
-  }
+  const theoGio = () => anhSang(gioTay ?? gioVN());
   function mode(m) {
-    che = m; cho_ = 0; fest.visible = m === "gio";
+    che = m; cho_ = 0; fest.visible = m === "gio"; R.shadowMap.needsUpdate = true;
     if (m === "tu") return theoGio();
-    sunDir.copy(nang0); anhSang(m === "dem", 0);
+    anhSang(m === "dem" ? 22 : 10);
   }
 
   return {
     mode, thap,
+    mua: () => troi === "rain",
     gio(h) { gioTay = h; if (h != null) { che = "tu"; fest.visible = false; theoGio(); } },
-    troi(k) { troi = k; mua.o.visible = false; mode(che); },
+    gioDang: () => gioDang,
+    troi(k) { troi = k; if (che === "tu") theoGio(); else mode(che); },
     stop(v) { const id = AT_STOP[v]; show(id ? ITEMS.find((i) => i[0] === id) : null); },
     tick(dt, now) {
       if (mua.o.visible) mua.roi(now);

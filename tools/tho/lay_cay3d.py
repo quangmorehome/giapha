@@ -12,14 +12,21 @@ sh = ''.join(doan(gl, f'SRC.{a} =', f'SRC.{b} =') for a, b in [('peVS','peFS'),(
 hinh = doan(gl, 'var pe = [], rpe', 'vbo(new Float32Array(bdi)); attr(1, 4, 8, 0, 1); attr(2, 4, 8, 4, 1);', True)
 tieng = gl[gl.index("function sndBuild()"):gl.index("\n", gl.index("function sndStop()"))] + "\n    "
 mua = doan(ui, 'var WXS = ', 'function troiVe(k)')
+gio = gl[gl.index('var KF = ['):gl.index('function hsh(')].replace('azM = 2.16 +', 'azM = -1.9 +')  # trăng đặt phía sau nhà thờ
+troiFS = doan(gl, 'var SKYFN =', 'var SRC = {};') + 'var SRC = {};\n' + doan(gl, 'SRC.skyFS =', 'SRC.ptVS =')
+la = doan(gl, 'function leafAtlas()', 'function Tube(')
 thanh = re.search(r"'<div class=\"c3-tod\".*?</b></div>'", ui).group(0)
 css = '\n'.join(re.findall(r'^(?:\.c3-tod|#c3-tod|\.c3-todp|\.c3-todr|\.c3-todi|\.c3-wxc|\.c3-fog|@keyframes c3fog)[^\n]*$', idx, re.M))
 out = f'''// TỆP SINH TỰ ĐỘNG bởi tools/tho/lay_cay3d.py từ mã Cây 3D. Đừng sửa tay.
 /* eslint-disable */
 export function shaderCay3d() {{ var SRC = {{}};
 {sh}return SRC; }}
-export function hinhCay3d(gl, vbo, attr, M, B, TR, rtT) {{
+var V3 = {{ norm: function (a) {{ var l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }} }};
+{gio}export {{ todCalc }};
+export function troiCay3d() {{ {troiFS} return SRC.skyFS; }}
 {dong(gl, 'function rnd(seed)')}
+{la}export {{ leafAtlas }};
+export function hinhCay3d(gl, vbo, attr, M, B, TR, rtT) {{
     {hinh}
 }}
 export function tiengCay3d(G, SND, TD) {{

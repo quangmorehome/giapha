@@ -2,7 +2,7 @@
 import * as T from "three";
 import { shaderCay3d, hinhCay3d, tiengCay3d, muaCay3d, todFmt, thanhGio, CSS_CAY3D } from "./cay3d_lay.js";
 
-export function trang3d({ S, box, skyMat, TT, ngon }) {
+export function trang3d({ S, C, box, skyMat, TT, ngon }) {
   const G = window, SRC = shaderCay3d(), M = {}, TD = { night: 0 }, SND = { on: false, bt: 0, rain: false };
 
   // ----- hoa đào, bướm, chim: dùng đúng shader và đúng cách xếp của Cây 3D -----
@@ -24,7 +24,11 @@ export function trang3d({ S, box, skyMat, TT, ngon }) {
     obj.onBeforeRender = (r, sc, cam) => { U.uTime.value = performance.now() / 1000; U.uPx.value = r.domElement.height / 1100; U.uCam.value.copy(cam.position).sub(DOI); U.uVP.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).multiply(tam.makeTranslation(DOI.x, DOI.y, DOI.z)); m.uniformsNeedUpdate = true; };
     S.add(obj); return obj;
   };
-  const pe = tao(SRC.peVS, SRC.peFS, M.pe, ["aP", "aK"], M.pe.n, 0, { transparent: true, depthWrite: false }, true);
+  const M2 = {}; hinhCay3d(gia, vbo, attr, M2, { R: 1.6, maxD: 1, dy: 3.6, gy: 0 }, { hAt: () => 0 }, 1); // đàn hoa quanh gốc tùng
+  const TUNG = new T.Vector3(-9.6, 0, 24.9), U2 = Object.assign({}, U, { uVP: { value: new T.Matrix4() }, uCam: { value: new T.Vector3() }, uWind: { value: new T.Vector3(0.008, 0, 0.004) }, uH: { value: 6 }, uLum: { value: 1 } });
+  const vsHoa = SRC.peVS.replace("(1.2+u*2.5)", "(.35+u*.9)").replace("430./d,8.,70.)", "110./d,2.,11.)");
+  const pe = tao(vsHoa, SRC.peFS, M2.pe, ["aP", "aK"], 170, 0, { transparent: true, depthWrite: false, uniforms: U2 }, true);
+  pe.onBeforeRender = (r, sc, cam) => { U.uTime.value = performance.now() / 1000; U2.uPx.value = r.domElement.height / 1100; U2.uCam.value.copy(cam.position).sub(TUNG); U2.uVP.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).multiply(tam.makeTranslation(TUNG.x, 0, TUNG.z)); pe.material.uniformsNeedUpdate = true; };
   const bf = tao(SRC.bfVS.replace("sd*L.z)*2.1;", "sd*L.z)*.55;"), SRC.bfFS, M.bf, ["aL", "aUV", "aT", "aC", "aK"], M.bfN, M.bf.n, { transparent: true, depthWrite: false }); // chỉ thu nhỏ cho vừa người
   const bd = tao(SRC.bdVS, SRC.bdFS, M.bd, ["aL", "aI0", "aI1"], M.bdN, M.bd.n);
 
@@ -42,7 +46,7 @@ export function trang3d({ S, box, skyMat, TT, ngon }) {
   let chay = false, chon = false;
   const dat = (h) => { chon = true; sl.value = h; lb.textContent = todFmt(h); TT.gio(h); };
   sl.addEventListener("input", () => { chay = false; bp.textContent = "▶"; dat(parseFloat(sl.value)); });
-  bp.addEventListener("click", () => { chay = !chay; bp.textContent = chay ? "⏸" : "▶"; });
+  bp.addEventListener("click", () => { chay = !chay; h0 = TT.gioDang(); bp.textContent = chay ? "⏸" : "▶"; });
   const troi = (k) => { wx.wxApply(k); bw.textContent = wx.WXI[wx.WXS.indexOf(k)]; TT.troi(k); };
   bw.addEventListener("click", () => troi(wx.WXS[(wx.WXS.indexOf(ST.wx || "clear") + 1) % 3]));
   bs.addEventListener("click", () => { const on = !SND.on; tieng.sndOn(on); bs.textContent = on ? "🔊" : "🔇"; });
@@ -55,11 +59,13 @@ export function trang3d({ S, box, skyMat, TT, ngon }) {
 
   let h0 = +sl.value;
   return (dt) => {
-    if (chay) { h0 = (+sl.value + dt * 0.4) % 24; dat(h0); }
-    else if (!chon) { const h = gioMay(); sl.value = h; lb.textContent = todFmt(h); }
+    if (chay) { h0 = (h0 + dt * 0.4) % 24; dat(h0); }
+    else { const h = TT.gioDang(); if (document.activeElement !== sl) sl.value = h; lb.textContent = todFmt(h); }
     const dem = skyMat.uniforms.night.value;
+    // đứng trong nhà thì không thấy mưa rơi trước mặt
+    const p = C.position, trong = p.y < 4.6 && Math.abs(p.x) < 9.2 && p.z < 5.8 && p.z > -23, mn = document.getElementById("c3-wxc"); if (mn) mn.style.display = trong ? "none" : "";
     if (dem !== TD.night) { TD.night = dem; if (SND.ac) tieng.sndLevel(); }
-    U.uDay.value = 1 - dem; U.uLum.value = 0.3 + 0.7 * (1 - dem); U.uBr.value = 0.35 + 0.65 * (1 - dem);
-    bf.visible = dem < 0.6; bd.visible = dem < 0.85;
+    U.uDay.value = 1 - dem; U2.uLum.value = 1 - 0.2 * dem; U.uBr.value = 0.35 + 0.65 * (1 - dem);
+    bf.visible = dem < 0.6 && !TT.mua(); bd.visible = dem < 0.85 && !TT.mua();
   };
 }

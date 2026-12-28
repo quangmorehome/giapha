@@ -40,7 +40,7 @@ export function sonThuy({ S, u, NHE }) {
   const cao = (x, z) => Math.min(raw(x, z), bed(riv(x, z)));
 
   // ----- ánh sáng và bầu trời theo đúng bảng màu của Cây 3D (10 giờ, 18 giờ, nửa đêm) -----
-  const uni = { night: u.night, vang: u.vang, may: u.may, uT: { value: 0 }, uWF: { value: new T.Vector3(WF[0], 0, WF[1] + CZ) } };
+  const uni = { uHz: u.chanTroi, night: u.night, vang: u.vang, may: u.may, uT: { value: 0 }, uWF: { value: new T.Vector3(WF[0], 0, WF[1] + CZ) } };
   const CHUNG = `uniform float night;uniform float vang;uniform float may;uniform float uT;varying vec3 vP;
   float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
   float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
@@ -49,8 +49,8 @@ export function sonThuy({ S, u, NHE }) {
   vec3 theo(vec3 d,vec3 c,vec3 n){return mix(mix(mix(d,c,vang),d*.62+.2,may*.6),n,night);}
   vec3 sunC(){return theo(vec3(3.,2.85,2.6),vec3(2.4,1.3,.6),vec3(.09,.14,.3));}
   vec3 ambT(){return theo(vec3(.36,.52,.7),vec3(.4,.28,.36),vec3(.24,.36,.66));}
-  vec3 skyH(){return theo(vec3(.74,.86,.98),vec3(1.,.48,.2),vec3(.05,.07,.16));}
-  vec3 huongNang(){return night>.5?normalize(vec3(-.35,.45,-.82)):normalize(vec3(.55,.62,.56));}
+  uniform vec3 uHz;vec3 skyH(){return uHz;}
+  vec3 huongNang(){return normalize(mix(vec3(.55,.62,.56),vec3(-.35,.45,-.82),night));}
   vec4 xong(vec3 c,float a){c=vec3(1.)-exp(-c*(1.45+1.6*night));c=mix(c,c*1.5+vec3(.004,.009,.024),night);return vec4(c,a);}
   vec3 mu(vec3 c){float d=length(cameraPosition-vP);float hz=(1.-exp(-d*.0022))*smoothstep(45.,190.,d);c=mix(c,lin(skyH()),clamp(hz,0.,.34));return c+vec3(.012,.022,.055)*night*smoothstep(55.,170.,d);}
   `;

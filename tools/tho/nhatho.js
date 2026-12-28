@@ -14,7 +14,7 @@ import { makeDragon } from "./rong.js";
 import { gop } from "./gop.js";
 import { NHE, MUC } from "./muc.js";
 import { MUA, LA } from "./mua.js";
-import { luyTre, cayMua, bayBay } from "./canhvat.js";
+import { luyTre, cayMua, bayBay, laG, laMat } from "./canhvat.js";
 import { sonThuy } from "./sonthuy.js";
 import { trang3d } from "./trang3d.js";
 import { danCho } from "./cho.js";
@@ -31,7 +31,7 @@ const V3 = (x, y, z) => new T.Vector3(x, y, z);
 
 /* ---------- trời, nắng ---------- */
 const sunDir = V3(0.55, 0.62, 0.56).normalize();
-const skyMat = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: { sun: { value: sunDir }, night: { value: 0 }, vang: { value: 0 }, may: { value: 0 }, gio: { value: 0 } },
+const skyMat = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: { sun: { value: sunDir }, night: { value: 0 }, vang: { value: 0 }, may: { value: 0 }, gio: { value: 0 }, chanTroi: { value: V3(0.74, 0.86, 0.98) } },
   vertexShader: "varying vec3 vd;void main(){vd=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
   fragmentShader: `varying vec3 vd;uniform vec3 sun;uniform float night;uniform float vang;uniform float may;uniform float gio;
   float h3(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
@@ -67,7 +67,7 @@ const skyMat = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: 
   vec3 md=normalize(vec3(-.35,.3,-.89));float mo=dot(d,md);float dia=smoothstep(.99885,.99905,mo);vec3 mf=vec3(1.,.95,.80)*(1.-smoothstep(.42,.68,fbm(d.xy*95.))*.3);
   k=mix(k,mf*1.25,dia);k+=vec3(.9,.9,.8)*(pow(max(mo,0.),300.)*.25+pow(max(mo,0.),30.)*.07)*(1.-dia);c=mix(k,vec3(.10,.07,.16),cl*.55*(1.-dia*.8));}
   gl_FragColor=vec4(c,1.);}` });
-{ const troi = new T.Mesh(new T.SphereGeometry(300, 48, 24), skyMat); troi.onBeforeRender = () => { skyMat.uniforms.gio.value = performance.now() / 1000; }; S.add(troi); }
+{ const troi = new T.Mesh(new T.SphereGeometry(300, 48, 24), skyMat); troi.userData.troi = true; S.add(troi); }
 { const es = new T.Scene(); es.add(new T.Mesh(new T.SphereGeometry(50, 32, 16), skyMat)); const gp = new T.Mesh(new T.CircleGeometry(48, 32), new T.MeshBasicMaterial({ color: 0x8a6a50 })); gp.rotation.x = -Math.PI / 2; gp.position.y = -2; es.add(gp);
   S.environment = new T.PMREMGenerator(R).fromScene(es, 0.02).texture; S.environmentIntensity = 0.55; }
 S.add(new T.HemisphereLight(0xcfe0f5, 0x7a5a40, 0.7));
@@ -391,7 +391,7 @@ function bonsai(x, z, k) {
 }
 daiTung(-9.6, 24.9);
 [[-3.7, 25.2], [3.7, 25.2], [8.2, 18.2], [8.0, 22.6], [8.2, 26.6]].forEach(([x, z], i) => bonsai(x, z, i));
-inst(new T.PlaneGeometry(0.03, 0.085), M({ color: 0xffffff, roughness: 0.7, side: T.DoubleSide }), laKim, false);
+inst(laG(0.07, 0.11), laMat(), laKim, false);
 /* ---------- lầu trà bát giác ---------- */
 function lauTra(cx, cz) {
   const go = M({ color: 0x7a2a18, roughness: 0.45 }), ngoi = M({ map: stoneT, color: 0xb05a34, roughness: 0.75, side: T.DoubleSide }), su = M({ color: 0xe8ecec, roughness: 0.2 });
@@ -571,16 +571,16 @@ function frame(ms) {
   else if (!walk.on) { const off = eye.clone().sub(aim), r = off.length(), th = Math.atan2(off.x, off.z) - yaw, ph = Math.max(0.02, Math.min(1.4, Math.asin(off.y / r) + pitch));
   C.position.set(aim.x + r * Math.cos(ph) * Math.sin(th), aim.y + r * Math.sin(ph), aim.z + r * Math.cos(ph) * Math.cos(th)); C.lookAt(aim); }
   if (walk.on) walk.tick(dt);
-  walk.canh(dt, !walk.on, skyMat.uniforms.night.value > 0.5);
+  walk.canh(dt, !walk.on, skyMat.uniforms.night.value > 0.5, !!TT && TT.mua());
   for (const p of puffs) { const t = (now * 0.7 + p.a) % 6, q = t / 6, o = smokeSrc[0]; p.s.position.set(o.x + Math.sin(t * 1.6 + p.a) * 0.25 * q + q * q * 0.9, o.y + t * 0.55, o.z + Math.cos(t * 1.3 + p.a * 2) * 0.2 * q); const sc = 0.12 + q * 1.1; p.s.scale.set(sc, sc * 1.4, 1); p.s.material.opacity = Math.min(1, q * 8) * (1 - q) * 0.28; }
-  AO.tick(dt, now); leTick(dt); if (choTick) { const dem = skyMat.uniforms.night.value > 0.5; choTick(dt, dem); bayTick(dt, now, dem); } if (NT) NT.tick(now); if (TT) TT.tick(dt, now); if (trangTick) trangTick(dt);
+  AO.tick(dt, now); leTick(dt); if (choTick) { const dem = skyMat.uniforms.night.value > 0.5; choTick(dt, dem, !!TT && TT.mua()); bayTick(dt, now, dem); } if (NT) NT.tick(now); if (TT) TT.tick(dt, now); if (trangTick) trangTick(dt);
   comp.render(); requestAnimationFrame(frame);
 }
 new FontFace("Tho", "url(" + HAN + ")").load().then((f) => document.fonts.add(f)).catch(() => {}).then(() => {
   // chữ Hán chỉ dựng sau khi phông đã nạp
   lettered(); NT = noiThat({ S, mesh, bx, cyl, lathe, ball, tube, rb, inst, wood, lacq, gold, bronze, M, V3 }); const giu = new Set(AO.meshes), mon = Object.values(NT.dang).flatMap((d) => Object.values(d));
   mon.forEach((g) => { gop(g, new Set()); g.traverse((o) => o.isMesh && giu.add(o)); });
-  lenDen(); gop(S, giu); choTick = danCho({ S }); bayTick = bayBay({ S }); sonThuy({ S, u: skyMat.uniforms, NHE }); R.shadowMap.needsUpdate = true; TT = tuongTac({ S, C, R, box, sun, hemi, skyMat, smokeT, sunDir, denDem }); trangTick = trang3d({ S, box, skyMat, TT, ngon: () => (localStorage.getItem("gp.lang") || "vi") }); window.NhaTho.ready = true; const nut = document.querySelector('#modes [aria-pressed="true"]'); TT.mode(nut ? nut.getAttribute("data-m") : "tu"); requestAnimationFrame(frame);
+  lenDen(); gop(S, giu); choTick = danCho({ S }); bayTick = bayBay({ S }); sonThuy({ S, u: skyMat.uniforms, NHE }); R.shadowMap.needsUpdate = true; TT = tuongTac({ S, C, R, box, sun, hemi, skyMat, smokeT, sunDir, denDem }); trangTick = trang3d({ S, C, box, skyMat, TT, ngon: () => (localStorage.getItem("gp.lang") || "vi") }); window.NhaTho.ready = true; const nut = document.querySelector('#modes [aria-pressed="true"]'); TT.mode(nut ? nut.getAttribute("data-m") : "tu"); requestAnimationFrame(frame);
 });
 window.NhaTho = { gioiThieu() { if (walk.on) return; phim = { t: 0 }; }, view(v, jump) { hetPhim(); if (!STOPS[v]) return; if (walk.on) { walk.set(false); first = true; } stop = v; yaw = pitch = 0; zoom = 1; if (jump) first = true; if (TT) TT.stop(v); },
   mode(m) { if (TT) TT.mode(m); R.shadowMap.needsUpdate = true; },

@@ -2,9 +2,13 @@
 import * as T from "three";
 import { rnd } from "./chung.js";
 import { MUA, LA } from "./mua.js";
+import { leafAtlas } from "./cay3d_lay.js";
 const V = (x, y, z) => new T.Vector3(x, y, z);
 const chon = (a) => a[(rnd() * a.length) | 0];
-const laG = () => { const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute([0, 0, 0, 0.5, 0.45, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, -0.5, 0.45, 0], 3)); g.computeVertexNormals(); return g; };
+// lá: đúng hình lá của Cây 3D (thoi bo tròn, có gân), cắt theo nền trong suốt
+export const laG = (rong = 1, cao = 1) => { const g = new T.PlaneGeometry(rong, cao); g.translate(0, cao / 2, 0); const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, (u.getX(i) * 190 + 33) / 512, (u.getY(i) * 236 + 266) / 512); return g; };
+let anh = null;
+export const laMat = (o) => { if (!anh) { anh = new T.CanvasTexture(leafAtlas()); anh.colorSpace = T.SRGBColorSpace; anh.anisotropy = 4; } return new T.MeshStandardMaterial(Object.assign({ map: anh, alphaTest: 0.45, side: T.DoubleSide, roughness: 0.7 }, o)); };
 
 export function luyTre({ S, inst, tube, M }) {
   const than = M({ color: 0x8a9a3a, roughness: 0.55 }), thanVang = M({ color: 0xb59a45, roughness: 0.55 }), la = [], dot = [];
@@ -16,7 +20,7 @@ export function luyTre({ S, inst, tube, M }) {
   // hai rặng tre hai bên: hai hàng so le, chạy dài từ sau hậu đường tới quá ao
   for (const s of [-1, 1]) for (const [hang, k] of [[18.2, 1.2]]) for (let z = -34 + (k > 1 ? 1.7 : 0); z <= 48; z += 3.5) khom(s * (hang + rnd() * 1.2), z + rnd(), k);
   for (let x = -13; x <= 13; x += 3.6) khom(x + rnd(), -27.5 - rnd() * 2, 1.15);
-  inst(laG(), M({ color: 0xffffff, roughness: 0.7, side: T.DoubleSide }), la, false);
+  inst(laG(), laMat(), la, false);
   inst(new T.CylinderGeometry(0.062, 0.062, 0.035, 6), M({ color: 0x5f6a28, roughness: 0.6 }), dot, false);
 }
 
@@ -60,13 +64,13 @@ export function cayMua({ S, inst, tube, M, wood }) {
   };
   bangGia(-10.8, 31.2); phuongGia(10.8, 31.2);
   for (const s of [-1, 1]) [-12.8, -17.3, -21.8].forEach((z, i) => ((i + (s > 0 ? 1 : 0)) % 2 ? phuongNho : bangNho)(s * 10.3, z));
-  const m = M({ color: 0xffffff, roughness: 0.7, side: T.DoubleSide });
+  const m = laMat();
   inst(laG(), m, la, false); if (hoa.length) inst(laG(), m, hoa, false);
 }
 
 export function bayBay({ S }) { // thêm sau khi gộp hình, vì chuyển động
   const mau = { xuan: [0xf6a5b8, 0xffd0da, 0xffffff], ha: [], thu: [0xd9a020, 0xc2721c, 0xa8a030], dong: [0xb8321c, 0xd4561e, 0xb98a2a] }[MUA];
-  const N = mau.length ? 90 : 0, o = new T.Object3D(), c = new T.Color();
+  const N = 0, o = new T.Object3D(), c = new T.Color();
   const la = new T.InstancedMesh(laG(), new T.MeshStandardMaterial({ color: 0xffffff, side: T.DoubleSide }), Math.max(1, N)); la.count = N; la.frustumCulled = false; S.add(la);
   const hat = Array.from({ length: N }, (_, i) => { la.setColorAt(i, c.setHex(chon(mau))); return { x: (Math.random() - 0.5) * 26, y: Math.random() * 6, z: -2 + Math.random() * 34, p: Math.random() * 6.28 }; });
   const dd = new Float32Array(60 * 3), goc = Array.from({ length: 60 }, () => [(Math.random() < 0.5 ? -1 : 1) * (6 + Math.random() * 8), 0.4 + Math.random() * 2.2, 2 + Math.random() * 38, Math.random() * 6.28]);

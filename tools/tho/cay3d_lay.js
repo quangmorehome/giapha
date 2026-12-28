@@ -43,8 +43,134 @@ SRC.peVS = "#version 300 es\n" + "layout(location=0) in vec3 aP;layout(location=
   SRC.bdFS = "#version 300 es\n" + "precision highp float;in float vS;in float vB;out vec4 o;uniform float uBr;\n" +
   "void main(){vec3 c=mix(vec3(.95,.95,.97),vec3(.10,.10,.13),smoothstep(.74,.94,vS));c=mix(c,vec3(.55,.52,.45),vB*.0);o=vec4(c*uBr,1.);}\n";
   return SRC; }
-export function hinhCay3d(gl, vbo, attr, M, B, TR, rtT) {
+var V3 = { norm: function (a) { var l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; } };
+var KF = [
+    { h: 0, Z: [.008, .012, .045], M: [.02, .035, .10], H: [.05, .07, .16] },
+    { h: 4.8, Z: [.01, .02, .07], M: [.05, .07, .18], H: [.14, .12, .26] },
+    { h: 5.7, Z: [.10, .16, .42], M: [.48, .38, .58], H: [1, .58, .34] },
+    { h: 7, Z: [.16, .36, .78], M: [.50, .64, .90], H: [.95, .82, .70] },
+    { h: 10, Z: [.13, .38, .84], M: [.40, .65, .96], H: [.74, .86, .98] },
+    { h: 14.5, Z: [.14, .37, .82], M: [.42, .64, .93], H: [.76, .86, .97] },
+    { h: 16.8, Z: [.17, .33, .72], M: [.58, .62, .80], H: [.98, .84, .64] },
+    { h: 18.1, Z: [.09, .12, .38], M: [.60, .34, .46], H: [1, .48, .20] },
+    { h: 19, Z: [.03, .045, .16], M: [.20, .14, .30], H: [.55, .28, .30] },
+    { h: 20.2, Z: [.01, .016, .06], M: [.03, .05, .13], H: [.09, .10, .22] },
+    { h: 24, Z: [.008, .012, .045], M: [.02, .035, .10], H: [.05, .07, .16] }];
+  function ss(a, b, x) { var t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
+  function kfAt(h, key) {
+    for (var i = 0; i < KF.length - 1; i++) if (h >= KF[i].h && h <= KF[i + 1].h) { var t = (h - KF[i].h) / (KF[i + 1].h - KF[i].h), a = KF[i][key], b = KF[i + 1][key]; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+    return KF[0][key];
+  }
+  function todCalc(h) {
+    h = ((h % 24) + 24) % 24;
+    var Z = kfAt(h, "Z"), M = kfAt(h, "M"), H = kfAt(h, "H"), tS = (h - 6) / 12, el = Math.sin(tS * Math.PI) * .3, az0 = 2.16 + (tS - .5) * 2.3, tM = h < 6 ? (h + 6) / 12 : (h - 18) / 12, elM = Math.sin(tM * Math.PI) * .3, azM = -1.9 + (tM - .5) * 2.3;
+    var sd = V3.norm([Math.cos(el) * Math.cos(az0), Math.sin(el) * .9, Math.cos(el) * Math.sin(az0)]), md = V3.norm([Math.cos(elM) * Math.cos(azM), Math.sin(elM), Math.cos(elM) * Math.sin(azM)]), se = sd[1];
+    var wS = ss(-.10, .10, se), k = ss(0, .45, se), sunRaw = [1, .52 + .43 * k, .25 + .61 * k], sI = 3.1 * ss(-.04, .25, se);
+    var mI = ss(0, .3, md[1]) * (1 - wS), night = 1 - ss(-.14, .02, se);
+    var Lc = [sunRaw[0] * sI + .09 * mI, sunRaw[1] * sI + .14 * mI, sunRaw[2] * sI + .30 * mI];
+    var Ld = se > -.04 ? sd : md; Ld = V3.norm([Ld[0], Math.max(Ld[1], .22), Ld[2]]);
+    var i, ambT = [], ambB = [], nA = [.012, .02, .05], cL = [], cD = [], dayL = [1, .55 + .44 * k, .35 + .61 * k], nL = [.12, .15, .26];
+    for (i = 0; i < 3; i++) {
+      ambT.push((M[i] * .7 + Z[i] * .3) * .62 + nA[i] * night);
+      ambB.push([.15, .12, .08][i] * wS + [.015, .02, .04][i] * night);
+      cL.push(dayL[i] * wS * (.35 + .65 * wS) + nL[i] * night);
+      cD.push((M[i] * .45 + .10 + (i === 2 ? .02 : 0)) * wS + [.015, .022, .05][i] * (1 - wS));
+    }
+    var sg = ss(-.06, .2, se);
+    return { Z: Z, M: M, H: H, sd: sd, md: md, Ld: Ld, Lc: Lc, ambT: ambT, ambB: ambB, haze: H, night: night, sunUp: ss(0, .12, se), sunG: [sunRaw[0] * sg, sunRaw[1] * sg, sunRaw[2] * sg], cL: cL, cD: cD, exp: 1 + 1.1 * night, wS: wS };
+  }
+  export { todCalc };
+export function troiCay3d() { var SKYFN = "uniform vec3 uSkyZ;uniform vec3 uSkyM;uniform vec3 uSkyH;uniform vec3 uSunD;uniform vec3 uMoonD;uniform vec3 uSunG;uniform float uNight;uniform float uSunUp;\n" +
+  "vec3 skyBase(vec3 d){float y=d.y;vec3 c=mix(uSkyH,uSkyM,smoothstep(0.,.22,y));c=mix(c,uSkyZ,smoothstep(.15,.9,y));float s=max(dot(d,uSunD),0.);c+=uSunG*(pow(s,5.)*.20+pow(s,40.)*.45);float m=max(dot(d,uMoonD),0.);c+=vec3(.5,.6,.9)*uNight*(pow(m,30.)*.16+pow(m,500.)*.6);return c;}\n";
+  var SRC = {};
+SRC.skyFS = "#version 300 es\nprecision highp float;\n" + SKYFN + "in vec2 vUv;out vec4 o;uniform vec3 uR;uniform vec3 uU;uniform vec3 uF;uniform float uTh;uniform float uAsp;uniform float uTime;uniform vec3 uHaze;uniform vec3 uCloudL;uniform vec3 uCloudD;\n" +
+  "float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\n" +
+  "float h3(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}\n" +
+  "float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}\n" +
+  "float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*vn(p);p=p*2.03+17.1;a*=.5;}return s;}\n" +
+  "void main(){\n" +
+  " vec3 d=normalize(uF+uR*vUv.x*uTh*uAsp+uU*vUv.y*uTh);float y=d.y;\n" +
+  " vec3 c=skyBase(d);\n" +
+  " c=mix(c,uHaze,(1.-smoothstep(0.,.20,abs(y)))*.5);\n" +
+  " c=mix(c,uHaze,clamp(-y/.08,0.,1.));\n" +
+  " float nt=uNight*smoothstep(-.02,.14,y);\n" +
+  " if(nt>.01){\n" +
+  "  vec3 q=d*170.;vec3 id=floor(q);vec3 f=fract(q)-.5;float r=h3(id);\n" +
+  "  vec3 jit=(vec3(h3(id+1.),h3(id+2.),h3(id+3.))-.5)*.5;\n" +
+  "  float st=step(.962,r)*smoothstep(.2,.0,length(f-jit))*(.75+.25*sin(uTime*2.+r*90.))*(.45+.9*h3(id+7.));\n" +
+  "  vec3 q2=d*62.;vec3 id2=floor(q2);vec3 f2=fract(q2)-.5;float r2=h3(id2+11.);\n" +
+  "  float st2=step(.984,r2)*smoothstep(.32,.0,length(f2))*(.6+.4*sin(uTime*1.3+r2*50.));\n" +
+  "  vec3 gN=normalize(vec3(.32,.78,.54));vec3 t1=normalize(cross(gN,vec3(0.,1.,0.)));vec3 t2=cross(gN,t1);\n" +
+  "  float lat=dot(d,gN);vec2 gp=vec2(dot(d,t1),dot(d,t2));\n" +
+  "  float band=exp(-lat*lat/.02);float core=exp(-lat*lat/.0045)*(.45+.55*smoothstep(-.2,.8,gp.x));\n" +
+  "  float cl=fbm(gp*5.+lat*11.)*1.1+fbm(gp*14.+lat*30.+4.)*.4;\n" +
+  "  float dust=smoothstep(.52,.72,fbm(gp*7.+lat*24.+9.))*band;\n" +
+  "  vec3 mw=mix(vec3(.28,.36,.78),vec3(1.,.82,.62),core)*(band*(.22+.95*cl)*.95)*(1.-dust*.8);\n" +
+  "  float fine=step(.94-band*cl*.08,h3(floor(d*430.)))*band*.5;\n" +
+  "  c+=(vec3(.85,.9,1.)*(st*1.7+st2*1.2)+mw+vec3(.9,.92,1.)*fine)*nt;\n" +
+  "  for(int i=0;i<7;i++){\n" +
+  "   float fi=float(i);float P=1.9+fi*.9;float ph=uTime/P+fi*.381;float cyc=floor(ph);float tt=fract(ph)*P/.75;\n" +
+  "   if(tt<1.){\n" +
+  "    float r1=h(vec2(cyc,fi*7.3)),r2=h(vec2(cyc+3.1,fi*5.1)),r3=h(vec2(cyc+7.7,fi*2.9));\n" +
+  "    vec3 s0=normalize(vec3(r1*2.-1.,.1+r2*.5,r3*2.-1.));\n" +
+  "    vec3 vd=normalize(vec3(.62,-.3,.35)+(vec3(r2,r3,r1)-.5)*.14);vd=normalize(vd-s0*dot(vd,s0));\n" +
+  "    float ln=.36+.22*r1;\n" +
+  "    vec3 hd=normalize(s0+vd*ln*tt);vec3 tl=normalize(s0+vd*max(0.,ln*tt-.22-.1*r2));\n" +
+  "    vec3 ab=tl-hd;float tp=clamp(dot(d-hd,ab)/max(dot(ab,ab),1e-6),0.,1.);\n" +
+  "    float dd=length(d-(hd+ab*tp));\n" +
+  "    float br=(smoothstep(.0042,0.,dd)+smoothstep(.016,0.,dd)*.22)*pow(1.-tp,1.5)+smoothstep(.014,0.,length(d-hd))*.7;\n" +
+  "    br*=smoothstep(0.,.1,tt)*smoothstep(1.,.65,tt);\n" +
+  "    c+=vec3(.92,.96,1.)*br*2.1*nt;\n" +
+  "   }\n" +
+  "  }\n" +
+  " }\n" +
+  " float sd=dot(d,uSunD);\n" +
+  " if(uSunUp>.001&&y>-.02){\n" +
+  "  c+=uSunG*smoothstep(.99955,.9998,sd)*7.;\n" +
+  "  vec3 sax=normalize(cross(uSunD,vec3(0.,1.,0.)));vec3 say=cross(uSunD,sax);float ang=atan(dot(d,say),dot(d,sax));\n" +
+  "  float rays=(.5+.5*vn(vec2(ang*7.,uTime*.05)))*(.5+.5*vn(vec2(ang*19.+3.,-uTime*.03)));\n" +
+  "  c+=uSunG*pow(max(sd,0.),10.)*rays*.45*uSunUp;\n" +
+  " }\n" +
+  " float md=dot(d,uMoonD);\n" +
+  " if(uNight>.01&&md>.9992){\n" +
+  "  vec3 ax=normalize(cross(uMoonD,vec3(0.,1.,0.)));vec3 ay=cross(ax,uMoonD);vec2 q=vec2(dot(d,ax),dot(d,ay))/.0369;float rr=length(q);\n" +
+  "  float cr=fbm(q*3.+4.)*.6+fbm(q*8.)*.25;float maria=smoothstep(.42,.6,fbm(q*1.6+2.));\n" +
+  "  vec3 mc=mix(vec3(.88,.9,.96),vec3(.45,.5,.6),maria*.55)*(.85+.3*cr);\n" +
+  "  c=mix(c,mc*2.4,(1.-smoothstep(.96,1.,rr))*uNight*smoothstep(-.03,.03,y));\n" +
+  " }\n" +
+  " if(y>-.03){\n" +
+  "  vec2 cp=d.xz/(max(y,0.)+.2)*1.25+vec2(uTime*.010,uTime*.004);\n" +
+  "  float cl=fbm(cp*1.4)*1.1+fbm(cp*3.3+7.)*.3;\n" +
+  "  float cov=smoothstep(.50,.78,cl)*smoothstep(.0,.06,y)*(1.-smoothstep(.7,1.,y)*.5);\n" +
+  "  vec2 so=normalize(uSunD.xz+vec2(1e-4))*.20;\n" +
+  "  float cl2=fbm((cp+so)*1.4)*1.1+fbm((cp+so)*3.3+7.)*.3;\n" +
+  "  float lt=clamp((cl-cl2)*5.+.55,0.,1.);float thick=smoothstep(.55,.95,cl);\n" +
+  "  vec3 cc=mix(uCloudD,uCloudL,lt*(1.-thick*.5));\n" +
+  "  cc+=uSunG*pow(max(sd,0.),6.)*.40*(1.-thick*.6)*uSunUp;\n" +
+  "  cc+=vec3(.35,.42,.65)*uNight*pow(max(md,0.),8.)*.7;\n" +
+  "  c=mix(c,cc,cov*.93);\n" +
+  " }\n" +
+  " o=vec4(pow(c,vec3(.95)),1.);\n" +
+  "}\n";
+   return SRC.skyFS; }
   function rnd(seed) { var s = seed >>> 0 || 1; return function () { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return (s % 100000) / 100000; }; }
+function leafAtlas() {
+    var c = document.createElement("canvas"); c.width = c.height = 512; var x = c.getContext("2d"), r = rnd(7);
+    for (var v = 0; v < 4; v++) {
+      var ox = (v % 2) * 256, oy = Math.floor(v / 2) * 256; x.save(); x.translate(ox + 128, oy + 128);
+      var w = 82 + r() * 14, L = 112 + r() * 10, bend = (r() - .5) * 18;
+      x.beginPath(); x.moveTo(0, L); x.bezierCurveTo(w * 1.15 + bend, L * .55, w * 1.0 + bend, -L * .35, bend * .5, -L); x.bezierCurveTo(-w * 1.0 + bend, -L * .35, -w * 1.15 + bend, L * .55, 0, L); x.closePath();
+      var g = x.createLinearGradient(-w, 0, w, 0); g.addColorStop(0, "#9a9a9a"); g.addColorStop(.5, "#fafafa"); g.addColorStop(1, "#bdbdbd"); x.fillStyle = g; x.fill();
+      x.clip(); x.lineCap = "round"; x.strokeStyle = "rgba(60,60,60,.85)"; x.lineWidth = 5; x.beginPath(); x.moveTo(0, L); x.quadraticCurveTo(bend * .6, 0, bend * .5, -L * .98); x.stroke();
+      x.lineWidth = 2.2; x.strokeStyle = "rgba(70,70,70,.55)";
+      for (var i = 0; i < 9; i++) { var t = i / 9, yy = L - t * L * 1.8, xx = bend * (.5 - Math.abs(yy / L) * .0); x.beginPath(); x.moveTo(xx * .4, yy); x.quadraticCurveTo(w * .5, yy - 16, w * 1.05, yy - 54); x.stroke(); x.beginPath(); x.moveTo(xx * .4, yy); x.quadraticCurveTo(-w * .5, yy - 16, -w * 1.05, yy - 54); x.stroke(); }
+      x.restore();
+    }
+    return c;
+  }
+
+  export { leafAtlas };
+export function hinhCay3d(gl, vbo, attr, M, B, TR, rtT) {
     var pe = [], rpe = rnd(31337), topY = B.maxD * B.dy + 3; M.peH = topY - B.gy + 2; var nPe = 302;
     for (var pI2 = 0; pI2 < nPe; pI2++) { var pa2 = rpe() * 6.283, pr2 = Math.sqrt(rpe()) * (B.R * 1.2 + 3); pe.push(Math.cos(pa2) * pr2, B.gy + (topY - B.gy) * (.45 + .55 * rpe()), Math.sin(pa2) * pr2, rpe(), rpe(), rpe()); }
     M.pe = { vao: gl.createVertexArray(), n: nPe }; gl.bindVertexArray(M.pe.vao); vbo(new Float32Array(pe)); attr(0, 3, 6, 0); attr(1, 3, 6, 3);
