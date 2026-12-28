@@ -30,9 +30,9 @@ export function luyTre({ S, inst, tube, M }) {
       tube(c.points.map((p) => p.toArray()), 0.055, 0.012, rnd() < 0.25 ? thanVang : than, S, 9, 5);
       for (let k = 1; k < 9; k++) dot.push({ p: c.getPointAt(k / 10), s: [1 - k * 0.09, 1, 1 - k * 0.09] });
       for (let k = 0; k < 48; k++) { const t = 0.2 + rnd() * 0.8, p = c.getPointAt(t).add(V(rnd() - 0.5, rnd() * 0.5 - 0.3, rnd() - 0.5)); const l = 0.5 + rnd() * 0.35; la.push({ p, r: [1.6 + rnd() * 1.4, rnd() * 6.28, rnd() - 0.5], s: [l * 0.24, l * 1.08, 1], c: chon(LA.tre) }); } } };
-  // hai rặng tre hai bên: hai hàng so le, chạy dài từ sau hậu đường tới quá ao
-  for (const s of [-1, 1]) for (const [hang, k] of [[18.2, 1.2]]) for (let z = -34 + (k > 1 ? 1.7 : 0); z <= 48; z += 3.5) khom(s * (hang + rnd() * 1.2), z + rnd(), k);
-  for (let x = -13; x <= 13; x += 3.6) khom(x + rnd(), -27.5 - rnd() * 2, 1.15);
+  // các khóm tre đứng sát nhau thành một mảng phía sau nhà thờ
+  for (let x = -13; x <= 13; x += 2.4) khom(x + rnd() * 0.8, -27.4 - rnd() * 0.8, 1.15);
+  for (let x = -11.8; x <= 11.8; x += 2.4) khom(x + rnd() * 0.8, -29.6 - rnd() * 0.8, 1.3);
   inst(new T.PlaneGeometry(1, 1).translate(0, 0.5, 0), matTre(), la, false);
   inst(new T.CylinderGeometry(0.062, 0.062, 0.035, 6), M({ color: 0x5f6a28, roughness: 0.6 }), dot, false);
 }

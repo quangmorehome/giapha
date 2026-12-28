@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#140805">
 <title>Nhà thờ họ Tống</title>
 <style>
@@ -39,6 +40,10 @@ body.walk #mole{display:none}
 #wait{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:20px}
 #modes button{min-width:44px;width:44px;height:44px;font-size:20px;padding:0;align-self:flex-end}
 #ve,#troi{position:fixed;left:8px;z-index:5;border-radius:18px;border:1px solid #a9772f;background:rgba(36,16,9,.85);color:#ffe6ab;font:13px system-ui,sans-serif;text-decoration:none;padding:8px 12px}
+#goc{position:fixed;left:8px;top:144px;z-index:20;display:flex;flex-direction:column;gap:6px;align-items:flex-start}body.walk #goc{top:56px;left:112px;flex-direction:row}
+#goc button{min-width:44px;height:44px;border-radius:22px;border:1px solid #a9772f;background:rgba(36,16,9,.85);color:#ffe6ab;font:20px system-ui,sans-serif;cursor:pointer}
+#muads{display:flex;flex-direction:column;gap:4px}#muads[hidden]{display:none}#muads button{font-size:14px;padding:0 14px;text-align:left}#muads button[aria-pressed=true]{background:#7a1710;border-color:#e0ad48}
+body.gon :is(#nav,#modes,#walkbox,#tip,#ve,#troi,#mua,#muads,.c3-todp,#c3-zoom){display:none!important}
 #ve{top:56px}#troi{top:100px;padding:5px 10px;pointer-events:none}#troi[hidden]{display:none}body.walk #troi{display:none}body.walk #card{top:100px}
 </style>
 </head>
@@ -46,6 +51,7 @@ body.walk #mole{display:none}
 <div id="stage" role="img" aria-label="Nhà thờ họ kiểu Bắc Bộ ba cấp, có cổng, sân, hồ bán nguyệt"></div>
 <div id="tip">Nhà thờ họ<small>Vuốt để nhìn quanh · chạm vào đồ vật để xem</small></div>
 <a id="ve" href="./#nha-tho">← Gia phả</a><div id="troi" hidden></div>
+<div id="goc"><button type="button" id="full" aria-label="Toàn màn hình" title="Toàn màn hình">⛶</button><button type="button" id="mua" aria-label="Chọn mùa" title="Chọn mùa" aria-expanded="false">🌸</button><div id="muads" hidden></div></div>
 <div id="wait">Đang dựng nhà thờ, chờ một lát…</div>
 <div id="walkbox"><button type="button" id="mole" aria-expanded="false">🪷 Dâng lễ</button><button type="button" id="walk" aria-pressed="false">🚶 Đi bộ</button><button type="button" id="gt">🎬 Giới thiệu</button></div>
 <div id="modes" role="group" aria-label="Thời điểm"><button data-m="tu" aria-pressed="true" aria-label="Theo giờ thật" title="Theo giờ thật">🕒</button><button data-m="ngay" aria-pressed="false" aria-label="Ban ngày" title="Ban ngày">☀️</button><button data-m="dem" aria-pressed="false" aria-label="Ban đêm" title="Ban đêm">🌙</button><button data-m="gio" aria-pressed="false" aria-label="Ngày giỗ" title="Ngày giỗ">🏮</button></div>
@@ -110,9 +116,20 @@ document.getElementById("walk").addEventListener("click",function(){if(window.Nh
 document.getElementById("nvl").onclick=function(e){var b=e.target.closest("button");if(b&&window.NhaTho)NhaTho.lam(b.getAttribute("data-l"))};})();
 </script>
 <script>(function(){var n=document.getElementById("nav");function h(){document.documentElement.style.setProperty("--nav",n.offsetHeight+"px")}addEventListener("resize",h);h()})();</script>
+<script>(function(){
+var d=document,f=d.getElementById("full"),m=d.getElementById("mua"),l=d.getElementById("muads"),el=d.documentElement,q=new URLSearchParams(location.search);
+f.onclick=function(){var vao=el.requestFullscreen||el.webkitRequestFullscreen;
+if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return}
+if(vao){vao.call(el);return}
+var on=d.body.classList.toggle("gon");if(on&&!navigator.standalone){var t=d.createElement("div");t.style.cssText="position:fixed;left:64px;right:12px;top:144px;padding:10px;border-radius:12px;background:rgba(28,12,7,.93);font-size:13px;z-index:7";t.textContent="iPhone: để ẩn cả thanh trình duyệt, bấm Chia sẻ → Thêm vào Màn hình chính rồi mở từ biểu tượng đó.";d.body.appendChild(t);setTimeout(function(){t.remove()},6000)}dispatchEvent(new Event("resize"))};
+var DS=[["","🔄 Theo ngày thật"],["xuan","🌸 Xuân"],["ha","🪷 Hạ"],["thu","🍁 Thu"],["dong","❄️ Đông"],["tet","🧧 Tết"]],chon=q.get("tet")==="1"?"tet":q.get("mua")||"";
+DS.forEach(function(a){if(a[0]===chon&&chon)m.textContent=a[1].split(" ")[0];var b=d.createElement("button");b.type="button";b.textContent=a[1];b.setAttribute("aria-pressed",a[0]===chon);
+b.onclick=function(){q.delete("mua");q.delete("tet");if(a[0]==="tet"){q.set("mua","xuan");q.set("tet","1")}else if(a[0]){q.set("mua",a[0]);q.set("tet","0")}location.search=q.toString()};l.appendChild(b)});
+m.onclick=function(){l.hidden=!l.hidden;m.setAttribute("aria-expanded",!l.hidden)};
+})();</script>
 <script src="assets/troi.js"></script>
 <script>TROI.on(function(d){var b=document.getElementById("troi");b.textContent=TROI.icon()+" TP.HCM"+(d.nhiet!=null?" "+Math.round(d.nhiet)+"°":"")+(d.aqi!=null?" · AQI "+Math.round(d.aqi):"");b.hidden=false});</script>
-<script defer src="assets/tho/nhatho.js?v=2812q"></script>
+<script defer src="assets/tho/nhatho.js?v=2912a"></script>
 <script>
 </script>
 <script>

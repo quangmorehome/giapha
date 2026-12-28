@@ -1,12 +1,14 @@
 // Cây ảnh thật (PNG cắt nền của meye.dk) — dựng thành tấm luôn quay về phía người xem, không vẽ lại
 import * as T from "three";
 import { rnd } from "./chung.js";
+import { MUA } from "./mua.js";
 
 const LOAI = { phongCam: ["phong_cam", 860], phongXanh: ["phong_xanh", 833], bachDuong: ["lieu_bach_duong", 511], thanhLuong: ["thanh_luong", 766], co: ["co", 390] };
 
 export function cayAnh({ S, R, u }) {
   const nap = new T.TextureLoader(), mat = {}, bong = {}, g = new T.PlaneGeometry(1, 1).translate(0, 0.5, 0);
-  const ngay = new T.Color(0.93, 0.93, 0.9), chieu = new T.Color(1, 0.74, 0.52), dem = new T.Color(0.13, 0.17, 0.3), mau = new T.Color();
+  // sắc lá theo mùa
+  const ngay = new T.Color(...{ xuan: [0.96, 1, 0.86], ha: [0.82, 0.93, 0.8], thu: [1, 0.82, 0.55], dong: [0.76, 0.75, 0.74] }[MUA]), chieu = new T.Color(1, 0.74, 0.52), dem = new T.Color(0.13, 0.17, 0.3), mau = new T.Color();
   for (const [k, [ten]] of Object.entries(LOAI)) {
     const t = nap.load("assets/tho/cay/" + ten + ".webp", () => (R.shadowMap.needsUpdate = true));
     t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4;

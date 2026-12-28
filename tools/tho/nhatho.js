@@ -332,6 +332,12 @@ function frangipani(x, z) {
   branch(V3(x, 0, z), V3(0.05, 1, 0).normalize(), 1.2, 0.26, 2);
 }
 frangipani(-10, 10); frangipani(8.6, 15);
+// bồn đất viền đá quanh gốc các cây trong sân (không để cây mọc thẳng lên từ gạch)
+{ const dat = M({ color: 0x3b2a1a, roughness: 1 }), co = M({ color: 0x4f7a2c, roughness: 0.9 });
+  const bon = (x, z, r = 0.62) => { mesh(lathe([[r - 0.1, 0], [r + 0.06, 0], [r + 0.06, 0.17], [r - 0.1, 0.17], [r - 0.1, 0]], 8), stone, x, 0, z); mesh(cyl(r - 0.09, r - 0.09, 0.11, 8), dat, x, 0.055, z); mesh(cyl(r * 0.55, r * 0.66, 0.05, 8), co, x, 0.125, z); };
+  bon(-10, 10, 0.8); bon(8.6, 15, 0.8);
+  for (const s of [-1, 1]) { bon(s * 11.3, 7); bon(s * 10.6, 12); bon(s * 11.6, 17.5); for (const z of [-12.8, -17.3, -21.8]) bon(s * 10.4, z, 0.7); }
+  bon(11.0, 22.8); bon(11.5, 27); }
 burner(9.6, 9.5);
 // vách sau ban thờ tiền đường: che gian giữa, hai gian bên làm lối vào trung đường
 function vachTien(z) {
