@@ -4417,8 +4417,8 @@ float net(float d, float r){ return 1.0 - smoothstep(0.0, r, abs(d)); }
   vec3 ambT(){return theo(vec3(.36,.52,.7),vec3(.4,.28,.36),vec3(.24,.36,.66));}
   vec3 skyH(){return theo(vec3(.74,.86,.98),vec3(1.,.48,.2),vec3(.05,.07,.16));}
   vec3 huongNang(){return night>.5?normalize(vec3(-.35,.45,-.82)):normalize(vec3(.55,.62,.56));}
-  vec4 xong(vec3 c,float a){c=vec3(1.)-exp(-c*(1.45+1.6*night));return vec4(c,a);}
-  vec3 mu(vec3 c){float d=length(cameraPosition-vP);float hz=(1.-exp(-d*.0022))*smoothstep(45.,190.,d);return mix(c,lin(skyH()),clamp(hz,0.,.34));}
+  vec4 xong(vec3 c,float a){c=vec3(1.)-exp(-c*(1.45+1.6*night));c=mix(c,c*1.5+vec3(.004,.009,.024),night);return vec4(c,a);}
+  vec3 mu(vec3 c){float d=length(cameraPosition-vP);float hz=(1.-exp(-d*.0022))*smoothstep(45.,190.,d);c=mix(c,lin(skyH()),clamp(hz,0.,.34));return c+vec3(.012,.022,.055)*night*smoothstep(55.,170.,d);}
   `,x="varying vec3 vP;varying vec3 vN;varying vec2 vUV;varying float vW;attribute float aw;void main(){vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;vN=normal;vUV=uv;vW=aw;gl_Position=projectionMatrix*viewMatrix*w;}",C=(I,U={})=>new qn(Object.assign({uniforms:v,fog:!1,side:fe,vertexShader:x,fragmentShader:b+I},U)),G=e?90:120,D=e?200:260,K=[],tt=[],Q=[];for(let I=0;I<=G;I++){let U=235*Math.pow(I/G,1.35);for(let B=0;B<=D;B++){let rt=B%D/D*6.28318,j=U*Math.cos(rt),lt=U*Math.sin(rt),W=T(j,lt);K.push(j,Math.min(_(j,lt),P(W)),lt),tt.push(1-Ss(W.w*.7,W.w*1.9,W.d))}}for(let I=0;I<G;I++)for(let U=0;U<D;U++){let B=I*(D+1)+U,rt=B+D+1;Q.push(B,B+1,rt,B+1,rt+1,rt)}let it=new he;it.setAttribute("position",new Ht(K,3)),it.setAttribute("aw",new Ht(tt,1)),it.setIndex(Q),it.computeVertexNormals();let ut=new ae(it,C(`varying vec3 vN;varying float vW;
   void main(){vec3 N=normalize(vN);float up=N.y;vec2 xz=vP.xz;float r=length(xz-vec2(0.,8.));
    float n=fbm(xz*.9),n2=vn(xz*13.),n3=vn(xz*55.);

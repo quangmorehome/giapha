@@ -51,8 +51,8 @@ export function sonThuy({ S, u, NHE }) {
   vec3 ambT(){return theo(vec3(.36,.52,.7),vec3(.4,.28,.36),vec3(.24,.36,.66));}
   vec3 skyH(){return theo(vec3(.74,.86,.98),vec3(1.,.48,.2),vec3(.05,.07,.16));}
   vec3 huongNang(){return night>.5?normalize(vec3(-.35,.45,-.82)):normalize(vec3(.55,.62,.56));}
-  vec4 xong(vec3 c,float a){c=vec3(1.)-exp(-c*(1.45+1.6*night));return vec4(c,a);}
-  vec3 mu(vec3 c){float d=length(cameraPosition-vP);float hz=(1.-exp(-d*.0022))*smoothstep(45.,190.,d);return mix(c,lin(skyH()),clamp(hz,0.,.34));}
+  vec4 xong(vec3 c,float a){c=vec3(1.)-exp(-c*(1.45+1.6*night));c=mix(c,c*1.5+vec3(.004,.009,.024),night);return vec4(c,a);}
+  vec3 mu(vec3 c){float d=length(cameraPosition-vP);float hz=(1.-exp(-d*.0022))*smoothstep(45.,190.,d);c=mix(c,lin(skyH()),clamp(hz,0.,.34));return c+vec3(.012,.022,.055)*night*smoothstep(55.,170.,d);}
   `;
   const VS = "varying vec3 vP;varying vec3 vN;varying vec2 vUV;varying float vW;attribute float aw;void main(){vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;vN=normal;vUV=uv;vW=aw;gl_Position=projectionMatrix*viewMatrix*w;}";
   const mo = (fs, o = {}) => new T.ShaderMaterial(Object.assign({ uniforms: uni, fog: false, side: T.DoubleSide, vertexShader: VS, fragmentShader: CHUNG + fs }, o));
