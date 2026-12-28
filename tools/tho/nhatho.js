@@ -14,7 +14,7 @@ import { makeDragon } from "./rong.js";
 import { gop } from "./gop.js";
 import { NHE, MUC } from "./muc.js";
 import { MUA, LA } from "./mua.js";
-import { luyTre, cayMua, bayBay } from "./canhvat.js";
+import { luyTre, cayMua, bayBay, sonThuy } from "./canhvat.js";
 import { danCho } from "./cho.js";
 
 const box = document.querySelector("#stage");
@@ -30,17 +30,29 @@ const V3 = (x, y, z) => new T.Vector3(x, y, z);
 /* ---------- trời, nắng ---------- */
 const sunDir = V3(0.55, 0.62, 0.56).normalize();
 const skyMat = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: { sun: { value: sunDir }, night: { value: 0 }, vang: { value: 0 }, may: { value: 0 } },
-  vertexShader: "varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-  fragmentShader: `varying vec3 d;uniform vec3 sun;uniform float night;uniform float vang;uniform float may;
+  vertexShader: "varying vec3 vd;void main(){vd=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+  fragmentShader: `varying vec3 vd;uniform vec3 sun;uniform float night;uniform float vang;uniform float may;
   float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}
   float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
   float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p*=2.03;a*=.5;}return v;}
-  void main(){float y=max(d.y,0.);vec3 c=mix(vec3(.66,.74,.80),vec3(.13,.30,.58),pow(y,.55));
+  void main(){vec3 d=normalize(vd);float y=max(d.y,0.);vec3 c=mix(vec3(.66,.74,.80),vec3(.13,.30,.58),pow(y,.55));
   float cl=smoothstep(.48,.82,fbm(d.xz/(y+.12)*1.4));c=mix(c,vec3(.92,.91,.89),cl*smoothstep(.02,.25,y)*.85);
   c=mix(c,mix(vec3(1.,.52,.24),vec3(.30,.26,.46),pow(y,.45)),vang*(1.-smoothstep(.0,.8,y))*.85);
   float s=max(dot(d,sun),0.);c+=vec3(1.,.75,.45)*(pow(s,600.)*3.+pow(s,8.)*.18);
   c=mix(c,mix(vec3(.62,.66,.70),vec3(.40,.45,.52),cl),may*.85);
-  if(night>.5){vec3 k=mix(vec3(.80,.36,.10),vec3(.20,.13,.30),smoothstep(.0,.13,y));k=mix(k,vec3(.035,.07,.20),smoothstep(.08,.5,y));vec2 q=vec2(atan(d.z,d.x)*180.,d.y*220.);k+=step(.9965,h(floor(q)))*smoothstep(.05,.3,y)*.9;float mo=dot(d,normalize(vec3(-.35,.3,-.89)));k+=vec3(1.,.95,.8)*(smoothstep(.9993,.9996,mo)*1.6+pow(max(mo,0.),200.)*.18);c=mix(k,vec3(.10,.07,.16),cl*.55);}
+  c+=vec3(1.,.93,.75)*smoothstep(.99925,.99955,s)*2.2*(1.-may*.9);
+  if(night>.5){vec3 k=mix(vec3(.80,.36,.10),vec3(.20,.13,.30),smoothstep(.0,.13,y));k=mix(k,vec3(.035,.07,.20),smoothstep(.08,.5,y));
+  float len=smoothstep(.05,.3,y);
+  // dải ngân hà vắt chéo trời
+  vec3 tr=normalize(vec3(.62,-.52,.59));float kc=dot(d,tr);vec3 u1=normalize(cross(tr,vec3(0.,1.,0.)));vec3 u2=cross(tr,u1);vec2 uv=vec2(atan(dot(d,u2),dot(d,u1))*5.,kc*9.);
+  float dai=exp(-kc*kc*26.);float bui=fbm(uv*1.7);float toi=smoothstep(.45,.75,fbm(uv*3.1+7.))*exp(-kc*kc*220.);
+  k+=mix(vec3(.20,.24,.42),vec3(.55,.46,.40),smoothstep(.45,.8,bui))*dai*(.25+bui*bui*1.3)*(1.-toi*.75)*len*.75;
+  vec2 q=vec2(atan(d.z,d.x)*180.,d.y*220.);float r=h(floor(q));k+=step(.9955-dai*.02,r)*len*(.55+h(floor(q)+3.)*.6)*(1.-smoothstep(.25,.5,length(fract(q)-.5)));
+  // chòm Bắc Đẩu
+  vec3 bd[7];bd[0]=vec3(.30,.56,-.77);bd[1]=vec3(.36,.55,-.75);bd[2]=vec3(.41,.52,-.75);bd[3]=vec3(.47,.50,-.73);bd[4]=vec3(.47,.44,-.76);bd[5]=vec3(.56,.43,-.71);bd[6]=vec3(.57,.50,-.65);
+  for(int i=0;i<7;i++){float m=dot(d,normalize(bd[i]));k+=vec3(1.,.97,.88)*(smoothstep(.999985,.999995,m)*1.4+pow(max(m,0.),20000.)*.25);}
+  vec3 md=normalize(vec3(-.35,.3,-.89));float mo=dot(d,md);float dia=smoothstep(.99885,.99905,mo);vec3 mf=vec3(1.,.95,.80)*(1.-smoothstep(.42,.68,fbm(d.xy*95.))*.3);
+  k=mix(k,mf*1.25,dia);k+=vec3(.9,.9,.8)*(pow(max(mo,0.),300.)*.25+pow(max(mo,0.),30.)*.07)*(1.-dia);c=mix(k,vec3(.10,.07,.16),cl*.55*(1.-dia*.8));}
   gl_FragColor=vec4(c,1.);}` });
 S.add(new T.Mesh(new T.SphereGeometry(300, 48, 24), skyMat));
 { const es = new T.Scene(); es.add(new T.Mesh(new T.SphereGeometry(50, 32, 16), skyMat)); const gp = new T.Mesh(new T.CircleGeometry(48, 32), new T.MeshBasicMaterial({ color: 0x8a6a50 })); gp.rotation.x = -Math.PI / 2; gp.position.y = -2; es.add(gp);
@@ -467,7 +479,7 @@ const STOPS = {
   cong: [0, 4.2, 45, 0, 3.4, 29, 6.4],
   san: [0, 8.8, 24.6, 0, 1.4, 4, 9.5, 1.0],
   luhuong: [3.6, 3.2, 16, -0.2, 1.7, 10.7, 2.2],
-  tienduong: [0, 3.2, 11.5, 0, 2.4, -6, 5.5],
+  tienduong: [4.3, 3.4, 11.4, -0.2, 2.3, -6, 5.5],
   tdtrong: [0, 2.45, 4.1, 0, 1.6, -1, 2.8, 1.05],
   chiengtrong: [2.7, 2.8, 1.8, 5.9, 1.7, -1.5, 1.7, 1.0],
   trongchuong: [-2.7, 2.8, 1.8, -5.9, 1.7, -1.5, 1.7, 1.0],
@@ -548,7 +560,7 @@ new FontFace("Tho", "url(" + HAN + ")").load().then((f) => document.fonts.add(f)
   // chữ Hán chỉ dựng sau khi phông đã nạp
   lettered(); NT = noiThat({ S, mesh, bx, cyl, lathe, ball, tube, rb, inst, wood, lacq, gold, bronze, M, V3 }); const giu = new Set(AO.meshes), mon = Object.values(NT.dang).flatMap((d) => Object.values(d));
   mon.forEach((g) => { gop(g, new Set()); g.traverse((o) => o.isMesh && giu.add(o)); });
-  lenDen(); gop(S, giu); choTick = danCho({ S }); bayTick = bayBay({ S }); R.shadowMap.needsUpdate = true; TT = tuongTac({ S, C, R, box, sun, hemi, skyMat, smokeT, sunDir, denDem }); window.NhaTho.ready = true; const nut = document.querySelector('#modes [aria-pressed="true"]'); TT.mode(nut ? nut.getAttribute("data-m") : "tu"); requestAnimationFrame(frame);
+  lenDen(); gop(S, giu); choTick = danCho({ S }); bayTick = bayBay({ S }); sonThuy({ S, u: skyMat.uniforms }); R.shadowMap.needsUpdate = true; TT = tuongTac({ S, C, R, box, sun, hemi, skyMat, smokeT, sunDir, denDem }); window.NhaTho.ready = true; const nut = document.querySelector('#modes [aria-pressed="true"]'); TT.mode(nut ? nut.getAttribute("data-m") : "tu"); requestAnimationFrame(frame);
 });
 window.NhaTho = { gioiThieu() { if (walk.on) return; phim = { t: 0 }; }, view(v, jump) { hetPhim(); if (!STOPS[v]) return; if (walk.on) { walk.set(false); first = true; } stop = v; yaw = pitch = 0; if (jump) first = true; if (TT) TT.stop(v); },
   mode(m) { if (TT) TT.mode(m); R.shadowMap.needsUpdate = true; },

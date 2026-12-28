@@ -126,7 +126,7 @@ export function lapLe({ S, mesh, bx, cyl, lathe, ball, tube, rb, wood, lacq, gol
       ruou: () => ruou(-1.12, 0, 0.19, 0.66), co: () => mamCo(-0.42, 0, 0.02), xoi: () => xoiGa(0.38, 0, -0.04, 1.15),
       trau: () => trauCau(0.98, 0, 0.18, 0.85), ma: () => tienVang(1.29, 0, 0.18, 0.9),
     };
-    for (const key in bay) { const n = S.children.length; bay[key](); const g = new T.Group(); for (const o of S.children.slice(n)) g.add(o); S.add(tam); tam.add(g); g.visible = false; mon[key] = g; }
+    for (const key in bay) { const n = S.children.length; bay[key](); const g = new T.Group(); for (const o of S.children.slice(n)) g.add(o); S.add(tam); tam.add(g); g.userData.bat = true; mon[key] = g; }
     return mon;
   }
 

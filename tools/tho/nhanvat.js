@@ -6,12 +6,12 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 export const LOAI = [["nam", "Nam"], ["nu", "Nữ"], ["cu", "Cụ ông"], ["ba", "Cụ bà"], ["be", "Bé trai"], ["gai", "Bé gái"]];
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 const KIEU = {
-  nam: { ao: ["#14306e", "#d9b45a"], quan: 0xece7da, khan: 0x101c48, hai: 0x14100c, ta: 0.62, nu: false, cao: 1.69, net: { mat: 1.03, moMat: 0.93, mui: 0.9, cuoi: 0.12, cam: 0.09 } },
-  nu: { ao: ["#b3122a", "#f2cc6a"], quan: 0xf4efe6, khan: 0xc21c33, hai: 0x8e1220, ta: 0.84, nu: true, hoa: true, xoa: true, net: { mat: 1.07, moMat: 0.93, mui: 0.85, cuoi: 0.25, cam: 0.12 }, cao: 1.62 },
-  cu: { ao: ["#560d14", "#d4a84a"], quan: 0xece7da, khan: 0x1a100e, hai: 0x14100c, ta: 0.66, nu: false, cao: 1.66, gia: true, net: { mui: 0.95 } },
-  ba: { ao: ["#4a2410", "#d4a84a"], quan: 0x1a1412, khan: 0x241512, hai: 0x14100c, ta: 0.82, nu: true, hoa: true, gia: true, bac: true, xoa: true, glb: "cu", cao: 1.56, net: { mat: 1.04, moMat: 0.9, mui: 0.84, cuoi: 0.3, cam: 0.16, ma: 0.13 } },
-  be: { ao: ["#e59a12", "#b3121c"], quan: 0xb81a20, khan: 0xc21c22, hai: 0x8e1220, ta: 0.5, nu: false, cao: 0.95, co: 0.73, dauTo: 1.34, chan: 0.82, tay: 0.86, map: 1.3, net: { mat: 1.22, mui: 0.64, cuoi: 0.35, ma: 0.04, ngan: 0.22 }, be: true },
-  gai: { ao: ["#d92f66", "#ffd9a0"], quan: 0xf6f0e8, khan: 0, hai: 0x8e1220, ta: 0.6, nu: true, hoa: true, cao: 0.93, co: 0.72, dauTo: 1.33, chan: 0.82, tay: 0.86, map: 1.2, mai: true, net: { mat: 1.23, mui: 0.64, cuoi: 0.4, ma: 0.04, ngan: 0.21 }, be: true },
+  nam: { ao: ["#14306e", "#d9b45a"], quan: 0xece7da, khan: 0x101c48, hai: 0x14100c, ta: 0.62, nu: false, cao: 1.69, net: { mat: 1.03, moMat: 0.93, moi: 1.12, mui: 0.9, cuoi: 0.12, cam: 0.09 } },
+  nu: { ao: ["#b3122a", "#f2cc6a"], quan: 0xf4efe6, khan: 0xc21c33, hai: 0x8e1220, ta: 0.84, nu: true, hoa: true, xoa: true, net: { mat: 1.07, moMat: 0.93, moi: 1.2, mui: 0.85, cuoi: 0.25, cam: 0.12 }, cao: 1.62 },
+  cu: { ao: ["#560d14", "#d4a84a"], quan: 0xece7da, khan: 0x1a100e, hai: 0x14100c, ta: 0.66, nu: false, cao: 1.66, gia: true, net: { mui: 0.95, moi: 1.1 } },
+  ba: { ao: ["#4a2410", "#d4a84a"], quan: 0x1a1412, khan: 0x241512, hai: 0x14100c, ta: 0.82, nu: true, hoa: true, gia: true, bac: true, xoa: true, glb: "cu", cao: 1.56, net: { mat: 1.04, moMat: 0.9, moi: 1.12, mui: 0.84, cuoi: 0.3, cam: 0.16, ma: 0.13 } },
+  be: { ao: ["#e59a12", "#b3121c"], quan: 0xb81a20, khan: 0xc21c22, hai: 0x8e1220, ta: 0.5, nu: false, cao: 0.95, co: 0.73, dauTo: 1.34, chan: 0.82, tay: 0.86, map: 1.3, net: { moi: 1.15, mat: 1.22, mui: 0.64, cuoi: 0.35, ma: 0.04, ngan: 0.22 }, be: true },
+  gai: { ao: ["#d92f66", "#ffd9a0"], quan: 0xf6f0e8, khan: 0, hai: 0x8e1220, ta: 0.6, nu: true, hoa: true, cao: 0.93, co: 0.72, dauTo: 1.33, chan: 0.82, tay: 0.86, map: 1.2, mai: true, net: { moi: 1.18, mat: 1.23, mui: 0.64, cuoi: 0.4, ma: 0.04, ngan: 0.21 }, be: true },
 };
 function gam(nen, chi, kieu) { // gấm thêu: chữ Thọ tròn (nam, cụ, bé) hoặc hoa sen (nữ)
   const c = document.createElement("canvas"); c.width = c.height = 512; const g = c.getContext("2d");
@@ -62,6 +62,7 @@ function mayAo(goc, o, k) { // o: mô hình đã nạp (đơn vị cm, y hướn
         if (N.mat && truoc) for (const e of mat2) { const dx = p.x - e.x, dy = p.y - e.y, w = (1 - h(1.7, 3.6, Math.hypot(dx, dy))) * h(e.z - 3, e.z - 1, p.z); if (w) { p.x += dx * (N.mat - 1) * w; p.y += dy * (N.mat * (N.moMat || 1) - 1) * w; } }
         if (N.mui) { const w = (1 - h(1.2, 3.2, Math.hypot(p.x - mui.x, (p.y - mui.y) * 0.8))) * truoc; p.x += (p.x - mui.x) * (N.mui - 1) * w; p.z -= Math.max(0, p.z - (mui.z - 1.6)) * (1 - N.mui) * w; }
         if (N.cuoi) { const d = Math.hypot(Math.abs(p.x) - mepX, p.y - moiY); p.y += N.cuoi * (1 - h(0.3, 2.2, d)) * truoc; }
+        if (N.moi) { const w = (1 - h(mepX * 0.75, mepX * 1.3, Math.abs(p.x))) * (1 - h(1.0, 2.2, Math.abs(p.y - moiY))) * h(moiT.z - 1.5, moiT.z, p.z); p.y += (p.y - moiY) * (N.moi - 1) * w; p.z += (N.moi - 1) * 1.6 * w; }
         if (N.cam) { const w = h(moiY + 6, moiY - 1.5, p.y) * (1 - 0.6 * h(moiY - 4, moiY - 12, p.y)); p.x *= 1 - N.cam * w; }
         if (N.ma) { const w = (1 - h(0.5, 6.5, Math.hypot(Math.abs(p.x) - 3.8, p.y - (moiY + 1.5)))) * truoc; p.x *= 1 + N.ma * w; p.z += N.ma * 2.5 * w; }
         if (N.ngan && p.y < matY - 1) { const w = h(-10, -2, p.z - mat2[0].z) * (1 - h(moiY - 6, moiY - 12, p.y)); p.y += (matY - 1 - p.y) * N.ngan * w; }

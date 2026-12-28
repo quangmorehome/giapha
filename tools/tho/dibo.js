@@ -32,6 +32,7 @@ const banTra = (c) => (c.kieu === "xep" ? [0.69, 0.72] : [0.78, 0.5]);
 const rects = [], circles = [], tuong = []; // tuong: vách cao chắn tầm nhìn của máy quay
 const rect = (x0, x1, z0, z1) => rects.push([x0, x1, z0, z1]);
 const at = (x, z, w, d) => rect(x - w / 2, x + w / 2, z - d / 2, z + d / 2);
+for (const s of [-1, 1]) at(s * 10.8, 31.2, 1.3, 1.3); // gốc bàng, gốc phượng cạnh ao
 const dot = (x, z, r) => circles.push([x, z, r]);
 // ba toà nhà: cột, cửa đóng, tường
 for (const h of [{ z: 1.6, hw: 9.2, hd: 4.2, bays: 5, mo: [1, 2, 3], xs: [-9.2, -5.95, -2.7, 2.7, 5.95, 9.2] }, { z: -8.2, hw: 7.8, hd: 2.8, bays: 5, mo: [1, 2, 3], xs: [-7.8, -5.2, -2.7, 2.7, 5.2, 7.8] }, { z: -17, hw: 6.4, hd: 3, bays: 3, mo: [0, 1, 2], xs: [-6.4, -3, 3, 6.4], kin: true }]) {
