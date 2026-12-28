@@ -78,6 +78,7 @@
       });
     });
     var g = {}; hs0.forEach(function (o, i) { var r = find(i); (g[r] = g[r] || []).push(o); });
+    var vong = U.vongNha ? U.vongNha() : null; if (vong) Object.keys(g).forEach(function (r) { if (!g[r].some(function (o) { return o.res.some(function (p) { return vong[p.id]; }); })) delete g[r]; });
     // người trong họ mà gia đình này kết thông gia
     function link(hs) {
       var hit = null;
