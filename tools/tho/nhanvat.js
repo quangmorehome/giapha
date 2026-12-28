@@ -120,9 +120,27 @@ function mayAo(goc, o, k) { // o: mô hình đã nạp (đơn vị cm, y hướn
     if (k.be && mm.name === "head") { mm.normalScale.set(0.12, 0.12); mm.roughness = 0.75; }
     if (k.bac && mm.name === "opacity") mm.visible = false;
     if (k.bac && mm.name === "head") { nhanNheo(mm); if (mm.normalMap) mm.normalScale.set(0.2, 0.2); mm.customProgramCacheKey = () => "nhan"; }
+    else if (mm.name === "head" && X("LEye")) { veMat(mm); mm.customProgramCacheKey = () => "mat"; }
     if (mm.map) { mm.emissive.set(0xffffff); mm.emissiveMap = mm.map; mm.emissiveIntensity = 0.1; mm.map.anisotropy = 4; }
   }
 
+  function veMat(mm) { // con ngươi đen lớn; đàn ông thêm lông mày rậm, xếch nhẹ
+    const mt = P("LEye"), to = ((k.net && k.net.mat) || 1.04) / 1.04, namGioi = !k.nu && !k.be;
+    mm.onBeforeCompile = (sh) => {
+      sh.uniforms.mat_ = { value: new T.Vector4(Math.abs(mt.x), mt.y, mt.z, to) };
+      sh.uniforms.may_ = { value: new T.Vector4(...(k.gia ? [0.2, 0.18, 0.16] : [0.012, 0.008, 0.006]), namGioi ? 1 : 0) };
+      sh.vertexShader = "attribute vec3 cho; varying vec3 vK;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n vK = cho;");
+      sh.fragmentShader = "uniform vec4 mat_, may_; varying vec3 vK;\n" + sh.fragmentShader.replace("#include <map_fragment>", `#include <map_fragment>
+        float ax = abs(vK.x), y = vK.y, truoc = smoothstep(mat_.z - 4.0, mat_.z - 1.0, vK.z), u = ax - mat_.x, to = mat_.w;
+        float giua = mat_.y + 1.7 + u * 0.1 - max(0.0, u - 0.8) * 0.5, day = 0.72 - max(0.0, u) * 0.18;
+        float soi = 0.78 + 0.22 * sin(vK.x * 23.0 + y * 11.0) * sin(vK.x * 9.0 - y * 17.0);
+        float may = (1.0 - smoothstep(day * 0.55, day, abs(y - giua))) * smoothstep(-1.9, -1.3, u) * (1.0 - smoothstep(1.7, 2.4, u));
+        diffuseColor.rgb = mix(diffuseColor.rgb, may_.rgb, min(1.0, may * soi * 1.1) * may_.w * truoc);
+        float r = length(vec2(u, (y - mat_.y) * 1.05)) / to;
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.008, 0.005, 0.004), truoc * (1.0 - smoothstep(0.6, 0.7, r)) * (1.0 - smoothstep(0.5, 0.62, abs(y - mat_.y) / to)));
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.9), truoc * (1.0 - smoothstep(0.1, 0.17, length(vec2(vK.x - sign(vK.x) * mat_.x - 0.2, y - mat_.y - 0.2)) / to)));`);
+    };
+  }
   function nhanNheo(mm) {
     const mt = P("LEye"), mo = P("MUpperLip").add(P("MBottomLip")).multiplyScalar(0.5);
     mm.onBeforeCompile = (sh) => {
@@ -226,8 +244,10 @@ function mayAo(goc, o, k) { // o: mô hình đã nạp (đơn vị cm, y hướn
     vat(n, ong([V(-7 * tiLe, by - 1.2 * tiLe, bz), V(7 * tiLe, by + 1.4 * tiLe, bz)], 0.32 * tiLe, 4, 8), mat(0x5a2a14, 0.35));
     const truocZ = (x, y) => { let z = -1e9; tatCa((F, i) => F.bone[i] !== "Neck" && Math.abs(F.cho[i * 3] - x) < 1.1 && Math.abs(F.cho[i * 3 + 1] - y) < 1.1, (a, b, d) => { if (d > z) z = d; }); return z > -1e8 ? z : zc; };
     const mt = P("LEye").y;
-    for (let i = -7; i <= 7; i++) { const x = (i / 7) * rx * 0.62, tren = top - 1.6 * tiLe, duoi = mt + (3.0 + (i % 2 ? 0.7 : 0) + Math.abs(i) * 0.12) * tiLe, giua = (tren + duoi) / 2; // dừng trên lông mày
-      vat(n, ong([V(x * 0.5, tren, truocZ(x * 0.5, tren) + 0.1), V(x * 0.85, giua, truocZ(x * 0.85, giua) + 0.45), V(x + (i % 3) * 0.2, duoi, truocZ(x, duoi) + 0.3)], 0.09 * tiLe, 10, 4), i % 3 ? soi : dam); }
+    const om = (x, y, d) => V(x, y, truocZ(x, y) + d);
+    for (const s of [-1, 1]) for (let i = 0; i < 16; i++) { const t = i / 15, lech = Math.sin(i * 7.3 + s) * 0.25;
+      const x1 = s * (0.8 + t * rx * 0.45), y1 = mt + (6.3 - t * 1.1) * tiLe + lech * 0.6, x2 = s * (2.6 + t * (rx * 0.86 - 2.6)), y2 = mt + (4.5 - t * 2.8) * tiLe + lech;
+      vat(n, ong([om(s * 0.1 * i / 4, top - 1.5 * tiLe, 0.05), om(x1 * 0.6, (top + y1) / 2 - 0.4, 0.3), om(x1, y1, 0.3), om(x2, y2, 0.2)], 0.045 * tiLe, 24, 3), i % 3 ? soi : dam); }
     const vang = mat(0xf0c860, 0.3, { metalness: 0.7, emissive: 0x3a2800 }), rong = (chum.max.x - chum.min.x) / 2;
     for (const s of [-1, 1]) vat(n, new T.SphereGeometry(0.75 * tiLe, 12, 10), vang).position.set(s * (rong - 0.2), P("LEye").y - 4.2 * tiLe, zc - 0.6);
     gan("Head", n);
