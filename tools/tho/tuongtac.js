@@ -21,8 +21,8 @@ const ITEMS = [
   ["batbuu2", "Bát bửu, chấp kích", "Bộ khí giới và bảo vật bày hai bên để tăng vẻ uy nghiêm, dùng khi rước.", -8.72, 2.0, 1.7, 0.8, 2.8, 3.6],
   ["tan", "Tàn, lọng", "Vật che trang trọng, tỏ lòng tôn kính với tiên tổ.", 2.4, 2.3, -2.15, 1.0, 2.6, 0.6],
   ["tan2", "Tàn, lọng", "Vật che trang trọng, tỏ lòng tôn kính với tiên tổ.", -2.4, 2.3, -2.15, 1.0, 2.6, 0.6],
-  ["congdong", "Ban công đồng", "Thờ chung các vị tiên tổ. Hoành phi 敬如在 (Kính như tại): kính cẩn như người đang còn đó.", 0, 2.7, -10.1, 3.2, 3.0, 1.2],
-  ["baivi", "Hậu cung: long ngai, bài vị", "Nơi tôn nghiêm nhất, đặt bài vị tiên tổ. Hoành phi 德流光 (Đức lưu quang): đức của tổ tiên toả sáng mãi.", 0, 3.3, -19.8, 2.4, 2.6, 0.8],
+  ["congdong", "Ban công đồng", "Thờ chung các vị tiên tổ. Hoành phi 敬如在 (Kính như tại): kính cẩn như người đang còn đó.", 0, 2.7, -9.3, 3.2, 3.0, 1.2],
+  ["baivi", "Hậu đường: long ngai, bài vị", "Nơi tôn nghiêm nhất, đặt bài vị tiên tổ. Hoành phi 德流光 (Đức lưu quang): đức của tổ tiên toả sáng mãi.", 0, 3.3, -19.8, 2.4, 2.6, 0.8],
   ["giapha", "Hòm gia phả", "Cất giữ gia phả, sắc phong và giấy tờ quý của dòng họ.", 3.05, 2.7, -19.5, 0.9, 1.3, 0.7],
   ["giapha2", "Hòm gia phả", "Cất giữ gia phả, sắc phong và giấy tờ quý của dòng họ.", -3.05, 2.7, -19.5, 0.9, 1.3, 0.7],
   ["luhuong", "Lư hương ngoài sân", "Nén hương đầu tiên kính trời đất và tiên tổ trước khi vào nhà thờ.", 0, 1.4, 11.2, 2.4, 2.2, 2.0, "huong0"],
@@ -69,7 +69,7 @@ export function tuongTac({ S, C, R, box, sun, hemi, skyMat, smokeT, sunDir, denD
 
   /* ---------- hương mới thắp ---------- */
   const burns = [], tipM = new T.MeshStandardMaterial({ color: 0xff6a20, emissive: 0xff4a08, emissiveIntensity: 1.6 }), bodyM = new T.MeshStandardMaterial({ color: 0x6a4522, roughness: 0.9 });
-  const PLACE = { huong0: [0, 1.86, 11.85, 1.05], huong1: [0, 1.6, 1.25, 0.8], huong2: [0, 2.15, -8.02, 0.8], huong3: [0, 2.7, -17.57, 0.8], huong4: [-7.2, 1.86, 0.44, 0.6], huong5: [7.2, 1.86, 0.44, 0.6], huong6: [-6.2, 2.36, -9.95, 0.45], huong7: [6.2, 2.42, -10.11, 0.6], huong8: [-4.6, 2.98, -19.4, 0.6], huong9: [4.6, 2.98, -19.4, 0.6] };
+  const PLACE = { huong0: [0, 1.86, 11.85, 1.05], huong1: [0, 1.6, 1.25, 0.8], huong2: [0, 2.15, -7.27, 0.8], huong3: [0, 2.7, -17.57, 0.8], huong4: [-7.2, 1.86, 0.44, 0.6], huong5: [7.2, 1.86, 0.44, 0.6], huong6: [-6.2, 2.36, -9.95, 0.45], huong7: [6.2, 2.42, -10.11, 0.6], huong8: [-4.6, 2.98, -19.4, 0.6], huong9: [4.6, 2.98, -19.4, 0.6] };
   function thap(k) {
     if (burns.some((b) => b.k === k)) return false;
     const [x, y, z, s] = PLACE[k], sticks = [-0.045, 0, 0.045].map((dx) => { const g = new T.Group(); g.position.set(x + dx * s, y, z); g.scale.setScalar(s); g.rotation.z = -dx * 1.6; const body = new T.Mesh(new T.CylinderGeometry(0.0055, 0.0055, 1, 6), bodyM), tip = new T.Mesh(new T.SphereGeometry(0.0075, 8, 6), tipM); g.add(body, tip); S.add(g); return { g, body, tip }; });

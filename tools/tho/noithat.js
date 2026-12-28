@@ -49,7 +49,7 @@ export function noiThat({ S, mesh, bx, cyl, lathe, ball, tube, rb, inst, wood, l
   const L = lapLe({ S, mesh, bx, cyl, lathe, ball, tube, rb, wood, lacq, gold, bronze, brass, M, altar, batHuong, den, hoanh, grp });
 
   function donHuong(y, z) { mesh(lathe([[0, 0], [0.2, 0], [0.12, 0.07], [0.08, 0.4], [0.13, 0.62], [0.25, 0.68], [0.25, 0.71], [0, 0.71]], 32), wood, 0, y, z); batHuong(0, y + 0.7, z, 0.8); }
-  donHuong(0.67, 1.25); donHuong(1.22, -8.02); donHuong(1.77, -17.57);
+  donHuong(0.67, 1.25); donHuong(1.22, -7.27); donHuong(1.77, -17.57);
   const dang = {}; // lễ vật dâng theo từng điện
   /* ----- tiền đường ----- */
   { const y = 0.67;
@@ -108,14 +108,14 @@ export function noiThat({ S, mesh, bx, cyl, lathe, ball, tube, rb, inst, wood, l
     for (const s of [-1, 1]) { const g = grp(s * 8.72, y, 1.7, -s * Math.PI / 2); bx(3.5, 0.12, 0.34, wood, 0, 0.2, 0, g); bx(3.5, 0.1, 0.18, wood, 0, 1.2, 0, g); bx(3.5, 0.03, 0.2, gold, 0, 1.27, 0, g); for (const e of [-1, 0, 1]) { bx(0.1, 1.35, 0.14, wood, e * 1.72, 0.68, -0.04, g); mesh(ball(0.07), gold, e * 1.72, 1.4, -0.04, g); }
       for (let i = 0; i < 9; i++) { const x = -1.52 + i * 0.38; mesh(cyl(0.022, 0.022, 2.05, 8), lacq, x, 1.12, 0.05, g); const sub = new T.Group(); sub.position.set(0, 0, 0.05); g.add(sub); ring(0.04, 0.014, gold, x, 2.16, 0, sub); mesh(cyl(0.004, 0.065, 0.18, 8), red, x, 2.05, 0, sub); KHI[(s > 0 ? 9 : 0) + i](x, 2.16, sub); } }
     // tàn, lọng
-    for (const s of [-1, 1]) for (const [x, col, r] of [[2.15, yellow, 0.34], [2.65, red, 0.28]]) { const g = grp(s * x, y, -2.15); mesh(cyl(0.2, 0.26, 0.16, 16), wood, 0, 0.08, 0, g); mesh(cyl(0.022, 0.022, 2.5, 8), lacq, 0, 1.3, 0, g);
+    for (const s of [-1, 1]) for (const [x, col, r] of [[2.15, yellow, 0.34], [2.65, red, 0.28]]) { const g = grp(s * x, y, -1.15); mesh(cyl(0.2, 0.26, 0.16, 16), wood, 0, 0.08, 0, g); mesh(cyl(0.022, 0.022, 2.5, 8), lacq, 0, 1.3, 0, g);
       mesh(new T.CylinderGeometry(r, r, 0.46, 32, 1, true), col, 0, 2.2, 0, g); mesh(new T.ConeGeometry(r, 0.2, 32, 1, true), col, 0, 2.53, 0, g); mesh(new T.CylinderGeometry(r * 1.02, r * 1.02, 0.12, 32, 1, true), col === red ? yellow : red, 0, 1.91, 0, g); for (const h of [1.97, 2.43]) ring(r, 0.012, gold, 0, h, 0, g); mesh(ball(0.06), gold, 0, 2.67, 0, g); }
     for (const x of [-3.7, 3.7]) denLong(x, y + 2.3, 3.6);
     light(0, y + 2.4, 1.6, 10, 11, true); light(-6.5, y + 2.3, 1, 5, 8); light(6.5, y + 2.3, 1, 5, 8);
   }
 
   /* ----- trung đường: ban công đồng và hai ban bên ----- */
-  { const y = 1.22, z = -10;
+  { const y = 1.22, z = -9.2; // lùi vào để chừa lối đi phía sau
     bx(3.6, 0.16, 1.3, wood, 0, y + 0.08, z - 0.2);
     altar(0, y + 0.16, z, 2.6, 0.85, 1.05); const top = y + 1.21;
     batHuong(0, top + 0.05, z + 0.15, 0.95); bx(0.5, 0.26, 0.36, wood, 0, top + 0.18, z - 0.2); dinh(0, top + 0.31, z - 0.2, 0.6); for (const s of [-1, 1]) { den(s * 0.95, top + 0.05, z, 0.85); hac(s * 1.85, y, z + 0.1, 1.35, -s); mesh(lathe([[0, 0], [0.1, 0], [0.065, 0.06], [0.065, 0.36], [0.09, 0.42], [0, 0.4]]), brass, s * 0.62, top + 0.05, z - 0.15); }
@@ -125,10 +125,10 @@ export function noiThat({ S, mesh, bx, cyl, lathe, ball, tube, rb, inst, wood, l
     doi("木出千枝由有本", 1.48, y + 1.35, z - 0.72, 0.34, 2.2); doi("水流萬派溯從源", -1.48, y + 1.35, z - 0.72, 0.34, 2.2);
     L.loHoa(-0.52, top + 0.05, z - 0.05, 0.9, "cuctrang"); L.oan(0.5, top + 0.05, z + 0.02, 1.25); L.tra(0.5, top + 0.05, z + 0.28, 0.9);
     for (const e of [-1, 1]) L.denNhat(e * 1.18, top + 0.05, z + 0.1, 0.9);
-    L.banLe(0, y, -8.65); dang.trung = L.mamDang(0, y + 0.77, -8.65, 1, "co");
-    L.banBen(-6.2, y, z - 0.25, { chu: "陳朝顯聖", kieu: "tran" }); L.banBen(6.2, y, z - 0.25, { bac: true });
+    L.banLe(0, y, -7.9); dang.trung = L.mamDang(0, y + 0.77, -7.9, 1, "co");
+    L.banBen(-6.2, y, -10.25, { chu: "陳朝顯聖", kieu: "tran" }); L.banBen(6.2, y, -10.25, { bac: true });
     for (const x of [-3.1, 3.1]) denLong(x, y + 2.35, -6.0);
-    light(0, y + 2.5, -7.0, 10, 10, true); light(-6.2, y + 2, z + 0.8, 3, 6); light(6.2, y + 2, z + 0.8, 3, 6);
+    light(0, y + 2.5, -7.0, 10, 10, true); light(-6.2, y + 2, -9.2, 3, 6); light(6.2, y + 2, -9.2, 3, 6);
   }
 
   /* ----- hậu cung: bàn thờ đã duyệt, thêm long ngai và bài vị ----- */
@@ -158,7 +158,7 @@ export function noiThat({ S, mesh, bx, cyl, lathe, ball, tube, rb, inst, wood, l
   /* ----- Tết: cành đào, cành mai trên ban; chậu đào, mai, quất ----- */
   if (TET) {
     for (const [s, loai] of [[-1, "dao"], [1, "mai"]]) {
-      canhTet(S, s * 1.2, 1.77, -0.86, 1.15, loai); canhTet(S, s * 1.24, 2.48, -10.38, 1.15, loai);
+      canhTet(S, s * 1.2, 1.77, -0.86, 1.15, loai); canhTet(S, s * 1.24, 2.48, -9.58, 1.15, loai);
       chauTet(S, s * 2.7, 0, 9.1, 1.25, loai); chauTet(S, s * 5.6, 0, 9.3, 1.05, "quat");
       chauTet(S, s * 2.7, 0.67, 4.6, 0.95, loai);
       chauTet(S, s * 3.4, 0, 27.6, 1.35, loai); chauTet(S, s * 5.0, 0, 27.8, 1.1, "quat");

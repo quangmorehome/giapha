@@ -9,7 +9,7 @@ const KIEU = {
   nam: { ao: ["#14306e", "#d9b45a"], quan: 0xece7da, khan: 0x101c48, hai: 0x14100c, ta: 0.62, nu: false, cao: 1.69, net: { mat: 1.03, moMat: 0.93, mui: 0.9, cuoi: 0.12, cam: 0.09 } },
   nu: { ao: ["#b3122a", "#f2cc6a"], quan: 0xf4efe6, khan: 0xc21c33, hai: 0x8e1220, ta: 0.84, nu: true, hoa: true, xoa: true, net: { mat: 1.07, moMat: 0.93, mui: 0.85, cuoi: 0.25, cam: 0.12 }, cao: 1.62 },
   cu: { ao: ["#560d14", "#d4a84a"], quan: 0xece7da, khan: 0x1a100e, hai: 0x14100c, ta: 0.66, nu: false, cao: 1.66, gia: true, net: { mui: 0.95 } },
-  ba: { ao: ["#4a2410", "#d4a84a"], quan: 0x1a1412, khan: 0x241512, hai: 0x14100c, ta: 0.82, nu: true, hoa: true, gia: true, bac: true, xoa: true, glb: "cu", cao: 1.56, net: { mat: 1.04, moMat: 0.9, mui: 0.84, cuoi: 0.28, cam: 0.24, ma: 0.03 } },
+  ba: { ao: ["#4a2410", "#d4a84a"], quan: 0x1a1412, khan: 0x241512, hai: 0x14100c, ta: 0.82, nu: true, hoa: true, gia: true, bac: true, xoa: true, glb: "cu", cao: 1.56, net: { mat: 1.04, moMat: 0.9, mui: 0.84, cuoi: 0.3, cam: 0.16, ma: 0.13 } },
   be: { ao: ["#e59a12", "#b3121c"], quan: 0xb81a20, khan: 0xc21c22, hai: 0x8e1220, ta: 0.5, nu: false, cao: 0.95, co: 0.73, dauTo: 1.34, chan: 0.82, tay: 0.86, map: 1.3, net: { mat: 1.22, mui: 0.64, cuoi: 0.35, ma: 0.04, ngan: 0.22 }, be: true },
   gai: { ao: ["#d92f66", "#ffd9a0"], quan: 0xf6f0e8, khan: 0, hai: 0x8e1220, ta: 0.6, nu: true, hoa: true, cao: 0.93, co: 0.72, dauTo: 1.33, chan: 0.82, tay: 0.86, map: 1.2, mai: true, net: { mat: 1.23, mui: 0.64, cuoi: 0.4, ma: 0.04, ngan: 0.21 }, be: true },
 };
@@ -141,7 +141,13 @@ function mayAo(goc, o, k) { // o: mô hình đã nạp (đơn vị cm, y hướn
         if (sang > 0.04) diffuseColor.rgb = mix(diffuseColor.rgb, da, 0.45 * truoc * step(y, gia.y + 5.5) * smoothstep(0.9, 1.6, abs(y - gia.y) + max(0.0, abs(ax - gia.x) - 1.0))); // da mịn, hiền hơn
         diffuseColor.rgb = mix(diffuseColor.rgb, da, 0.55 * truoc * smoothstep(0.7, 1.0, y - gia.y) * (1.0 - smoothstep(2.1, 2.6, y - gia.y)) * (1.0 - smoothstep(5.0, 6.0, ax))); // lông mày thưa
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.42, 0.11, 0.1), 0.6 * truoc * (1.0 - smoothstep(0.7, 1.1, length(vec2(ax / 2.4, (y - gia.z) / 0.85))))); // môi
-        diffuseColor.rgb *= 1.0 - 0.26 * n * truoc;`).replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n totalEmissiveRadiance = diffuseColor.rgb * 0.1;");
+        diffuseColor.rgb *= 1.0 - 0.26 * n * truoc;
+        float cx_ = ax - gia.x, may = gia.y + 2.25 - cx_ * cx_ * 0.12; // lông mày cong, hiền
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.1, 0.075, 0.06), truoc * net(y - may, 0.55 - abs(cx_) * 0.1) * (1.0 - smoothstep(1.7, 2.3, abs(cx_))));
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.22, 0.18), 0.22 * truoc * (1.0 - smoothstep(0.5, 2.0, length(vec2(ax - gia.x - 0.7, y - gia.y + 3.0))))); // má hồng
+        float mm_ = length(vec2(cx_, (y - gia.y) * 1.05)); // con ngươi đen to hơn
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.008, 0.005, 0.004), truoc * (1.0 - smoothstep(0.6, 0.7, mm_)) * (1.0 - smoothstep(0.5, 0.62, abs(y - gia.y))));
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.9), truoc * (1.0 - smoothstep(0.1, 0.17, length(vec2(vK.x - sign(vK.x) * gia.x - 0.2, y - gia.y - 0.2)))));`).replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n totalEmissiveRadiance = diffuseColor.rgb * 0.1;");
     };
   }
   const tatCa = (dk, f) => { for (const F of phan) for (let i = 0; i < F.n; i++) if (dk(F, i)) f(F.cho[i * 3], F.cho[i * 3 + 1], F.cho[i * 3 + 2]); };

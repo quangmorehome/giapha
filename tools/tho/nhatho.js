@@ -433,7 +433,7 @@ function lenDen() {
   const nen = new T.InstancedMesh(new T.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), sang(0xff9c38, Object.assign({ opacity: 0.55 }, cong)), vungSang.length);
   vungSang.forEach((v, i) => nen.setMatrixAt(i, m4.makeScale(v[3], 1, v[3]).setPosition(v[0], v[1], v[2]))); denDem.add(nen);
 }
-const lettered = () => { stele(-9.2, 13.5, Math.PI / 2.4); screen(16.6); gate(); vachTien(-2.6); };
+const lettered = () => { stele(-9.2, 13.5, Math.PI / 2.4); screen(16.6); gate(); vachTien(-1.5); };
 inst(new T.PlaneGeometry(0.09, 0.06), leafM, bush);
 // luỹ tre, cây làng phía sau
 const clumps = [];
@@ -471,7 +471,7 @@ const STOPS = {
   tdtrong: [0, 2.45, 4.1, 0, 1.6, -1, 2.8, 1.05],
   chiengtrong: [2.7, 2.8, 1.8, 5.9, 1.7, -1.5, 1.7, 1.0],
   trongchuong: [-2.7, 2.8, 1.8, -5.9, 1.7, -1.5, 1.7, 1.0],
-  trungduong: [0, 3.5, -6, 0, 2.15, -10.3, 2.2, 1.2],
+  trungduong: [0, 3.5, -6, 0, 2.15, -9.5, 2.2, 1.2],
   haucung: [0, 3.55, -15.2, 0, 3.25, -19.8, 1.45, 1.1],
   phan: [4.3, 3.1, 4.1, 8.2, 1.85, 1.1, 1.8, 1.0],
   lautra: [-2.6, 3.3, 19.0, -7.9, 1.4, 17.6, 1.8, 1.0],
@@ -518,7 +518,7 @@ function leTick(dt) {
 // phim giới thiệu toàn bộ nhà thờ, khoảng 29 giây: [giây, mắt, điểm nhìn, lời]
 const PHIM = [[0, [27, 24, 52], [0, 1.5, 6], "Toàn cảnh nhà thờ họ Tống"], [4, [6, 7, 48], [0, 1.5, 32], "Hồ bán nguyệt trước cổng"], [8, [0, 3.2, 37], [0, 3.6, 29], "Cổng: Quận Quốc công phủ"],
   [11.5, [0, 3, 27], [0, 1.6, 14], "Sân, lư hương, bình phong"], [15, [3.6, 3.6, 15], [0, 1.6, 6], "Tiền đường"], [18.5, [0, 2.9, 4.4], [0, 1.7, -3], "Gian giữa tiền đường"],
-  [20.3, [4.1, 3.0, -1.4], [1.2, 1.9, -6.5], "Lối bên vào trung đường"], [22, [2.4, 3.2, -4.4], [0, 2.1, -10], "Trung đường"], [25.5, [0, 3.7, -13.8], [0, 2.8, -19], "Hậu cung"], [29, [0, 3.6, -15], [0, 2.9, -19], "Hậu cung"]];
+  [20.3, [4.1, 3.0, -1.4], [1.2, 1.9, -6.5], "Lối bên vào trung đường"], [22, [2.4, 3.2, -4.4], [0, 2.1, -10], "Trung đường"], [25.5, [0, 3.7, -13.8], [0, 2.8, -19], "Hậu đường"], [29, [0, 3.6, -15], [0, 2.9, -19], "Hậu đường"]];
 let phim = null;
 const loiPhim = document.querySelector("#tip small"), loiCu = loiPhim ? loiPhim.textContent : "";
 const duong = [1, 2].map((k) => new T.CatmullRomCurve3(PHIM.map((m) => new T.Vector3(...m[k])), false, "centripetal"));

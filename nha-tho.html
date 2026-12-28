@@ -57,7 +57,7 @@ body.walk #mole{display:none}
 </div>
 <div id="card" hidden role="dialog" aria-labelledby="ct"><button type="button" id="cx" aria-label="Đóng">×</button><h2 id="ct"></h2><p id="cp" aria-live="polite"></p><button type="button" id="ca" hidden></button></div>
 <div id="dl" hidden role="group" aria-label="Dâng lễ">
-<div class="h" id="dld"><button type="button" id="dlx" aria-label="Đóng">×</button><button type="button" data-d="tien">Tiền đường</button><button type="button" data-d="trung">Trung đường</button><button type="button" data-d="hau">Hậu cung</button></div>
+<div class="h" id="dld"><button type="button" id="dlx" aria-label="Đóng">×</button><button type="button" data-d="tien">Tiền đường</button><button type="button" data-d="trung">Trung đường</button><button type="button" data-d="hau">Hậu đường</button></div>
 <div class="h" id="dlm"></div>
 <div class="h"><button type="button" id="dlh">Thắp hương</button><button type="button" id="dlf">Dâng đủ lễ</button><button type="button" id="dlo">Hạ lễ</button></div>
 </div>
@@ -79,7 +79,7 @@ body.walk #mole{display:none}
 <button data-v="trungduong" aria-pressed="false">Trung đường</button>
 <button data-v="anhhung" aria-pressed="false">Anh hùng dân tộc</button><button data-v="thanhtuong" aria-pressed="false">Chiêm bái Đức Thánh Trần</button>
 <button data-v="bacho" aria-pressed="false">Ban thờ Bác</button>
-<button data-v="haucung" aria-pressed="false">Hậu cung</button>
+<button data-v="haucung" aria-pressed="false">Hậu đường</button>
 <button data-v="chieumuc" aria-pressed="false">Ban chiêu mục</button>
 <button data-v="bacap" aria-pressed="false">Ba cấp nhà</button>
 </nav>
@@ -114,12 +114,12 @@ document.getElementById("nvl").onclick=function(e){var b=e.target.closest("butto
 <script>(function(){var n=document.getElementById("nav");function h(){document.documentElement.style.setProperty("--nav",n.offsetHeight+"px")}addEventListener("resize",h);h()})();</script>
 <script src="assets/troi.js"></script>
 <script>TROI.on(function(d){var b=document.getElementById("troi");b.textContent=TROI.icon()+" TP.HCM"+(d.nhiet!=null?" "+Math.round(d.nhiet)+"°":"")+(d.aqi!=null?" · AQI "+Math.round(d.aqi):"");b.hidden=false});</script>
-<script defer src="assets/tho/nhatho.js?v=2812f"></script>
+<script defer src="assets/tho/nhatho.js?v=2812g"></script>
 <script>
 </script>
 <script>
 addEventListener("load",function(){var w=document.getElementById("wait");setTimeout(function(){var n=0,t=setInterval(function(){if(window.NhaTho&&NhaTho.ready){w.remove();clearInterval(t)}else if(++n>60){w.textContent="Máy này không dựng được hình 3D.";clearInterval(t)}},500)},100)});
 </script>
-<script src="assets/tho/zh.js?v=2812c"></script>
+<script src="assets/tho/zh.js?v=2812g"></script>
 </body>
 </html>
