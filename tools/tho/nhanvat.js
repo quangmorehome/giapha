@@ -9,7 +9,7 @@ const KIEU = {
   nam: { ao: ["#14306e", "#d9b45a"], quan: 0xece7da, khan: 0x101c48, hai: 0x14100c, ta: 0.62, nu: false, cao: 1.69, net: { mat: 1.03, moMat: 0.93, mui: 0.9, cuoi: 0.12, cam: 0.09 } },
   nu: { ao: ["#b3122a", "#f2cc6a"], quan: 0xf4efe6, khan: 0xc21c33, hai: 0x8e1220, ta: 0.84, nu: true, hoa: true, xoa: true, net: { mat: 1.07, moMat: 0.93, mui: 0.85, cuoi: 0.25, cam: 0.12 }, cao: 1.62 },
   cu: { ao: ["#560d14", "#d4a84a"], quan: 0xece7da, khan: 0x1a100e, hai: 0x14100c, ta: 0.66, nu: false, cao: 1.66, gia: true, net: { mui: 0.95 } },
-  ba: { ao: ["#4a2410", "#d4a84a"], quan: 0x1a1412, khan: 0x241512, hai: 0x14100c, ta: 0.82, nu: true, gia: true, bac: true, glb: "nu", cao: 1.56, net: { mat: 0.93, moMat: 0.82, mui: 1.06, cuoi: -0.14 } },
+  ba: { ao: ["#4a2410", "#d4a84a"], quan: 0x1a1412, khan: 0x241512, hai: 0x14100c, ta: 0.82, nu: true, hoa: true, gia: true, bac: true, xoa: true, glb: "cu", cao: 1.56, net: { mat: 1.04, moMat: 0.9, mui: 0.84, cuoi: 0.28, cam: 0.24, ma: 0.03 } },
   be: { ao: ["#e59a12", "#b3121c"], quan: 0xb81a20, khan: 0xc21c22, hai: 0x8e1220, ta: 0.5, nu: false, cao: 0.95, co: 0.73, dauTo: 1.34, chan: 0.82, tay: 0.86, map: 1.3, net: { mat: 1.22, mui: 0.64, cuoi: 0.35, ma: 0.04, ngan: 0.22 }, be: true },
   gai: { ao: ["#d92f66", "#ffd9a0"], quan: 0xf6f0e8, khan: 0, hai: 0x8e1220, ta: 0.6, nu: true, hoa: true, cao: 0.93, co: 0.72, dauTo: 1.33, chan: 0.82, tay: 0.86, map: 1.2, mai: true, net: { mat: 1.23, mui: 0.64, cuoi: 0.4, ma: 0.04, ngan: 0.21 }, be: true },
 };
@@ -119,7 +119,7 @@ function mayAo(goc, o, k) { // o: mô hình đã nạp (đơn vị cm, y hướn
     if (mm === ao || mm === quan || mm === hai) continue;
     if (k.be && mm.name === "head") { mm.normalScale.set(0.12, 0.12); mm.roughness = 0.75; }
     if (k.bac && mm.name === "opacity") mm.visible = false;
-    if (k.bac && mm.name === "head") { nhanNheo(mm); mm.customProgramCacheKey = () => "nhan"; }
+    if (k.bac && mm.name === "head") { nhanNheo(mm); if (mm.normalMap) mm.normalScale.set(0.2, 0.2); mm.customProgramCacheKey = () => "nhan"; }
     if (mm.map) { mm.emissive.set(0xffffff); mm.emissiveMap = mm.map; mm.emissiveIntensity = 0.1; mm.map.anisotropy = 4; }
   }
 
@@ -130,14 +130,18 @@ function mayAo(goc, o, k) { // o: mô hình đã nạp (đơn vị cm, y hướn
       sh.vertexShader = "attribute vec3 cho; varying vec3 vK;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n vK = cho;");
       sh.fragmentShader = "uniform vec4 gia; varying vec3 vK;\nfloat net(float d, float r){ return 1.0 - smoothstep(0.0, r, abs(d)); }\n" + sh.fragmentShader.replace("#include <map_fragment>", `#include <map_fragment>
         float ax = abs(vK.x), y = vK.y, truoc = smoothstep(gia.w - 7.0, gia.w - 3.0, vK.z), sang = dot(diffuseColor.rgb, vec3(0.333));
-        if (sang < 0.22 && (y > gia.y + 2.0 || vK.z < gia.w - 4.0)) diffuseColor.rgb = vK.z > gia.w - 3.0 ? vec3(0.2, 0.19, 0.18) + diffuseColor.rgb * 0.8 : vec3(0.018, 0.009, 0.007); // tóc muối tiêu lộ trước trán
+        if (sang < 0.22 && (y > gia.y + 2.0 || vK.z < gia.w - 4.0)) diffuseColor.rgb = vec3(0.3, 0.29, 0.27) + diffuseColor.rgb * 1.4; // tóc bạc
         float n = 0.0;
         for (int i = 0; i < 3; i++) n = max(n, net(y - (gia.y + 3.7 + float(i) * 1.15) - sin(vK.x * 0.9 + float(i)) * 0.18, 0.22) * (1.0 - smoothstep(2.5, 4.8, ax))); // trán
         float ma = gia.x + 1.7; n = max(n, net(y - gia.y - (ax - ma) * 0.7, 0.17) * step(ma, ax) * (1.0 - step(ma + 1.8, ax))); n = max(n, net(y - gia.y + 0.8 + (ax - ma) * 0.2, 0.17) * step(ma, ax) * (1.0 - step(ma + 1.6, ax))); // đuôi mắt
         float t = clamp((gia.y - 2.6 - y) / (gia.y - 2.6 - gia.z + 1.2), 0.0, 1.0); n = max(n, net(ax - (1.7 + t * 1.5), 0.34) * step(y, gia.y - 2.6) * step(gia.z - 1.4, y)); // rãnh cười
         n = max(n, net(y - (gia.y - 1.7) + (ax - gia.x) * (ax - gia.x) * 0.12, 0.3) * (1.0 - smoothstep(0.9, 1.9, abs(ax - gia.x)))); // bọng mắt
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(sang) * vec3(1.02, 0.93, 0.85), 0.28 * truoc);
-        diffuseColor.rgb *= 1.0 - 0.34 * n * truoc;`).replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n totalEmissiveRadiance = diffuseColor.rgb * 0.1;");
+        vec3 da = vec3(0.56, 0.33, 0.23);
+        if (sang > 0.04) diffuseColor.rgb = mix(diffuseColor.rgb, da, 0.45 * truoc * step(y, gia.y + 5.5) * smoothstep(0.9, 1.6, abs(y - gia.y) + max(0.0, abs(ax - gia.x) - 1.0))); // da mịn, hiền hơn
+        diffuseColor.rgb = mix(diffuseColor.rgb, da, 0.55 * truoc * smoothstep(0.7, 1.0, y - gia.y) * (1.0 - smoothstep(2.1, 2.6, y - gia.y)) * (1.0 - smoothstep(5.0, 6.0, ax))); // lông mày thưa
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.42, 0.11, 0.1), 0.6 * truoc * (1.0 - smoothstep(0.7, 1.1, length(vec2(ax / 2.4, (y - gia.z) / 0.85))))); // môi
+        diffuseColor.rgb *= 1.0 - 0.26 * n * truoc;`).replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n totalEmissiveRadiance = diffuseColor.rgb * 0.1;");
     };
   }
   const tatCa = (dk, f) => { for (const F of phan) for (let i = 0; i < F.n; i++) if (dk(F, i)) f(F.cho[i * 3], F.cho[i * 3 + 1], F.cho[i * 3 + 2]); };
@@ -202,17 +206,24 @@ function mayAo(goc, o, k) { // o: mô hình đã nạp (đơn vị cm, y hướn
     gan("Head", n); }
   if (k.xoa) tocDai();
   if (k.mai) toTe();
-  function toBac() { // cụ bà: khăn mỏ quạ trùm tóc, lộ viền tóc bạc ở trán
-    const khan = mat(k.khan, 0.95, { emissive: k.khan, emissiveIntensity: 0.25 }), toc = mat(0x8f8b85, 0.75, { emissive: 0x222020 }), n = cm();
-    const chum = hop((F, i) => F.bone[i] === "Head" && F.cho[i * 3 + 1] > dinh.max.y - 9 * tiLe);
-    const rx = (chum.max.x - chum.min.x) / 2 + 0.25, rz = (chum.max.z - chum.min.z) / 2 + 0.3, ry = 12 * tiLe;
-    n.position.set(0, dinh.max.y - ry + 0.9, (chum.max.z + chum.min.z) / 2);
-    const vom = (p0, pl, t1) => vat(n, new T.SphereGeometry(1, 40, 20, p0, pl, 0, t1), khan).scale.set(rx, ry, rz);
-    vom(0, 6.2832, 0.3 * Math.PI); // chỏm
-    vom(Math.PI / 2 + 0.95, 6.2832 - 1.9, 0.77 * Math.PI); // hai bên và sau gáy
-    const y = Math.cos(0.3 * Math.PI) * ry, r = Math.sin(0.3 * Math.PI);
-    vat(n, ong(Array.from({ length: 17 }, (_, j) => { const a = (j / 16 - 0.5) * 1.9; return V(Math.sin(a) * rx * r, y + (j === 8 ? -1.2 * tiLe : Math.abs(a) * 0.3), Math.cos(a) * rz * r + 0.1); }), 0.65 * tiLe, 40, 6), khan); // mỏ quạ
-    vat(n, ong(Array.from({ length: 17 }, (_, j) => { const a = (j / 16 - 0.5) * 1.8; return V(Math.sin(a) * rx * r * 0.99, y - 1.1 * tiLe - Math.abs(a) * 0.8 * tiLe, Math.cos(a) * rz * r); }), 0.55 * tiLe, 40, 6), toc);
+  function toBac() { // cụ bà: búi tóc cao trên đỉnh đầu, trâm gỗ, tóc mái thưa
+    const soi = mat(0xd6d3cc, 0.6, { emissive: 0x2c2a27 }), dam = mat(0xa9a59d, 0.65, { emissive: 0x201e1c }), n = cm();
+    const chum = hop((F, i) => F.bone[i] === "Head" && F.cho[i * 3 + 1] > dinh.max.y - 8 * tiLe);
+    const rx = (chum.max.x - chum.min.x) / 2, zc = (chum.max.z + chum.min.z) / 2, top = dinh.max.y;
+    const by = top + 1.3 * tiLe, bz = zc - 2.2 * tiLe;
+    const cs = document.createElement("canvas"); cs.width = 256; cs.height = 128; const g2 = cs.getContext("2d"); g2.fillStyle = "#b9b6b0"; g2.fillRect(0, 0, 256, 128);
+    for (let i = 0; i < 500; i++) { const x = Math.random() * 256, y = Math.random() * 128; g2.strokeStyle = ["#f4f2ec", "#d6d3cc", "#8e8a83", "#77736c"][(Math.random() * 4) | 0]; g2.lineWidth = 0.6 + Math.random(); g2.beginPath(); g2.moveTo(x, y); g2.quadraticCurveTo(x + 30, y + 6, x + 60, y + 18); g2.stroke(); }
+    const tb = new T.CanvasTexture(cs); tb.colorSpace = T.SRGBColorSpace; tb.wrapS = tb.wrapT = T.RepeatWrapping;
+    const bui = new T.MeshStandardMaterial({ map: tb, roughness: 0.55, emissive: 0x151412 });
+    const qua = vat(n, new T.SphereGeometry(4.3 * tiLe, 32, 24), bui); qua.position.set(0, by, bz); qua.scale.set(1.08, 0.82, 1);
+    const cuon = vat(n, new T.TorusGeometry(3.7 * tiLe, 1.25 * tiLe, 12, 40), bui); cuon.position.set(0, by - 2.5 * tiLe, bz); cuon.rotation.x = 1.57;
+    vat(n, ong([V(-7 * tiLe, by - 1.2 * tiLe, bz), V(7 * tiLe, by + 1.4 * tiLe, bz)], 0.32 * tiLe, 4, 8), mat(0x5a2a14, 0.35));
+    const truocZ = (x, y) => { let z = -1e9; tatCa((F, i) => F.bone[i] !== "Neck" && Math.abs(F.cho[i * 3] - x) < 1.1 && Math.abs(F.cho[i * 3 + 1] - y) < 1.1, (a, b, d) => { if (d > z) z = d; }); return z > -1e8 ? z : zc; };
+    const mt = P("LEye").y;
+    for (let i = -7; i <= 7; i++) { const x = (i / 7) * rx * 0.62, tren = top - 1.6 * tiLe, duoi = mt + (3.0 + (i % 2 ? 0.7 : 0) + Math.abs(i) * 0.12) * tiLe, giua = (tren + duoi) / 2; // dừng trên lông mày
+      vat(n, ong([V(x * 0.5, tren, truocZ(x * 0.5, tren) + 0.1), V(x * 0.85, giua, truocZ(x * 0.85, giua) + 0.45), V(x + (i % 3) * 0.2, duoi, truocZ(x, duoi) + 0.3)], 0.09 * tiLe, 10, 4), i % 3 ? soi : dam); }
+    const vang = mat(0xf0c860, 0.3, { metalness: 0.7, emissive: 0x3a2800 }), rong = (chum.max.x - chum.min.x) / 2;
+    for (const s of [-1, 1]) vat(n, new T.SphereGeometry(0.75 * tiLe, 12, 10), vang).position.set(s * (rong - 0.2), P("LEye").y - 4.2 * tiLe, zc - 0.6);
     gan("Head", n);
   }
   function toTe() { // bé gái: tóc mái ngang và hai búi buộc nơ đỏ
@@ -230,8 +241,8 @@ function mayAo(goc, o, k) { // o: mô hình đã nạp (đơn vị cm, y hướn
   }
   function tocDai() { // tóc đen dài buông sau lưng, hai lọn trước vai
     const c = document.createElement("canvas"); c.width = 256; c.height = 512; const g = c.getContext("2d");
-    g.fillStyle = "#150e0b"; g.fillRect(0, 0, 256, 512);
-    for (let i = 0; i < 700; i++) { const x = Math.random() * 256, sang = Math.random(); g.strokeStyle = sang > 0.93 ? "rgba(150,110,80,.55)" : sang > 0.5 ? "rgba(62,44,34,.6)" : "rgba(4,3,2,.6)"; g.lineWidth = 0.6 + Math.random() * 1.6; g.beginPath(); g.moveTo(x, 0); g.bezierCurveTo(x + 8, 150, x - 8, 330, x + (Math.random() - 0.5) * 14, 512); g.stroke(); }
+    g.fillStyle = k.bac ? "#b9b6b0" : "#150e0b"; g.fillRect(0, 0, 256, 512);
+    for (let i = 0; i < 700; i++) { const x = Math.random() * 256, sang = Math.random(); g.strokeStyle = k.bac ? (sang > 0.75 ? "rgba(248,246,240,.7)" : sang > 0.4 ? "rgba(190,186,178,.6)" : "rgba(112,108,102,.55)") : sang > 0.93 ? "rgba(150,110,80,.55)" : sang > 0.5 ? "rgba(62,44,34,.6)" : "rgba(4,3,2,.6)"; g.lineWidth = 0.6 + Math.random() * 1.6; g.beginPath(); g.moveTo(x, 0); g.bezierCurveTo(x + 8, 150, x - 8, 330, x + (Math.random() - 0.5) * 14, 512); g.stroke(); }
     g.globalCompositeOperation = "destination-out"; for (let x = 0; x < 256; x += 3) { const l = 8 + Math.random() * 60; g.beginPath(); g.moveTo(x - 2, 512); g.lineTo(x + 1.5, 512 - l); g.lineTo(x + 5, 512); g.fill(); }
     const tex = new T.CanvasTexture(c); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4;
     const toc = new T.MeshStandardMaterial({ map: tex, roughness: 0.42, metalness: 0.08, alphaTest: 0.5, side: T.DoubleSide });
