@@ -68,6 +68,7 @@
   }
 
   function scene(box) {
+    var openSheet = function (id) { if (box.classList.contains("full")) box.dispatchEvent(new Event("dc-exit")); U.openSheet(id); };
     var T = G.GP3, M = model(), N = M.N;
     if (!N.length) { box.innerHTML = '<p class="dc-info" style="padding:20px">' + esc(U.t(scopeNow() === "ngoai" ? "dg.ngoai_trong" : "l.khong_thay")) + "</p>"; return; }
     var still = G.matchMedia && G.matchMedia("(prefers-reduced-motion: reduce)").matches, small = Math.min(G.innerWidth, G.innerHeight) < 600;
@@ -79,7 +80,10 @@
     var tagBox = E("div", "dc-tags"), top = E("div", "dc-top"), panel = E("div", "dc-panel"), nm = E("h3"), info = E("p", "dc-info"), more = E("div", "dc-more"), row = E("div", "dc-row"), time = E("div", "dc-time");
     panel.append(nm, info, more, row, time); box.append(tagBox, top, panel);
     if (M.roots.length > 1) { var sel0 = E("select"); sel0.setAttribute("aria-label", L("Chọn gia đình", "Family", "选择家庭")); M.roots.forEach(function (r) { var o = E("option", "", U.fullName(r.p) + " (" + r.n + ")"); o.value = r.p.id; o.selected = r.p.id === M.rid; sel0.appendChild(o); }); sel0.onchange = function () { keep.root = sel0.value; keep.sel = ""; U.rerender(); }; top.appendChild(sel0); }
-    var full = btn("⛶", function () { box.classList.toggle("full"); full.textContent = box.classList.contains("full") ? "✕" : "⛶"; resize(); }, top); full.setAttribute("aria-label", L("Toàn màn hình", "Full screen", "全屏"));
+    // toàn màn hình: đưa khung ra body để không bị menu dưới che
+    var home = document.createComment("dc");
+    var setFull = function (on) { if (on === box.classList.contains("full")) return; if (on) { box.before(home); document.body.appendChild(box); } else if (home.parentNode) home.replaceWith(box); else box.remove(); box.classList.toggle("full", on); full.textContent = on ? "✕" : "⛶"; resize(); };
+    var full = btn("⛶", function () { setFull(!box.classList.contains("full")); }, top); box.addEventListener("dc-exit", function () { setFull(false); }); full.setAttribute("aria-label", L("Toàn màn hình", "Full screen", "全屏"));
 
     var seed = 21, rnd = function (a, b) { seed = (seed * 16807) % 2147483647; return a + (b - a) * seed / 2147483647; };
     var maxD = Math.max.apply(null, N.map(function (n) { return n.d; })) || 1;
@@ -96,7 +100,7 @@
     var scn = new T.Scene(), dark = new T.Color("#030304"); scn.background = dark;
     var tree = new T.Group(), anc = new T.Group(), cardsG = new T.Group(); scn.add(tree, anc, cardsG); anc.visible = cardsG.visible = false;
     var camera = new T.PerspectiveCamera(40, 1, .1, 400), controls = new T.OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true; controls.screenSpacePanning = true; controls.autoRotate = !still; controls.autoRotateSpeed = .6;
+    controls.enableDamping = true; controls.screenSpacePanning = true; controls.zoomToCursor = true; controls.autoRotate = !still; controls.autoRotateSpeed = .6;
     var composer = new T.EffectComposer(renderer); composer.addPass(new T.RenderPass(scn, camera));
     composer.addPass(new T.UnrealBloomPass(new T.Vector2(256, 256), .42, .4, .35)); composer.addPass(new T.OutputPass());
 
@@ -134,8 +138,8 @@
       more.textContent = ""; if (i === undefined) return;
       var n = N[i], p = n.p, dl = E("dl"), pair = function (k, v) { if (v === "" || v == null) return; dl.append(E("dt", "", k), E("dd", "", String(v))); };
       var acts = E("div"); more.appendChild(acts);
-      if (glass) { btn(L("Hồ sơ đầy đủ", "Full profile", "完整档案"), function () { U.openSheet(n.id); }, acts); return; }
-      btn(L("Hồ sơ", "Profile", "档案"), function () { keep.sel = n.id; U.openSheet(n.id); }, acts);
+      if (glass) { btn(L("Hồ sơ đầy đủ", "Full profile", "完整档案"), function () { openSheet(n.id); }, acts); return; }
+      btn(L("Hồ sơ", "Profile", "档案"), function () { keep.sel = n.id; openSheet(n.id); }, acts);
       btn(L("Thẻ 3D", "3D cards", "三维卡片"), function () { setGlass(true, i); }, acts);
       pair(U.t("p.doi"), U.gen(p) || "");
       if (p.level === "full") { pair(U.t("p.sinh"), p.sinh ? U.dateTxt(p.sinh) : ""); if (p.con_song === false) pair(U.t("p.mat"), p.mat ? U.dateTxt(p.mat) : ""); }
@@ -178,15 +182,14 @@
       glass && setGlass(false); clearLit(); anc.children.slice().forEach(drop); ancOn = true; tree.visible = false; anc.visible = true; bAnc.setAttribute("aria-pressed", true); time.hidden = true;
       var by = U.view().by; Q = [{ id: id, g: 0, a0: 0, a1: Math.PI * 2, role: L("Người đang xem", "Selected", "本人"), from: null }];
       for (var x = 0; x < Q.length; x++) { var c = Q[x], p = by[c.id]; if (!p || c.g >= 8) continue; var ps = [[p.cha_id, "Cha"], [p.me_id, "Mẹ"]].filter(function (v) { return v[0] && by[v[0]]; }); ps.forEach(function (v, k) { var w = (c.a1 - c.a0) / ps.length; Q.push({ id: v[0], g: c.g + 1, a0: c.a0 + w * k, a1: c.a0 + w * (k + 1), from: c, step: v[1] }); }); }
-      var list = [];
-      Q.forEach(function (n) { var a = (n.a0 + n.a1) / 2, r = n.g ? 7 * Math.sin(Math.min(1.5, n.g / 4)) : 0; n.pos = V3(Math.cos(a) * r, -1 + n.g * Math.min(3.2, 14 / Math.max(1, Math.min(8, Q.length))), Math.sin(a) * r); });
-      Q.forEach(function (n) { anc.add(glow(n.pos, n.g ? Math.max(.3, .9 - n.g * .09) : 1.4, "#fff", anc)); if (!n.from) return; var a = n.from.pos, b = n.pos, h = b.y - a.y; for (var k = 0; k < 9; k++) { var j = k ? .5 : 0, c = new T.CubicBezierCurve3(a, V3(a.x + rnd(-j, j), a.y + h * .6, a.z + rnd(-j, j)), V3(b.x + rnd(-j, j), b.y - h * .55, b.z + rnd(-j, j)), b); list.push({ c: c, t0: n.g - 1, t1: n.g, y0: 0, y1: 0 }); } });
-      if (list.length) anc.add(lines(list)); uni.dim.value = 1; uni.grow.value = still ? 99 : 0;
-      Q.slice(0, 15).forEach(function (n) { tag(n.pos, (n.step ? n.step + ": " : "") + U.nameOf(n.id), n.step === "Mẹ"); });
-      nm.textContent = L("Tổ tiên của ", "Ancestors of ", "祖先：") + U.nameOf(id); info.textContent = (Q.length - 1) + " " + L("tổ tiên đã ghi trong gia phả. Chạm một đốm để đi tiếp.", "recorded ancestors. Tap a light.", "位已记录祖先。");
-      more.textContent = ""; btn(L("Hồ sơ", "Profile", "档案"), function () { U.openSheet(id); }, more); controls.autoRotate = !still; frame();
+      Q.forEach(function (n) { n.pos = V3(0, 0, 0); });
+      uni.dim.value = 1; uni.grow.value = still ? 99 : 0;
+      Q.forEach(function (n) { tag(n.pos, (n.step ? n.step + ": " : "") + U.nameOf(n.id), n.step === "Mẹ"); tags[tags.length - 1][1].classList.add("w"); });
+      var deep = Q[Q.length - 1].g; gens.max = Math.max(1, deep); gens.value = Math.min(2, deep); gens.min = Math.min(1, deep); gout.textContent = L("Đời trên: ", "Up: ", "上溯 ") + gens.value; gbar.hidden = deep < 2; showGen(+gens.value);
+      nm.textContent = L("Tổ tiên của ", "Ancestors of ", "祖先：") + U.nameOf(id); info.textContent = (Q.length - 1) + " " + L("tổ tiên đã ghi. Vuốt để di chuyển, chụm hai ngón để phóng, chạm đốm sáng để đi tiếp.", "recorded ancestors. Drag to move, pinch to zoom.", "位祖先。拖动移动，双指缩放。");
+      more.textContent = ""; btn(L("Hồ sơ", "Profile", "档案"), function () { openSheet(id); }, more); controls.autoRotate = false; controls.enableRotate = false; controls.mouseButtons.LEFT = T.MOUSE.PAN; controls.touches.ONE = T.TOUCH.PAN; if (box.clientWidth < 700) setFull(true); frame();
     }
-    function endAnc() { if (!ancOn) return; ancOn = false; anc.visible = false; tree.visible = true; bAnc.setAttribute("aria-pressed", false); time.hidden = false; uni.grow.value = 99; frame(); }
+    function endAnc() { if (!ancOn) return; ancOn = false; gbar.hidden = true; controls.enableRotate = true; controls.mouseButtons.LEFT = T.MOUSE.ROTATE; controls.touches.ONE = T.TOUCH.ROTATE; clearLit(); anc.visible = false; tree.visible = true; bAnc.setAttribute("aria-pressed", false); time.hidden = false; uni.grow.value = 99; frame(); }
 
     // ----- thẻ 3D theo từng gia đình -----
     var cards = new Map(), links = [], span = 4, SC = ["#e0527a", "#9d4edd", "#d9822b", "#2a9d8f"], TINT = ["#4f6bff", "#8a5cf6", "#0fa3a3", "#e0793a"];
@@ -244,11 +247,22 @@
     function setYear(y) { playing = false; play.textContent = "▶"; range.value = y; yv.textContent = y; target = y >= now ? END : y; if (y >= now) shown = END; }
     range.oninput = function () { if (sel.length || gio) { sel = []; gio = false; light(); } playing = false; play.textContent = "▶"; var y = +range.value; yv.textContent = y; if (shown > now + 14) shown = now + 14; target = y >= now ? END : y; };
 
+    var gNow = 0, gbar = E("div", "dc-time"), gens = E("input"), gout = E("output"); gens.type = "range"; gens.min = 0; gens.step = 1; gens.setAttribute("aria-label", L("Số đời", "Generations", "代数")); gbar.append(gens, gout); gbar.hidden = true; panel.appendChild(gbar);
+    function showGen(g) { gNow = g; anc.children.slice().forEach(drop); var list = [], slot = 0;
+      // chỉ xếp chỗ cho những đời đang hiện, nên ít đời thì cây gọn, vừa màn hình
+      (function lay(n) { var up = n.g < g ? Q.filter(function (q) { return q.from === n; }) : []; up.forEach(lay); n.x = up.length ? up.reduce(function (t, q) { return t + q.x; }, 0) / up.length : slot++ * 3.1; })(Q[0]);
+      Q.forEach(function (n) { if (n.g <= g) n.pos.set(n.x - Q[0].x, n.g * 3.4, 0); }); Q.forEach(function (n) { if (n.g > g) return; glow(n.pos, n.g ? .9 : 1.4, "#fff", anc); if (!n.from) return; var a = n.from.pos, b = n.pos, h = b.y - a.y; for (var k = 0; k < 9; k++) { var j = k ? .35 : 0, c = new T.CubicBezierCurve3(a, V3(a.x + rnd(-j, j), a.y + h * .6, rnd(-j, j)), V3(b.x + rnd(-j, j), b.y - h * .55, rnd(-j, j)), b); list.push({ c: c, t0: n.g - 1, t1: n.g, y0: 0, y1: 0 }); } }); if (list.length) anc.add(lines(list)); tags.forEach(function (x, i) { x[2] = Q[i] && Q[i].g > g; }); }
+    gens.oninput = function () { var g = +gens.value; uni.grow.value = 99; gout.textContent = L("Đời trên: ", "Up: ", "上溯 ") + g; showGen(g); frame(); };
     soon = upcomingGio(M); candles = soon.map(function (o) { var c = glow(N[o.i].pos, 1.3, "#ff7a1f"); c.visible = false; return c; });
-    function offset() { var w = box.clientWidth, h = box.clientHeight; if (w && h) camera.setViewOffset(w, h, 0, w < 700 ? (panel.offsetHeight - 30) / 2 : 0, w, h); }
+    function offset() { if (ancOn) return; var w = box.clientWidth, h = box.clientHeight; if (w && h) camera.setViewOffset(w, h, 0, w < 700 ? (panel.offsetHeight - 30) / 2 : 0, w, h); }
     function frame() {
       var w = box.clientWidth, h = box.clientHeight, t = Math.tan(20 * Math.PI / 180), d;
       var free = w < 700 ? Math.max(.34, (h - panel.offsetHeight - 70) / h) : .86;
+      if (ancOn) {
+        var xs = Q.filter(function (n) { return n.g <= gNow; }).map(function (n) { return n.pos.x; }), lo = Math.min.apply(null, xs), hi = Math.max.apply(null, xs), room = h - panel.offsetHeight - 70, high = gNow * 3.4;
+        var k = Math.max(30, Math.min(52, w / (hi - lo + 3.1), (room - 80) / (high || 1))); // điểm ảnh trên một đơn vị
+        var cx = hi - lo + 3.1 <= w / k ? (lo + hi) / 2 : 0, cy = high * k <= room - 80 ? high / 2 + (h / 2 - 50 - room / 2) / -k : (h / 2 - (panel.offsetHeight + 70)) / k;
+        d = h / (k * 2 * t); controls.target.set(cx, cy, 0); camera.position.set(cx, cy, d); camera.clearViewOffset(); camera.updateProjectionMatrix(); controls.minDistance = 6; controls.maxDistance = Math.max(d * 4, 90); controls.update(); return; }
       if (glass) { var rows = Math.max(1, Math.ceil(N[sel[0]].kids.length / 7)); d = Math.max((7 + 2.3 * rows) / (2 * t * free), (span + .5) / (2 * t * camera.aspect)); controls.target.set(0, .4 + (rows - 1) * 1.1, 0); camera.position.set(0, controls.target.y + .5, d); }
       else { d = Math.max(17.5 / (2 * t * free), (RM * 2 + 2) / (2 * t * camera.aspect)) + 2; controls.target.set(0, 6.8, 0); camera.position.set(0, 6.8 + d * .1, d); }
       offset(); controls.minDistance = 5; controls.maxDistance = d * 1.8; controls.update();
@@ -259,17 +273,18 @@
     renderer.domElement.addEventListener("pointerup", function (e) {
       if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 14) return;
       var r = box.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-      if (glass) { var ray = new T.Raycaster(); ray.setFromCamera(new T.Vector2(x / r.width * 2 - 1, 1 - y / r.height * 2), camera); var faces = []; cards.forEach(function (c) { if (!c.out) faces.push(c.o.userData.face); }); var h = ray.intersectObjects(faces)[0]; if (!h) return; var k = h.object.userData.key.split(":"); if (k[0] === "p") showCards(+k[1]); else { var s = N[+k[1]].sps[+k[2]]; if (s.id) U.openSheet(s.id); } return; }
+      if (glass) { var ray = new T.Raycaster(); ray.setFromCamera(new T.Vector2(x / r.width * 2 - 1, 1 - y / r.height * 2), camera); var faces = []; cards.forEach(function (c) { if (!c.out) faces.push(c.o.userData.face); }); var h = ray.intersectObjects(faces)[0]; if (!h) return; var k = h.object.userData.key.split(":"); if (k[0] === "p") showCards(+k[1]); else { var s = N[+k[1]].sps[+k[2]]; if (s.id) openSheet(s.id); } return; }
       var best = -1, bd = 34, list = ancOn ? Q : N; list.forEach(function (n, i) { if (!ancOn && n.ey > shown) return; var s = screen(n.pos), d = Math.hypot(s[0] - x, s[1] - y); if (d < bd) { bd = d; best = i; } });
       if (best < 0) return; if (ancOn) setAnc(Q[best].id); else choose(best);
     });
     var ro = G.ResizeObserver ? new ResizeObserver(resize) : null; if (ro) ro.observe(box);
     var po = G.ResizeObserver ? new ResizeObserver(offset) : null; if (po) po.observe(panel);
-    var clock = new T.Clock(), seenOn = true, io = G.IntersectionObserver ? new IntersectionObserver(function (es) { seenOn = es[0].isIntersecting; }) : null; if (io) io.observe(box);
+    var clock = new T.Clock(), seenOn = true, io = G.IntersectionObserver ? new IntersectionObserver(function (es) { seenOn = es[es.length - 1].isIntersecting; }) : null; if (io) io.observe(box);
     function stop() { renderer.setAnimationLoop(null); ro && ro.disconnect(); po && po.disconnect(); io && io.disconnect(); controls.dispose(); scn.traverse(function (m) { if (m.geometry) m.geometry.dispose(); if (m.material) m.material.dispose(); }); composer.dispose(); renderer.dispose(); renderer.forceContextLoss(); }
     resize();
     var at = keep.sel && M.ix[keep.sel] !== undefined ? M.ix[keep.sel] : -1; if (at >= 0) choose(at); else light();
     renderer.setAnimationLoop(function () {
+      if (box.classList.contains("full") && !home.isConnected) { box.remove(); stop(); return; }
       if (!box.isConnected) { stop(); return; }
       var dt = Math.min(clock.getDelta(), .1), t = clock.elapsedTime; if (!seenOn) return;
       uni.time.value = still ? 0 : t; uni.grow.value = Math.min(99, uni.grow.value + dt * (ancOn ? 1.5 : .95));
@@ -282,7 +297,9 @@
       runners.forEach(function (r) { r[0].getPoint(still ? .5 : (t * .45 + r[2]) % 1, r[1].position); });
       if (glass) { var e = 1 - Math.exp(-dt * 6); cards.forEach(function (c, key) { c.o.position.lerp(c.to, e); c.o.scale.setScalar(c.o.scale.x + ((c.out ? 0 : 1) - c.o.scale.x) * e); if (c.out && c.o.scale.x < .04) { freeCard(c.o); cards.delete(key); } }); var ready = true; cards.forEach(function (c) { if (!c.out && c.o.position.distanceTo(c.to) >= .25) ready = false; }); links.forEach(function (l) { l.m.visible = l.dot.visible = ready; l.path.getPointAt(still ? .5 : (t * .4 + l.o) % 1, l.dot.position); }); }
       controls.update(); if (glass) renderer.render(scn, camera); else composer.render();
-      var used = []; tags.forEach(function (x) { var s = screen(x[0]), px = s[0], py = s[1]; while (used.some(function (u) { return Math.abs(u[0] - px) < 110 && Math.abs(u[1] - py) < 23; })) py += 23; used.push([px, py]); var half = x[1].offsetWidth / 2 + 6; px = Math.min(box.clientWidth - half, Math.max(half, px)); x[1].style.transform = "translate(" + px + "px," + py + "px) translate(-50%,8px)"; });
+      var used = []; tags.forEach(function (x) { var s = screen(x[0]), px = s[0], py = s[1];
+        if (ancOn) { var free = !x[2] && !used.some(function (u) { return Math.abs(u[0] - px) < 90 && Math.abs(u[1] - py) < 46; }); x[1].style.visibility = free ? "" : "hidden"; if (free) used.push([px, py]); x[1].style.transform = "translate(" + px + "px," + py + "px) translate(-50%,10px)"; return; }
+        while (used.some(function (u) { return Math.abs(u[0] - px) < 110 && Math.abs(u[1] - py) < 23; })) py += 23; used.push([px, py]); var half = x[1].offsetWidth / 2 + 6; px = Math.min(box.clientWidth - half, Math.max(half, px)); x[1].style.transform = "translate(" + px + "px," + py + "px) translate(-50%,8px)"; });
     });
   }
 })(typeof window !== "undefined" ? window : globalThis);

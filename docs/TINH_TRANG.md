@@ -317,3 +317,6 @@
 
 ## v1.337
 - Dòng chảy 3D có tab Nội tộc / Ngoại tộc và ô chọn gia đình, theo cùng quy tắc (và quyền xem) của sơ đồ phẳng. Đã thử với dữ liệu mẫu; số người khớp sơ đồ phẳng.
+
+## v1.338
+- Tổ tiên 3D: cây phẳng, mặc định 2 đời, thanh kéo số đời, kéo để di chuyển và chụm để phóng; điện thoại tự mở toàn màn hình. Sửa lỗi cảnh đứng hình sau khi mở toàn màn hình.
