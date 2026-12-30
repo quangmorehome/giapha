@@ -180,14 +180,14 @@
     var Q = [];
     function setAnc(id) {
       glass && setGlass(false); clearLit(); anc.children.slice().forEach(drop); ancOn = true; tree.visible = false; anc.visible = true; bAnc.setAttribute("aria-pressed", true); time.hidden = true;
-      var by = U.view().by; Q = [{ id: id, g: 0, a0: 0, a1: Math.PI * 2, role: L("Người đang xem", "Selected", "本人"), from: null }];
-      for (var x = 0; x < Q.length; x++) { var c = Q[x], p = by[c.id]; if (!p || c.g >= 8) continue; var ps = [[p.cha_id, "Cha"], [p.me_id, "Mẹ"]].filter(function (v) { return v[0] && by[v[0]]; }); ps.forEach(function (v, k) { var w = (c.a1 - c.a0) / ps.length; Q.push({ id: v[0], g: c.g + 1, a0: c.a0 + w * k, a1: c.a0 + w * (k + 1), from: c, step: v[1] }); }); }
+      var by = U.view().by; Q = [{ id: id, g: 0, k: 0, a0: 0, a1: Math.PI * 2, role: L("Người đang xem", "Selected", "本人"), from: null }];
+      for (var x = 0; x < Q.length; x++) { var c = Q[x], p = by[c.id]; if (!p || c.g >= 8) continue; var ps = [[p.cha_id, "Cha"], [p.me_id, "Mẹ"]].filter(function (v) { return v[0] && by[v[0]]; }); ps.forEach(function (v, k) { var w = (c.a1 - c.a0) / ps.length; Q.push({ id: v[0], g: c.g + 1, k: c.k * 2 + (v[1] === "Mẹ" ? 1 : 0), a0: c.a0 + w * k, a1: c.a0 + w * (k + 1), from: c, step: v[1] }); }); }
       Q.forEach(function (n) { n.pos = V3(0, 0, 0); });
       uni.dim.value = 1; uni.grow.value = still ? 99 : 0;
       Q.forEach(function (n) { tag(n.pos, (n.step ? n.step + ": " : "") + U.nameOf(n.id), n.step === "Mẹ"); tags[tags.length - 1][1].classList.add("w"); });
-      var deep = Q[Q.length - 1].g; gens.max = Math.max(1, deep); gens.value = Math.min(2, deep); gens.min = Math.min(1, deep); gout.textContent = L("Đời trên: ", "Up: ", "上溯 ") + gens.value; gbar.hidden = deep < 2; showGen(+gens.value);
-      nm.textContent = L("Tổ tiên của ", "Ancestors of ", "祖先：") + U.nameOf(id); info.textContent = (Q.length - 1) + " " + L("tổ tiên đã ghi. Xoay để xem, chạm đốm sáng để đi tiếp.", "recorded ancestors. Rotate, or tap a light.", "位祖先。旋转查看，点击光点。");
-      picker(id); controls.autoRotate = false; if (box.clientWidth < 700) setFull(true); frame();
+      gens.min = 1; gens.max = 8; gens.value = 8; gout.textContent = L("Đời trên: ", "Up: ", "上溯 ") + 8; gbar.hidden = false; showGen(8);
+      nm.textContent = L("Tổ tiên của ", "Ancestors of ", "祖先：") + U.nameOf(id); info.textContent = (Q.length - 1) + " " + L("tổ tiên đã ghi trong 8 đời (tối đa 510). Đốm sáng trắng là người đã ghi, chạm để đi tiếp; đốm vàng mờ là chưa rõ.", "recorded ancestors in 8 generations (510 at most). White lights are recorded, tap one; dim gold ones are unknown.", "位已记载的祖先（8代最多510位）。白色光点为已记载，暗金色为未知。");
+      picker(id); controls.autoRotate = !still; if (G.innerWidth < 1100) setFull(true); frame();
     }
     function group(k) { return U.view().list.filter(function (p) { return p.level !== "hidden" && (!U.dgSNoi || (U.dgSNoi(p) ? "noi" : "ngoai") === k); }).sort(function (a, b) { return (+U.gen(a) || 99) - (+U.gen(b) || 99) || U.fullName(a).localeCompare(U.fullName(b), "vi"); }); }
     function picker(id, scope) {
@@ -267,12 +267,19 @@
     range.oninput = function () { if (sel.length || gio) { sel = []; gio = false; light(); } playing = false; play.textContent = "▶"; var y = +range.value; yv.textContent = y; if (shown > now + 14) shown = now + 14; target = y >= now ? END : y; };
 
     var ancH = 9, ancScope = "", ancR = 1, gNow = 0, gbar = E("div", "dc-time"), gens = E("input"), gout = E("output"); gens.type = "range"; gens.min = 0; gens.step = 1; gens.setAttribute("aria-label", L("Số đời", "Generations", "代数")); gbar.append(gens, gout); gbar.hidden = true; panel.appendChild(gbar);
-    function showGen(g) { gNow = g; anc.children.slice().forEach(drop); var list = [], slot = 0;
-      // xếp thành khối cầu giống Toàn cảnh; chỉ chia chỗ cho những đời đang hiện
-      (function lay(n) { var up = n.g < g ? Q.filter(function (q) { return q.from === n; }) : []; up.forEach(lay); n.x = up.length ? up.reduce(function (t, q) { return t + q.x; }, 0) / up.length : slot++ + .5; })(Q[0]);
-      ancR = Math.min(9, 3.2 + slot * .35); ancH = Math.max(9, ancR * 1.8);
-      Q.forEach(function (n) { if (n.g > g) return; var f = g ? n.g / g : 0, an = n.x / slot * Math.PI * 2 + Math.PI / 2 + .42, r = n.g ? ancR * Math.sin(f * 2.25) : 0; n.pos.set(Math.cos(an) * r, f * ancH, Math.sin(an) * r); });
-      Q.forEach(function (n) { if (n.g > g) return; glow(n.pos, n.g ? .9 : 1.4, "#fff", anc); if (!n.from) return; var a = n.from.pos, b = n.pos, h = b.y - a.y; for (var k = 0; k < 11; k++) { var j = k ? .55 : 0, c = new T.CubicBezierCurve3(a, V3(a.x * 1.06 + rnd(-j, j), a.y + h * .55, a.z * 1.06 + rnd(-j, j)), V3(b.x * 1.05 + rnd(-j, j), b.y - h * .6, b.z * 1.05 + rnd(-j, j)), b); list.push({ c: c, t0: n.g - 1, t1: n.g, y0: 0, y1: 0 }); } }); if (list.length) anc.add(lines(list)); tags.forEach(function (x, i) { x[2] = Q[i] && Q[i].g > g; }); }
+    // khối đèn lồng như bản thiết kế: mỗi đời số chỗ gấp đôi (cha rồi mẹ), chỗ chưa ghi là đốm mờ
+    function showGen(g) { gNow = g; anc.children.slice().forEach(drop); var list = [], slots = [], known = {}, idx = function (d, k) { return Math.pow(2, d) - 1 + k; };
+      for (var d = 0; d <= g; d++) for (var k = 0; k < Math.pow(2, d); k++) { var an = (k + .5) / Math.pow(2, d) * Math.PI * 2, r = d ? 7.4 * Math.sin(d / 8 * 1.9) : 0; slots.push({ g: d, k: k, pos: V3(Math.cos(an) * r, d * 1.75, Math.sin(an) * r) }); }
+      Q.forEach(function (n) { if (n.g > g) return; known[idx(n.g, n.k)] = true; n.pos.copy(slots[idx(n.g, n.k)].pos); });
+      ancR = Math.max(2.5, 7.4 * Math.sin(Math.min(g / 8 * 1.9, Math.PI / 2))); ancH = g === 8 ? 18.8 : Math.max(5, g * 1.75);
+      var bend = function (a, b, j) { var h = b.y - a.y, q = function () { return rnd(-j, j); }; return new T.CubicBezierCurve3(a, V3(a.x + q(), a.y + h * .6 + q(), a.z + q()), V3(b.x + q(), b.y - h * .55 + q(), b.z + q()), b); };
+      var top = V3(0, 18.8, 0);
+      slots.forEach(function (n, i) { var has = known[i];
+        var dotm = glow(n.pos, n.g ? Math.max(.14, .8 - n.g * .09) * (has ? 1.5 : 1) : 1.3, has ? "#ffffff" : "#c9a86a", anc); if (!has) dotm.material.opacity = .75;
+        if (n.g) { var m = (n.g < 5 ? 7 : n.g < 7 ? 3 : 2) + (has ? 5 : 0), a = slots[idx(n.g - 1, n.k >> 1)].pos; for (var s = 0; s < m; s++) list.push({ c: bend(a, n.pos, s ? .45 : 0), t0: n.g - 1, t1: n.g, y0: 0, y1: 0 }); }
+        if (n.g === 8) list.push({ c: bend(n.pos, top, .8), t0: 8, t1: 9, y0: 0, y1: 0 }); });
+      if (g === 8) glow(top, 1.6, "#ffd27a", anc);
+      if (list.length) anc.add(lines(list)); tags.forEach(function (x, i) { x[2] = Q[i] && Q[i].g > g; }); }
     gens.oninput = function () { var g = +gens.value; uni.grow.value = 99; gout.textContent = L("Đời trên: ", "Up: ", "上溯 ") + g; showGen(g); frame(); };
     // tên hiện sẵn: ưu tiên đời trên, tên nào đè nhau thì ẩn, phóng to sẽ hiện thêm
     var namesOn = true, nameBox = E("div", "dc-tags"); box.insertBefore(nameBox, top);
@@ -284,12 +291,12 @@
       names.forEach(function (x) { var n = N[x.i], show = false; if (on && n.ey <= shown && uni.grow.value > n.T) { var q = screen(n.pos), px = q[0], py = q[1]; show = px > 20 && px < w - 20 && py > 36 && py < limit && !used.some(function (u) { return Math.abs(u[0] - px) < 78 && Math.abs(u[1] - py) < 36; }); if (show) { used.push([px, py]); x.e.style.transform = "translate(" + px + "px," + py + "px) translate(-50%,7px)"; } } x.e.style.visibility = show ? "" : "hidden"; });
     }
     soon = upcomingGio(M); candles = soon.map(function (o) { var c = glow(N[o.i].pos, 1.3, "#ff7a1f"); c.visible = false; return c; });
-    function offset() { var w = box.clientWidth, h = box.clientHeight; if (w && h) camera.setViewOffset(w, h, 0, w < 700 ? (panel.offsetHeight - 30) / 2 : 0, w, h); }
+    function offset() { var w = box.clientWidth, h = box.clientHeight; if (w && h) camera.setViewOffset(w, h, 0, w < 700 || ancOn ? (panel.offsetHeight - 30) / 2 : 0, w, h); }
     function frame() {
       var w = box.clientWidth, h = box.clientHeight, t = Math.tan(20 * Math.PI / 180), d;
       var free = w < 700 ? Math.max(.34, (h - panel.offsetHeight - 70) / h) : .86;
       if (ancOn) {
-        var room = w < 700 ? Math.max(.34, (h - panel.offsetHeight - 70) / h) : .7;
+        var room = Math.max(.34, (h - panel.offsetHeight - 70) / h);
         d = Math.max((ancH + 3) / (2 * t * room), (ancR * 2 + 2) / (2 * t * camera.aspect)) + 2;
         controls.target.set(0, ancH / 2, 0); camera.position.set(0, ancH / 2 + d * .12, d); offset(); controls.minDistance = 5; controls.maxDistance = Math.max(d * 3, 60); controls.update(); return; }
       if (glass) { var rows = Math.max(1, Math.ceil(N[sel[0]].kids.length / 7)); d = Math.max((7 + 2.3 * rows) / (2 * t * free), (span + .5) / (2 * t * camera.aspect)); controls.target.set(0, .4 + (rows - 1) * 1.1, 0); camera.position.set(0, controls.target.y + .5, d); }
