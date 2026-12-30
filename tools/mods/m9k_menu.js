@@ -14,7 +14,7 @@
   delete H["coi-nguon"]; delete H["phong-tuc"]; delete H["khuyen-hoc"];
   hub("danh-xung", "hub.xung_ho", [["danh-xung", "nav.hoi"], ["coi-nguon", "nav.coi_nguon"]]);
   U.navMap["tim-ho-hang"] = "danh-xung";
-  hub("phong-tuc", "hub.tin_nguong", [["phong-tuc", "nav.phong_tuc"], ["van-khan", "nav.van_khan"], ["dao-mau", "nav.dao_mau"], ["phong-thuy", "nav.phong_thuy"], ["gieo-que", "nav.gieo_que"]]);
+  hub("phong-tuc", "hub.tin_nguong", [["phong-tuc", "nav.phong_tuc"], ["van-khan", "nav.van_khan"], ["dao-mau", "nav.dao_mau"], ["phong-thuy", "nav.phong_thuy"]]);
   hub("ban-do", "hub.mo_phan", [["ban-do", "nav.ban_do"], ["di-tich", "nav.di_tich"], ["bia-mo", "nav.bia_mo"]]);
   hub("noi-guong", "hub.vinh_danh", [["noi-guong", "nav.guong"], ["khuyen-hoc", "nav.khuyen_hoc", "u"], ["danh-nhan", "nav.danh_nhan", "w"]]);
   U.navMap["ngay-tet"] = "ngay-le"; U.navMap["ngay-le"] = "ngay-le"; delete U.HUB_OF["ngay-le"];
@@ -31,11 +31,11 @@
   function list(a) { return a.map(function (x) { return take(x[0], x[1], x[2]); }).filter(Boolean); }
   var home = list([["trang-chu"]]);
   var gp = list([["danh-sach"], ["so-do"], ["danh-xung", "hub.xung_ho"], ["sach"]]);
-  var sk = list([["lich"], ["ngay-le", "nav.ngay_le"], ["thiep"]]);
+  var sk = list([["lich"], ["ngay-le", "nav.ngay_le"], ["gieo-que", "nav.gieo_que"], ["thiep"]]);
   var tl = list([["phong-anh"], ["ban-do", "hub.mo_phan"], ["noi-guong", "hub.vinh_danh"], ["gia-huan"], ["bai-viet"]]);
   var vh = list([["anh-hung"], ["tho-ca"], ["phong-tuc"]]);
   var tk = list([["tai-khoan"], ["de-xuat"], ["gioi-thieu"], ["ung-ho"], ["du-lieu"], ["kiem-tra"], ["quan-tri"]]);
-  ["coi-nguon", "tim-ho-hang", "di-tich", "bia-mo", "khuyen-hoc", "danh-nhan", "gieo-que", "van-khan", "lang-ho"].forEach(function (k) { delete have[k]; }); // đã nằm trong cụm
+  ["coi-nguon", "tim-ho-hang", "di-tich", "bia-mo", "khuyen-hoc", "danh-nhan", "van-khan", "lang-ho"].forEach(function (k) { delete have[k]; }); // đã nằm trong cụm
   Object.keys(have).forEach(function (k) { tk.push(have[k]); }); // không làm mất mục nào
   G.length = 0;
   G.push(["trang-chu", "nav.trang_chu", home], ["gia-pha", "nav.g_gia_pha", gp], ["lich", "nav.g_su_kien", sk],

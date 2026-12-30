@@ -1,5 +1,5 @@
 /*MOD:troi*/
-// Thời tiết + không khí TP.HCM trên trang Lịch; lối vào nhà thờ họ và bàn thờ (trang riêng cho nhẹ)
+// Thời tiết + không khí TP.HCM trên trang Lịch; trang lối vào nhà thờ họ và bàn thờ (trang riêng cho nhẹ)
 (function (root) {
   "use strict";
   var GP = root.GP, U = GP && GP.ui; if (!U || !U.pages || !root.document) return;
@@ -42,15 +42,5 @@
   };
   var g = U.GROUPS.filter(function (x) { return x[0] === "gia-pha"; })[0];
   if (g && !g[2].some(function (x) { return x[0] === "nha-tho"; })) g[2].push(["nha-tho", "nav.nha_tho"]);
-  var home = P["trang-chu"];
-  P["trang-chu"] = function () {
-    var o = home.apply(this, arguments); if (!o || typeof o.html !== "string") return o;
-    var tpl = document.createElement("template"); tpl.innerHTML = o.html;
-    var box = document.createElement("div"); box.innerHTML = doors();
-    var first = tpl.content.firstElementChild; // ngay dưới phần đầu trang
-    if (first && first.nextSibling) first.parentNode.insertBefore(box.firstChild, first.nextSibling); else tpl.content.appendChild(box.firstChild);
-    var out = document.createElement("div"); out.appendChild(tpl.content);
-    var r = {}; for (var k in o) r[k] = o[k]; r.html = out.innerHTML; return r;
-  };
 })(typeof window !== "undefined" ? window : globalThis);
 /*END:troi*/
