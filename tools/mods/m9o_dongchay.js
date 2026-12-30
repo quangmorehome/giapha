@@ -228,7 +228,7 @@
       p.kids.forEach(function (c, k) { var m = N[c].m, s = m >= 0 ? want.get("s:" + a + ":" + m) : null, me = want.get("p:" + a); branch(s ? (s.x + me.x) / 2 : me.x, want.get("p:" + c), 0, s ? SC[m % 4] : TINT[(p.d + 1) % 4], k * .23); });
       if (p.up >= 0) { var s = p.m >= 0 ? want.get("s:" + p.up + ":" + p.m) : null, q = want.get("p:" + p.up); branch(s ? (s.x + q.x) / 2 : q.x, want.get("p:" + a), -3.3, s ? SC[p.m % 4] : TINT[N[p.up].d % 4], .5); }
       sel = [a]; keep.sel = p.id; detail(a); nm.textContent = p.name;
-      info.textContent = count ? count + L(" con ở hàng trên. Chạm thẻ để đi tiếp.", " children above. Tap a card.", " 个子女。点击卡片。") : L("Chạm thẻ cha mẹ để quay lên.", "Tap a parent card.", "点击父母卡片。");
+      info.textContent = L("Chạm lại thẻ người đang xem để mở trang cá nhân, chạm thẻ khác để đi tiếp.", "Tap the current person again for the profile, others to move on.", "再点当前人物看档案，点其他卡片继续。");
       frame();
     }
     function setGlass(on, a) {
@@ -285,7 +285,7 @@
     renderer.domElement.addEventListener("pointerup", function (e) {
       if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 14) return;
       var r = box.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-      if (glass) { var ray = new T.Raycaster(); ray.setFromCamera(new T.Vector2(x / r.width * 2 - 1, 1 - y / r.height * 2), camera); var faces = []; cards.forEach(function (c) { if (!c.out) faces.push(c.o.userData.face); }); var h = ray.intersectObjects(faces)[0]; if (!h) return; var k = h.object.userData.key.split(":"); if (k[0] === "p") showCards(+k[1]); else { var s = N[+k[1]].sps[+k[2]]; if (s.id) openSheet(s.id); } return; }
+      if (glass) { var ray = new T.Raycaster(); ray.setFromCamera(new T.Vector2(x / r.width * 2 - 1, 1 - y / r.height * 2), camera); var faces = []; cards.forEach(function (c) { if (!c.out) faces.push(c.o.userData.face); }); var h = ray.intersectObjects(faces)[0]; if (!h) return; var k = h.object.userData.key.split(":"); if (k[0] === "p") { if (+k[1] === sel[0]) openSheet(N[+k[1]].id); else showCards(+k[1]); } else { var s = N[+k[1]].sps[+k[2]]; if (s.id) openSheet(s.id); else info.textContent = s.name + L(": mới chỉ ghi tên, chưa có trang cá nhân.", ": only a name is recorded, no profile yet.", "：仅记录姓名，尚无档案。"); } return; }
       var best = -1, bd = 34, list = ancOn ? Q : N; list.forEach(function (n, i) { if (!ancOn && n.ey > shown) return; var s = screen(n.pos), d = Math.hypot(s[0] - x, s[1] - y); if (d < bd) { bd = d; best = i; } });
       if (best < 0 && !ancOn) names.forEach(function (n) { var q = n.e.getBoundingClientRect(); if (n.e.style.visibility !== "hidden" && e.clientX >= q.left && e.clientX <= q.right && e.clientY >= q.top && e.clientY <= q.bottom) best = n.i; });
       if (best < 0) return; if (ancOn) setAnc(Q[best].id); else choose(best);

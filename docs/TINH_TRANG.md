@@ -330,3 +330,6 @@
 
 ## v1.341
 - Tổ tiên 3D xếp toả tròn: mỗi đời một vòng, xoay được trong không gian.
+
+## v1.342
+- Thẻ 3D: chạm lại thẻ người đang xem thì mở trang cá nhân; vợ/chồng chỉ ghi tên thì báo chưa có trang.
