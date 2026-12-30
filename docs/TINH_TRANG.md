@@ -314,3 +314,6 @@
 - Mã: `tools/mods/m9o_dongchay.js` + `.css`; thư viện three.js 0.160 đóng gói sẵn ở `assets/three-gp.js` (nhớ tải lên cùng `index.html`).
 - Chỉ đọc dữ liệu qua `U.view()` (đúng quyền xem), không ghi gì vào dữ liệu gia phả.
 - Đã thử với dữ liệu mẫu trong Chromium (400px, 1280px). Chưa thử trên điện thoại thật và dữ liệu thật.
+
+## v1.337
+- Dòng chảy 3D có tab Nội tộc / Ngoại tộc và ô chọn gia đình, theo cùng quy tắc (và quyền xem) của sơ đồ phẳng. Đã thử với dữ liệu mẫu; số người khớp sơ đồ phẳng.

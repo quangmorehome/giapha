@@ -4,12 +4,16 @@
   var GP = G.GP, U = GP && GP.ui; if (!U || !U.pages || !G.document) return;
   var P = U.pages, esc = U.esc, flat = P["so-do"]; if (!flat) return;
   function L(v, e, z) { return U.lang === "en" ? e : U.lang === "zh" ? z : v; }
-  var mode = "3d", keep = { root: "", sel: "" }, lib = null;
+  var mode = "3d", keep = { root: "", sel: "", scope: "" }, lib = null;
   try { mode = localStorage.getItem("gp.sodo") || "3d"; } catch (e) {}
   function setMode(m) { mode = m; try { localStorage.setItem("gp.sodo", m); } catch (e) {} U.rerender(); }
+  U.acts["dc-scope"] = function (el) { keep.scope = el.getAttribute("data-k"); keep.root = keep.sel = ""; U.rerender(); };
+  // người nhà thuộc ngoại tộc mở ngay tab Ngoại tộc (giống sơ đồ phẳng)
+  function scopeNow() { if (!keep.scope) { var v = GP.store.S.viewer, me = v && v.role === "member" && v.person_id && U.view().by[v.person_id]; if (me) keep.scope = U.dgSNoi && !U.dgSNoi(me) ? "ngoai" : "noi"; } return keep.scope || "noi"; }
+  function scopeBar() { var cur = scopeNow(); return '<div class="dc-switch"><div class="seg" role="group">' + [["noi", "l.noi_toc"], ["ngoai", "l.ngoai_toc"]].map(function (x) { return '<button type="button" class="segb' + (cur === x[0] ? " on" : "") + '" aria-pressed="' + (cur === x[0]) + '" data-act="dc-scope" data-k="' + x[0] + '">' + esc(U.t(x[1])) + "</button>"; }).join("") + "</div></div>"; }
   U.acts["dc-mode"] = function (el) { setMode(el.getAttribute("data-m")); };
   var oldFocus = U.acts["dg-focus"];
-  U.acts["dg-focus"] = function (el) { keep.sel = el.getAttribute("data-id"); keep.root = ""; if (oldFocus) oldFocus(el); };
+  U.acts["dg-focus"] = function (el) { keep.sel = el.getAttribute("data-id"); keep.root = ""; var fp = U.view().by[keep.sel]; if (fp && U.dgSNoi) keep.scope = U.dgSNoi(fp) ? "noi" : "ngoai"; if (oldFocus) oldFocus(el); };
   function load() {
     if (G.GP3) return Promise.resolve();
     return lib || (lib = new Promise(function (ok, no) { var s = document.createElement("script"); s.src = "assets/three-gp.js"; s.onload = ok; s.onerror = function () { lib = null; s.remove(); no(); }; document.head.appendChild(s); }));
@@ -18,7 +22,7 @@
 
   P["so-do"] = function (a) {
     if (mode === "flat") { var o = flat(a); if (o && typeof o.html === "string") { var h = o.html, i = h.indexOf('<div class="brand-bgwrap">'); o = Object.assign({}, o, { html: i >= 0 ? h.slice(i) .replace('<div class="brand-bgwrap">', '<div class="brand-bgwrap">' + sw()) : sw() + h }); } return o; }
-    return { title: U.t("so_do.tieu_de"), html: "<h1>" + esc(U.t("so_do.tieu_de")) + "</h1>" + sw() + '<div class="dc" id="dc"><p class="dc-info" style="padding:20px">' + L("Đang dựng cảnh 3D…", "Building 3D…", "正在生成…") + "</p></div>", after: function () {
+    return { title: U.t("so_do.tieu_de"), html: "<h1>" + esc(U.t("so_do.tieu_de")) + "</h1>" + sw() + scopeBar() + '<div class="dc" id="dc"><p class="dc-info" style="padding:20px">' + L("Đang dựng cảnh 3D…", "Building 3D…", "正在生成…") + "</p></div>", after: function () {
       var box = document.getElementById("dc"); if (!box) return;
       var fail = function (e) { if (e && G.console) console.warn(e); if (!box.isConnected) return; box.innerHTML = '<p class="dc-info" style="padding:20px">' + L("Máy này chưa dựng được 3D. Hãy chọn “Sơ đồ phẳng”.", "3D is unavailable here. Choose “Flat chart”.", "无法显示三维，请选择平面图。") + "</p>"; };
       load().then(function () { if (box.isConnected) scene(box); }).catch(fail);
@@ -30,11 +34,15 @@
   function model() {
     var V = U.view(), noi = function (p) { return U.dgSNoi ? U.dgSNoi(p) : true; };
     var up = function (p) { return (p.cha_id && V.by[p.cha_id]) || (p.me_id && V.by[p.me_id]); };
-    var roots = V.list.filter(function (p) { return p.level !== "hidden" && !up(p) && noi(p) && U.famKids(p.id).length; });
+    var ng = scopeNow() === "ngoai";
+    var roots = ng ? (U.dgNgoaiRoots ? U.dgNgoaiRoots() : []) : V.list.filter(function (p) { return p.level !== "hidden" && !up(p) && noi(p) && U.famKids(p.id).length; });
+    // nhánh chỉ toàn hồ sơ bị ẩn thì không vẽ, như sơ đồ phẳng (không lộ khung cây cho người không được xem)
+    var role = GP.store.S.viewer && GP.store.S.viewer.role, all = role === "admin" || role === "editor";
+    var shows = function (p, seen) { if (p.level !== "hidden") return true; if (seen[p.id]) return false; seen[p.id] = 1; return U.famKids(p.id).some(function (k) { return shows(k, seen); }); };
     var size = function (id, seen) { if (seen[id]) return 0; seen[id] = 1; return 1 + U.famKids(id).reduce(function (s, c) { return s + size(c.id, seen); }, 0); };
     roots = roots.map(function (p) { return { p: p, n: size(p.id, {}) }; }).sort(function (a, b) { return b.n - a.n; });
     var seenRoot = {}; roots = roots.filter(function (r) { if (seenRoot[r.p.id]) return false; U.spousesOf(r.p.id).forEach(function (s) { seenRoot[s.spouse_person_id] = 1; }); return true; });
-    if (keep.sel && V.by[keep.sel] && !keep.root) { var c = V.by[keep.sel], g = 0; while (up(c) && g++ < 60) c = up(c); keep.root = c.id; }
+    if (keep.sel && V.by[keep.sel] && !keep.root) { var isRoot = {}, c = V.by[keep.sel], g = 0; roots.forEach(function (r) { isRoot[r.p.id] = 1; }); while (c && !isRoot[c.id] && g++ < 60) c = up(c); if (c) keep.root = c.id; }
     var rid = roots.some(function (r) { return r.p.id === keep.root; }) ? keep.root : roots.length ? roots[0].p.id : "";
     var N = [], ix = {};
     (function add(id, parent, depth) {
@@ -44,7 +52,7 @@
       n.sps = U.spousesOf(id).map(function (s) { var q = s.spouse_person_id && V.by[s.spouse_person_id]; return { id: q ? q.id : "", name: s.spouse_person_id ? U.nameOf(s.spouse_person_id) : (s.ten || U.t("p.chua_ro")), yr: (q && q.sinh && q.sinh.nam) || 0 }; });
       N.push(n);
       if (parent >= 0) { var o = N[parent], other = p.cha_id === o.id ? p.me_id : p.cha_id; o.kids.push(i); o.sps.forEach(function (s, j) { if ((s.id && s.id === other) || (!p.me_id && !o.nu && p.me_ten && s.name === p.me_ten)) n.m = j; }); }
-      U.famKids(id).slice().sort(function (a, b) { return (a.thu_tu_con == null ? 999 : a.thu_tu_con) - (b.thu_tu_con == null ? 999 : b.thu_tu_con) || ((a.sinh && a.sinh.nam) || 0) - ((b.sinh && b.sinh.nam) || 0); }).forEach(function (k) { add(k.id, i, depth + 1); });
+      U.famKids(id).filter(function (k) { return all || shows(k, {}); }).sort(function (a, b) { return (a.thu_tu_con == null ? 999 : a.thu_tu_con) - (b.thu_tu_con == null ? 999 : b.thu_tu_con) || ((a.sinh && a.sinh.nam) || 0) - ((b.sinh && b.sinh.nam) || 0); }).forEach(function (k) { add(k.id, i, depth + 1); });
     })(rid, -1, 0);
     // năm ước lượng chỉ để chạy thanh thời gian, không hiển thị như năm sinh
     var known = N.filter(function (n) { return n.yr; }).map(function (n) { return n.yr - n.d * 28; }).sort(), base = known.length ? known[known.length >> 1] : new Date().getFullYear() - 28 * (N.length ? N[N.length - 1].d : 4);
@@ -61,7 +69,7 @@
 
   function scene(box) {
     var T = G.GP3, M = model(), N = M.N;
-    if (!N.length) { box.innerHTML = '<p class="dc-info" style="padding:20px">' + esc(U.t("l.khong_thay")) + "</p>"; return; }
+    if (!N.length) { box.innerHTML = '<p class="dc-info" style="padding:20px">' + esc(U.t(scopeNow() === "ngoai" ? "dg.ngoai_trong" : "l.khong_thay")) + "</p>"; return; }
     var still = G.matchMedia && G.matchMedia("(prefers-reduced-motion: reduce)").matches, small = Math.min(G.innerWidth, G.innerHeight) < 600;
     var renderer = new T.WebGLRenderer({ antialias: true });
     renderer.setPixelRatio(Math.min(G.devicePixelRatio || 1, small ? 1.5 : 2));
@@ -70,7 +78,7 @@
     box.textContent = ""; box.appendChild(renderer.domElement);
     var tagBox = E("div", "dc-tags"), top = E("div", "dc-top"), panel = E("div", "dc-panel"), nm = E("h3"), info = E("p", "dc-info"), more = E("div", "dc-more"), row = E("div", "dc-row"), time = E("div", "dc-time");
     panel.append(nm, info, more, row, time); box.append(tagBox, top, panel);
-    if (M.roots.length > 1) { var sel0 = E("select"); sel0.setAttribute("aria-label", L("Chọn gốc", "Root", "始祖")); M.roots.forEach(function (r) { var o = E("option", "", U.fullName(r.p) + " (" + r.n + ")"); o.value = r.p.id; o.selected = r.p.id === M.rid; sel0.appendChild(o); }); sel0.onchange = function () { keep.root = sel0.value; keep.sel = ""; U.rerender(); }; top.appendChild(sel0); }
+    if (M.roots.length > 1) { var sel0 = E("select"); sel0.setAttribute("aria-label", L("Chọn gia đình", "Family", "选择家庭")); M.roots.forEach(function (r) { var o = E("option", "", U.fullName(r.p) + " (" + r.n + ")"); o.value = r.p.id; o.selected = r.p.id === M.rid; sel0.appendChild(o); }); sel0.onchange = function () { keep.root = sel0.value; keep.sel = ""; U.rerender(); }; top.appendChild(sel0); }
     var full = btn("⛶", function () { box.classList.toggle("full"); full.textContent = box.classList.contains("full") ? "✕" : "⛶"; resize(); }, top); full.setAttribute("aria-label", L("Toàn màn hình", "Full screen", "全屏"));
 
     var seed = 21, rnd = function (a, b) { seed = (seed * 16807) % 2147483647; return a + (b - a) * seed / 2147483647; };
