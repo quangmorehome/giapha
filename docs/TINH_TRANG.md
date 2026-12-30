@@ -327,3 +327,6 @@
 
 ## v1.340
 - Tổ tiên 3D: xoay/kéo/phóng giống Toàn cảnh.
+
+## v1.341
+- Tổ tiên 3D xếp toả tròn: mỗi đời một vòng, xoay được trong không gian.
