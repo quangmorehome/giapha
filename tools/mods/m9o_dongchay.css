@@ -1,0 +1,27 @@
+/*MODCSS:dongchay*/
+.dc{position:relative;height:min(80vh,780px);min-height:520px;border-radius:18px;overflow:hidden;background:#030304;color:#f6ecd8;border:1px solid rgba(201,162,74,.6);isolation:isolate;-webkit-user-select:none;user-select:none}
+.dc.kinh{background:#dfe7f6}
+.dc.full{position:fixed;inset:0;height:100%;border-radius:0;z-index:60}
+.dc canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+.dc.full canvas{touch-action:none}
+.dc-tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.dc-tag{position:absolute;left:0;top:0;white-space:nowrap;font-size:12px;font-weight:600;padding:3px 9px;border-radius:20px;background:rgba(10,8,5,.82);color:#f6ecd8;border:1px solid rgba(240,200,120,.45)}
+.dc-tag.b{border-color:#6fd8ff;color:#cfefff}
+.dc-top{position:absolute;left:8px;right:8px;top:8px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.dc button,.dc select{min-height:38px;border:1px solid rgba(240,200,120,.4);background:rgba(20,14,10,.72);color:#f6ecd8;font:600 13px inherit;padding:6px 12px;border-radius:30px;cursor:pointer}
+.dc select{margin-right:auto;max-width:52%}
+.dc button[aria-pressed=true]{background:#f0d59a;color:#1c1408}
+.dc-panel{position:absolute;left:8px;right:8px;bottom:8px;max-width:400px;padding:10px 12px;border-radius:18px;background:rgba(22,18,12,.82);border:1px solid rgba(240,200,120,.2);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.dc-panel h3{margin:0;font-size:16px;color:#f6ecd8}
+.dc-info{font-size:13px;line-height:1.5;margin:2px 0 8px;opacity:.85}
+.dc-more{max-height:22vh;overflow:auto;margin-bottom:8px;font-size:13px}
+.dc-more dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:8px 0}
+.dc-more dt{opacity:.6}.dc-more dd{margin:0}
+.dc-more button{margin:0 6px 6px 0;font-size:12px}
+.dc-row{display:flex;gap:6px;overflow-x:auto}
+.dc-row button{flex:1 0 auto}
+.dc-time{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px}
+.dc-time input{flex:1;min-width:0;accent-color:#f0d59a}
+.dc [hidden]{display:none!important}
+.dc-switch{display:flex;gap:6px;margin:0 0 10px}
+/*ENDCSS:dongchay*/

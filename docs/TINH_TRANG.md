@@ -308,3 +308,9 @@
 - Chưa làm theo quyết định của chủ dự án: MFA cho admin, đưa giới hạn biên tập theo chi xuống RLS. Việc thủ công: bật chặn mật khẩu bị lộ trong Auth của Supabase.
 - Chưa thử trên điện thoại thật: hiệu năng Cây 3D (cá koi, sen, sao băng) và các trang mới.
 - Tệp `tasks.md` trong dự án trên claude.ai là kế hoạch Next.js cũ, không còn phản ánh hiện trạng.
+
+## v1.336 — Sơ đồ "Dòng chảy 3D"
+- Trang `#so-do` mặc định là cảnh 3D (dòng chảy, thẻ gia đình, tổ tiên, sắp giỗ, so hai người); nút "Sơ đồ phẳng" giữ sơ đồ cũ (lựa chọn nhớ trên máy).
+- Mã: `tools/mods/m9o_dongchay.js` + `.css`; thư viện three.js 0.160 đóng gói sẵn ở `assets/three-gp.js` (nhớ tải lên cùng `index.html`).
+- Chỉ đọc dữ liệu qua `U.view()` (đúng quyền xem), không ghi gì vào dữ liệu gia phả.
+- Đã thử với dữ liệu mẫu trong Chromium (400px, 1280px). Chưa thử trên điện thoại thật và dữ liệu thật.
