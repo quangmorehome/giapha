@@ -324,3 +324,6 @@
 ## v1.339
 - Xưng hô chuyển vào cụm Sơ đồ & Thống kê (mods/m9p_gopxungho.js). Bỏ trang "Cội nguồn của tôi" và ô ở trang chủ; đường dẫn cũ #coi-nguon mở Sơ đồ.
 - Dòng chảy 3D hiện sẵn tên (nút Ẩn tên / Hiện tên); tên đè nhau thì ẩn, phóng to để hiện thêm; chạm vào tên cũng được.
+
+## v1.340
+- Tổ tiên 3D: xoay/kéo/phóng giống Toàn cảnh.

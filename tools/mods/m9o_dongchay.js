@@ -186,10 +186,10 @@
       uni.dim.value = 1; uni.grow.value = still ? 99 : 0;
       Q.forEach(function (n) { tag(n.pos, (n.step ? n.step + ": " : "") + U.nameOf(n.id), n.step === "Mẹ"); tags[tags.length - 1][1].classList.add("w"); });
       var deep = Q[Q.length - 1].g; gens.max = Math.max(1, deep); gens.value = Math.min(2, deep); gens.min = Math.min(1, deep); gout.textContent = L("Đời trên: ", "Up: ", "上溯 ") + gens.value; gbar.hidden = deep < 2; showGen(+gens.value);
-      nm.textContent = L("Tổ tiên của ", "Ancestors of ", "祖先：") + U.nameOf(id); info.textContent = (Q.length - 1) + " " + L("tổ tiên đã ghi. Vuốt để di chuyển, chụm hai ngón để phóng, chạm đốm sáng để đi tiếp.", "recorded ancestors. Drag to move, pinch to zoom.", "位祖先。拖动移动，双指缩放。");
-      more.textContent = ""; btn(L("Hồ sơ", "Profile", "档案"), function () { openSheet(id); }, more); controls.autoRotate = false; controls.enableRotate = false; controls.mouseButtons.LEFT = T.MOUSE.PAN; controls.touches.ONE = T.TOUCH.PAN; if (box.clientWidth < 700) setFull(true); frame();
+      nm.textContent = L("Tổ tiên của ", "Ancestors of ", "祖先：") + U.nameOf(id); info.textContent = (Q.length - 1) + " " + L("tổ tiên đã ghi. Một ngón để xoay, hai ngón để kéo và phóng, chạm đốm sáng để đi tiếp.", "recorded ancestors. One finger rotates, two fingers move and zoom.", "位祖先。单指旋转，双指移动缩放。");
+      more.textContent = ""; btn(L("Hồ sơ", "Profile", "档案"), function () { openSheet(id); }, more); controls.autoRotate = false; if (box.clientWidth < 700) setFull(true); frame();
     }
-    function endAnc() { if (!ancOn) return; ancOn = false; gbar.hidden = true; controls.enableRotate = true; controls.mouseButtons.LEFT = T.MOUSE.ROTATE; controls.touches.ONE = T.TOUCH.ROTATE; clearLit(); anc.visible = false; tree.visible = true; bAnc.setAttribute("aria-pressed", false); time.hidden = false; uni.grow.value = 99; frame(); }
+    function endAnc() { if (!ancOn) return; ancOn = false; gbar.hidden = true; clearLit(); anc.visible = false; tree.visible = true; bAnc.setAttribute("aria-pressed", false); time.hidden = false; uni.grow.value = 99; frame(); }
 
     // ----- thẻ 3D theo từng gia đình -----
     var cards = new Map(), links = [], span = 4, SC = ["#e0527a", "#9d4edd", "#d9822b", "#2a9d8f"], TINT = ["#4f6bff", "#8a5cf6", "#0fa3a3", "#e0793a"];
