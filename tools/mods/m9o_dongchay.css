@@ -26,4 +26,5 @@
 .dc-time input{flex:1;min-width:0;accent-color:#f0d59a}
 .dc [hidden]{display:none!important}
 .dc-switch{display:flex;gap:6px;margin:0 0 10px}
+.dc-tag.nm{max-width:80px;font-size:10.5px;font-weight:600;padding:2px 5px;background:rgba(10,8,5,.66)}
 /*ENDCSS:dongchay*/

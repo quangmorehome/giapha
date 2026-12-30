@@ -320,3 +320,7 @@
 
 ## v1.338
 - Tổ tiên 3D: cây phẳng, mặc định 2 đời, thanh kéo số đời, kéo để di chuyển và chụm để phóng; điện thoại tự mở toàn màn hình. Sửa lỗi cảnh đứng hình sau khi mở toàn màn hình.
+
+## v1.339
+- Xưng hô chuyển vào cụm Sơ đồ & Thống kê (mods/m9p_gopxungho.js). Bỏ trang "Cội nguồn của tôi" và ô ở trang chủ; đường dẫn cũ #coi-nguon mở Sơ đồ.
+- Dòng chảy 3D hiện sẵn tên (nút Ẩn tên / Hiện tên); tên đè nhau thì ẩn, phóng to để hiện thêm; chạm vào tên cũng được.
