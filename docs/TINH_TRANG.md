@@ -333,3 +333,6 @@
 
 ## v1.342
 - Thẻ 3D: chạm lại thẻ người đang xem thì mở trang cá nhân; vợ/chồng chỉ ghi tên thì báo chưa có trang.
+
+## v1.343
+- Tổ tiên 3D: bỏ vòng tròn, xếp khối cầu như Toàn cảnh; thêm nút Nội tộc/Ngoại tộc và ô chọn người.

@@ -27,4 +27,5 @@
 .dc [hidden]{display:none!important}
 .dc-switch{display:flex;gap:6px;margin:0 0 10px}
 .dc-tag.nm{max-width:80px;font-size:10.5px;font-weight:600;padding:2px 5px;background:rgba(10,8,5,.66)}
+.dc select.dc-pick{max-width:100%;width:100%;margin:0 0 6px}
 /*ENDCSS:dongchay*/
