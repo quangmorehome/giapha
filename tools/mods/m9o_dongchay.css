@@ -37,4 +37,11 @@
 .dc.sang .dc-panel{background:rgba(255,255,255,.9);border-color:#c3ddf5;box-shadow:0 -6px 24px -14px rgba(13,70,130,.4)}
 .dc.sang .dc-panel h3{color:#0a2c52}
 .dc.sang .dc-time input{accent-color:#0a60bd}
+.dc.ben .dc-panel{left:auto;right:10px;top:58px;bottom:auto;width:340px;max-height:calc(100% - 68px);overflow:auto}
+.dc.ben.full .dc-panel{top:calc(58px + env(safe-area-inset-top));bottom:auto}
+.dc.ben .dc-row{flex-wrap:wrap;overflow:visible}
+.dc.ben .dc-more{max-height:36vh}
+.dc .dc-panel .dc-fold{float:right;min-height:30px;padding:2px 12px;margin:0 0 4px 8px}
+.dc-panel.gon{padding-bottom:8px}
+.dc-panel.gon .dc-info,.dc-panel.gon .dc-more,.dc-panel.gon .dc-row,.dc-panel.gon .dc-time,.dc-panel.gon .dc-switch{display:none!important}
 /*ENDCSS:dongchay*/
