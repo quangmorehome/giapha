@@ -63,7 +63,8 @@
     var out = [], L2 = GP.lunar; if (!GP.io || !GP.io.upcoming) return out;
     var t = new Date(), end = new Date(t.getTime() + 30 * 864e5), arr = function (d) { return [d.getDate(), d.getMonth() + 1, d.getFullYear()]; };
     var ev = GP.io.upcoming(U.view().list, arr(t), arr(end)), seen = {}, today = L2.jdFromDate.apply(null, arr(t));
-    ev.forEach(function (e) { if (e.loai !== "gio" || M.ix[e.id] === undefined || seen[e.id]) return; seen[e.id] = 1; out.push({ i: M.ix[e.id], in: L2.jdFromDate.apply(null, e.ngay) - today, date: e.ngay, lunar: e.lunar }); });
+    var sp = {}; M.N.forEach(function (n, i) { n.sps.forEach(function (x) { if (x.id && sp[x.id] === undefined) sp[x.id] = { i: i, who: x.name }; }); });
+    ev.forEach(function (e) { if (e.loai !== "gio" || seen[e.id]) return; var i = M.ix[e.id], who = ""; if (i === undefined) { if (!sp[e.id]) return; i = sp[e.id].i; who = sp[e.id].who; } seen[e.id] = 1; out.push({ i: i, who: who, in: L2.jdFromDate.apply(null, e.ngay) - today, date: e.ngay, lunar: e.lunar }); });
     return out.sort(function (a, b) { return a.in - b.in; });
   }
 
@@ -108,7 +109,10 @@
     var PALS = [
       { n: ["Cực quang", "Aurora", "极光"], d: ["#ff3df2", "#8b5cff", "#1fd8ff", "#38ffb0"], l: ["#c4129e", "#5b2fe0", "#0670d6", "#008f6e"] },
       { n: ["Hoàng hôn", "Sunset", "晚霞"], d: ["#ffd23f", "#ff7a3d", "#ff3d81", "#a45cff"], l: ["#c98200", "#e0501a", "#d0146a", "#6a2bc9"] },
-      { n: ["Vàng cổ", "Classic", "古金"] } ];
+      { n: ["Vàng cổ", "Classic", "古金"] },
+      { n: ["Sen hồng", "Lotus", "荷花"], d: ["#3dffa8", "#d8ff9a", "#ffb3d9", "#ff4fa0"], l: ["#0b8a58", "#5f8a12", "#c2458c", "#c0105f"] },
+      { n: ["Ngọc bích", "Jade", "碧玉"], d: ["#c8ff4d", "#3dff9e", "#00e5c7", "#2aa8ff"], l: ["#5e8a00", "#008a4b", "#007d78", "#0a63b0"] },
+      { n: ["Lửa thiêng", "Sacred fire", "圣火"], d: ["#ff2d2d", "#ff6a00", "#ffae00", "#ffe96b"], l: ["#a80f0f", "#c84a00", "#b87400", "#8f7400"] } ];
     var pal = 0; try { pal = +localStorage.getItem("gp.dc.pal") || 0; } catch (e) {} if (!PALS[pal]) pal = 0;
     function ramp(h) { var a = day ? PALS[pal].l : PALS[pal].d, x = Math.max(0, Math.min(1, h)) * 3, i = Math.min(2, Math.floor(x)); return new T.Color(a[i]).lerp(new T.Color(a[i + 1]), x - i); }
     function ink(m, c) { m.userData.c = c; if (PALS[pal].d && m.isSpriteMaterial && (c === "#fff" || c === "#ffffff")) m.color.copy(ramp(m.userData.h)); else m.color.set(day ? DAY[c] || c : c); if (m.isSpriteMaterial) m.blending = day ? T.NormalBlending : T.AdditiveBlending; return m; }
@@ -166,11 +170,12 @@
       if (n.up >= 0) { rel(N[n.up].nu ? U.t("p.me") : U.t("p.cha"), n.up); N[n.up].kids.forEach(function (k) { if (k !== i) rel(L("Anh chị em", "Sibling", "兄弟姐妹"), k); }); }
       n.kids.forEach(function (k) { rel(U.t("p.con"), k); });
     }
+    function gioName(o) { return (o.who ? o.who + " (" + L("vợ/chồng ", "spouse of ", "配偶：") + N[o.i].name + ")" : N[o.i].name) + " · " + (o.in ? L("còn " + o.in + " ngày", "in " + o.in + " days", o.in + "天后") : L("hôm nay", "today", "今天")); }
     function describe() {
       if (gio) {
         nm.textContent = soon.length ? soon.length + " " + L("ngày giỗ trong 30 ngày tới", "memorial days in 30 days", "个忌日（30天内）") : L("30 ngày tới chưa có giỗ", "No memorial days in 30 days", "30天内无忌日");
-        info.textContent = soon.length ? L("Chạm một tên để xem.", "Tap a name.", "点击姓名查看。") : ""; more.textContent = "";
-        soon.forEach(function (o) { btn(N[o.i].name + " · " + (o.in ? L("còn " + o.in + " ngày", "in " + o.in + " days", o.in + "天后") : L("hôm nay", "today", "今天")), function () { choose(o.i); }, more); });
+        info.textContent = L("Quy tắc: ngày giỗ (âm lịch) rơi vào 30 ngày tính từ hôm nay. Đốm cam nhấp nháy là người có giỗ, đường cam là nhánh từ cụ tổ xuống. Giỗ của vợ, chồng hiện ở người trong dòng.", "Rule: lunar memorial day within 30 days from today. Orange pulses mark who; orange lines trace the lineage. A spouse's memorial shows on the family member.", "规则：30天内的农历忌日。橙色闪点为当事人，橙线为世系；配偶忌日显示在本族成员上。"); more.textContent = "";
+        soon.forEach(function (o) { btn(gioName(o), function () { choose(o.i); }, more); });
         return;
       }
       if (!sel.length) { detail(); nm.textContent = N.length + " " + L("người", "people", "人") + " · " + (maxD + 1) + " " + L("đời", "generations", "代"); info.textContent = L("Chạm một đốm sáng để xem dòng dõi. Bấm ⛶ để vuốt xoay thoải mái.", "Tap a light to trace a lineage. ⛶ for full gestures.", "点击光点查看世系。"); return; }
@@ -183,7 +188,7 @@
       clearLit(); var on = sel.length || gio; uni.dim.value = on ? .3 : 1;
       candles.forEach(function (c) { c.visible = gio; });
       sel.forEach(function (s, k) { var color = k ? "#6fd8ff" : "#ffd27a"; line(s).forEach(function (i, j) { if (N[i].up >= 0) tube(curve(i, 0), color, k ? .04 : .055, tree); var g = glow(N[i].pos, j ? .7 : 1.3, color); lit.push(g); tag(N[i].pos, N[i].name, k); }); });
-      if (gio) soon.slice(0, 3).forEach(function (o) { tag(N[o.i].pos, N[o.i].name); });
+      if (gio) { var drawn = {}; soon.forEach(function (o, k) { line(o.i).forEach(function (i) { if (N[i].up >= 0 && !drawn[i]) { drawn[i] = 1; tube(curve(i, 0), "#ff7a1f", .05, tree); } }); if (k < 8) { tag(N[o.i].pos, gioName(o)); tags[tags.length - 1][1].classList.add("w", "g"); } }); }
       describe();
     }
     function choose(i) {
@@ -313,7 +318,7 @@
       var on = namesOn && !glass && !ancOn && !sel.length && !gio, used = [], w = box.clientWidth, pw = box.classList.contains("ben") ? panel.offsetWidth + 16 : 0, limit = box.clientHeight - (pw ? 8 : panel.offsetHeight + 8);
       names.forEach(function (x) { var n = N[x.i], show = false; if (on && n.ey <= shown && uni.grow.value > n.T) { var q = screen(n.pos), px = q[0], py = q[1]; show = px > 20 && px < w - pw - 20 && py > 36 && py < limit && !used.some(function (u) { return Math.abs(u[0] - px) < 78 && Math.abs(u[1] - py) < 36; }); if (show) { used.push([px, py]); x.e.style.transform = "translate(" + px + "px," + py + "px) translate(-50%,7px)"; } } x.e.style.visibility = show ? "" : "hidden"; });
     }
-    soon = upcomingGio(M); candles = soon.map(function (o) { var c = glow(N[o.i].pos, 1.3, "#ff7a1f"); c.visible = false; return c; });
+    soon = upcomingGio(M); candles = []; soon.forEach(function (o) { [[3.2, "#ff7a1f"], [1.2, "#ffd27a"]].forEach(function (g) { var c = glow(N[o.i].pos, g[0], g[1]); c.userData.s = g[0]; c.material.depthTest = false; c.visible = false; candles.push(c); }); });
     function side() { var w = box.clientWidth, h = box.clientHeight, on = w >= 760 && w > h * .95; box.classList.toggle("ben", on); return on ? panel.offsetWidth + 16 : 0; }
     function offset() { var w = box.clientWidth, h = box.clientHeight; if (!w || !h) return; var pw = side(); controls.zoomToCursor = !ancOn; camera.setViewOffset(w, h, pw / 2, pw ? -20 : w < 700 || ancOn ? (panel.offsetHeight - 50) / 2 : 0, w, h); }
     function frame() {
@@ -367,7 +372,7 @@
       uni.year.value = shown;
       var fade = sel.length || gio ? .3 : 1, ss = T.MathUtils.smoothstep;
       dots.forEach(function (d, i) { var k = ss(shown - N[i].ey, -3, 9), a = ss(uni.grow.value - N[i].T, -.1, .7), flash = i ? 4 * k * (1 - k) + a * (1 - a) * 1.6 : 0; d.visible = k * a > .001; d.material.opacity = fade * k * a; d.scale.setScalar(sizes[i] * (.3 + .7 * k * a + flash * .8)); });
-      candles.forEach(function (c, i) { c.scale.setScalar(1.3 + (still ? 0 : Math.sin(t * 7 + i * 2) * .25)); });
+      candles.forEach(function (c, i) { c.scale.setScalar(c.userData.s * (still ? 1 : 1 + Math.sin(t * 4 + (i >> 1) * 2) * .28)); });
       runners.forEach(function (r) { r[0].getPoint(still ? .5 : (t * .45 + r[2]) % 1, r[1].position); });
       if (glass) { var e = 1 - Math.exp(-dt * 6); cards.forEach(function (c, key) { c.o.position.lerp(c.to, e); c.o.scale.setScalar(c.o.scale.x + ((c.out ? 0 : 1) - c.o.scale.x) * e); if (c.out && c.o.scale.x < .04) { freeCard(c.o); cards.delete(key); } }); var ready = true; cards.forEach(function (c) { if (!c.out && c.o.position.distanceTo(c.to) >= .25) ready = false; }); links.forEach(function (l) { l.m.visible = l.dot.visible = ready; l.path.getPointAt(still ? .5 : (t * .4 + l.o) % 1, l.dot.position); }); }
       controls.update(); if (glass || day) renderer.render(scn, camera); else composer.render();

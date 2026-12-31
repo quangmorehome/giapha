@@ -344,3 +344,4 @@
 - v1.351: làm đẹp theme xanh trời sáng (tools/mods/m9r_troi_dep.css, chỉ data-theme="troi").
 - v1.352: Dòng chảy 3D có nền sáng khi dùng theme xanh trời sáng (mods/m9o_dongchay).
 - v1.355: Dòng chảy 3D thêm 3 bảng màu chuyển sắc, bảng thông tin sang phải trên màn rộng, nút thu gọn, sửa trôi hình khi phóng to ở Tổ tiên.
+- v1.356: Dòng chảy 3D thêm Sen hồng, Ngọc bích, Lửa thiêng; Sắp giỗ sáng rõ, có quy tắc, tính cả giỗ vợ/chồng.
