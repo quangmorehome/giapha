@@ -338,3 +338,4 @@
 - Tổ tiên 3D: bỏ vòng tròn, xếp khối cầu như Toàn cảnh; thêm nút Nội tộc/Ngoại tộc và ô chọn người.
 - v1.346: khôi phục trang "Đức Thủy Tổ" (mục Gia phả), video 5 phút 14 tại assets/video/thuy-to.mp4 (mods/m9o_thuyto.js).
 - v1.347: Tổ tiên 3D làm lại theo artifact (khối đèn lồng 8 đời, đốm mờ cho người chưa rõ, mở sẵn tất cả đời, toàn màn hình trên máy bảng).
+- v1.348: Thẻ 3D giống artifact (nền trời, vòng nền, dòng họ mờ phía sau, đời/số con, con bà nào, vợ cả/vợ hai).

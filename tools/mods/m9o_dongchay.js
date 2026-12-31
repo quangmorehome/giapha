@@ -213,7 +213,9 @@
     // ----- thẻ 3D theo từng gia đình -----
     var cards = new Map(), links = [], span = 4, SC = ["#e0527a", "#9d4edd", "#d9822b", "#2a9d8f"], TINT = ["#4f6bff", "#8a5cf6", "#0fa3a3", "#e0793a"];
     cardsG.add(new T.HemisphereLight("#ffffff", "#9fb0d8", 2.2));
-    var sky = new T.Color("#dfe7f6");
+    var sc = document.createElement("canvas"); sc.width = 16; sc.height = 256; var sg2 = sc.getContext("2d"), gr = sg2.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, "#eef3fb"); gr.addColorStop(1, "#cfd9f1"); sg2.fillStyle = gr; sg2.fillRect(0, 0, 16, 256);
+    var sky = new T.CanvasTexture(sc); sky.colorSpace = T.SRGBColorSpace;
+    [3, 6, 9].forEach(function (r) { var m = new T.Mesh(new T.RingGeometry(r, r + .025, 96), new T.MeshBasicMaterial({ color: "#8fa2d6" })); m.rotation.x = -Math.PI / 2; m.position.y = -4.6; cardsG.add(m); });
     function makeCard(key) {
       var sp = key.indexOf("s:") === 0, part = key.split(":"), i = +part[1], n = N[i], j = +part[2], who = sp ? n.sps[j] : n, col = sp ? SC[j % 4] : TINT[n.d % 4];
       var c = document.createElement("canvas"); c.width = 300; c.height = 420; var g = c.getContext("2d");
@@ -221,7 +223,11 @@
       var words = who.name.trim().split(/\s+/); g.textAlign = "center"; g.fillStyle = col; g.beginPath(); g.arc(150, 82, 46, 0, 7); g.fill(); g.fillStyle = "#fff"; g.font = "700 48px serif"; g.fillText(words[words.length - 1].charAt(0), 150, 99);
       g.fillStyle = "#18213d"; g.font = "700 42px serif"; g.fillText(words.slice(0, -1).join(" "), 150, 190, 268); g.font = "700 54px serif"; g.fillText(words[words.length - 1], 150, 254, 268);
       g.font = "600 34px sans-serif"; g.globalAlpha = .75; if (who.yr) g.fillText(L("sinh ", "b. ", "生 ") + who.yr, 150, 320, 268);
-      var g0 = sp ? "" : U.gen(n.p); g.fillText(sp ? spLabel(n, j) : (g0 ? U.t("p.doi") + " " + g0 : ""), 150, 368, 268);
+      var g0 = sp ? "" : U.gen(n.p), vi = L("vi", "en", "zh") === "vi";
+      var line2 = sp ? (vi && n.sps.length > 1 && j < 4 ? (n.nu ? "chồng " : "vợ ") + ["cả", "hai", "ba", "tư"][j] : spLabel(n, j).toLowerCase()) : (g0 ? L("đời", "gen.", "第") + " " + g0 : "") + (n.kids.length ? (g0 ? " · " : "") + n.kids.length + L(" con", " children", "子女") : "");
+      g.fillText(line2, 150, 366, 268);
+      var par = !sp && n.up >= 0 && N[n.up].sps.length > 1 && n.m >= 0 ? N[n.up] : null;
+      if (par) { g.globalAlpha = 1; g.fillStyle = SC[n.m % 4]; g.font = "600 29px sans-serif"; g.fillText((par.nu ? L("con ông ", "child of ", "父：") : L("con bà ", "child of ", "母：")) + par.sps[n.m].name.trim().split(/\s+/).pop(), 150, 400, 268); }
       var t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8;
       var o = new T.Group(); o.add(new T.Mesh(new T.BoxGeometry(1.44, 1.98, .1), new T.MeshPhysicalMaterial({ color: "#ffffff", roughness: .1, transparent: true, opacity: .4, clearcoat: 1 })));
       var face = new T.Mesh(new T.PlaneGeometry(1.36, 1.9), new T.MeshBasicMaterial({ map: t, transparent: true })); face.position.z = .07; face.userData.key = key; o.add(face); o.userData.face = face; return o;
@@ -242,18 +248,19 @@
       want.forEach(function (v, key) { var c = cards.get(key); if (!c) { var o = makeCard(key), from = cards.get("p:" + a); o.position.copy(from ? from.o.position : v); o.scale.setScalar(.01); cardsG.add(o); c = { o: o }; cards.set(key, c); } c.to = v; c.out = false; });
       freeLinks();
       var add = function (curves, col, ph) { var path = new T.CurvePath(); curves.forEach(function (c) { path.add(c); }); var m = new T.Mesh(new T.TubeGeometry(path, 64, .028, 6), new T.MeshBasicMaterial({ color: col })), dt = new T.Mesh(new T.SphereGeometry(.08, 12, 10), new T.MeshBasicMaterial({ color: col })); cardsG.add(m, dt); links.push({ m: m, dot: dt, path: path, o: ph }); };
-      var branch = function (x0, to, y0, col, ph) { var from = V3(x0, y0, -.12), bus = V3(x0, y0 + 1.3, -.12), end = V3(to.x, to.y - .99, to.z - .12), mid = (bus.y + end.y) / 2; add([new T.LineCurve3(from, bus), new T.CubicBezierCurve3(bus, V3(x0, mid, -.12), V3(end.x, mid, end.z), end)], col, ph); };
+      var branch = function (x0, to, y0, col, ph, rise) { var from = V3(x0, y0, -.12), bus = V3(x0, y0 + (rise || 1.3), -.12), end = V3(to.x, to.y - .99, to.z - .12), mid = (bus.y + end.y) / 2; add([new T.LineCurve3(from, bus), new T.CubicBezierCurve3(bus, V3(x0, mid, -.12), V3(end.x, mid, end.z), end)], col, ph); };
       p.sps.forEach(function (_, j) { var s = want.get("s:" + a + ":" + j), me = want.get("p:" + a), x = (s.x + me.x) / 2; if (Math.abs(s.x - me.x) < 2) add([new T.LineCurve3(V3(x - .14, 0, -.05), V3(x + .14, 0, -.05))], SC[j % 4], 0); });
-      p.kids.forEach(function (c, k) { var m = N[c].m, s = m >= 0 ? want.get("s:" + a + ":" + m) : null, me = want.get("p:" + a); branch(s ? (s.x + me.x) / 2 : me.x, want.get("p:" + c), 0, s ? SC[m % 4] : TINT[(p.d + 1) % 4], k * .23); });
+      p.kids.forEach(function (c, k) { var m = N[c].m, s = m >= 0 ? want.get("s:" + a + ":" + m) : null, me = want.get("p:" + a); branch(s ? (s.x + me.x) / 2 : me.x, want.get("p:" + c), 0, s ? SC[m % 4] : TINT[(p.d + 1) % 4], k * .23, m > 0 ? 1.55 : 1.3); });
       if (p.up >= 0) { var s = p.m >= 0 ? want.get("s:" + p.up + ":" + p.m) : null, q = want.get("p:" + p.up); branch(s ? (s.x + q.x) / 2 : q.x, want.get("p:" + a), -3.3, s ? SC[p.m % 4] : TINT[N[p.up].d % 4], .5); }
       sel = [a]; keep.sel = p.id; detail(a); nm.textContent = p.name;
-      info.textContent = L("Chạm lại thẻ người đang xem để mở trang cá nhân, chạm thẻ khác để đi tiếp.", "Tap the current person again for the profile, others to move on.", "再点当前人物看档案，点其他卡片继续。");
+      var g1 = U.gen(p.p);
+      info.textContent = (g1 ? U.t("p.doi") + " " + g1 + " · " : "") + (count ? count + L(" con ở hàng trên. ", " children above. ", " 位子女在上排。") : L("Chưa ghi con. ", "No children recorded. ", "未记子女。")) + (p.sps.length > 1 ? L("Màu đường nối cho biết con của ai. ", "Line colour shows whose child. ", "连线颜色表示生母。") : "") + L("Chạm thẻ khác để đi tiếp, chạm lại thẻ đang xem để mở trang cá nhân.", "Tap another card to move, this one again for the profile.", "点其他卡片继续，再点当前卡片看档案。");
       frame();
     }
     function setGlass(on, a) {
-      endAnc(); glass = on; tree.visible = !on; cardsG.visible = on; stars.visible = !on; controls.autoRotate = !on && !still && !namesOn; scn.background = on ? sky : dark; box.classList.toggle("kinh", on);
+      endAnc(); glass = on; tree.visible = true; cardsG.visible = on; uni.dim.value = 1; stars.visible = !on; controls.autoRotate = !on && !still && !namesOn; scn.background = on ? sky : dark; box.classList.toggle("kinh", on);
       bGlass.setAttribute("aria-pressed", on); bGlass.textContent = on ? "← " + L("Dòng chảy", "Flow", "长河") : L("Thẻ 3D", "3D cards", "三维卡片"); time.hidden = on; bCmp.hidden = bGio.hidden = on;
-      if (on) { clearLit(); showCards(a); } else { cards.forEach(function (c) { freeCard(c.o); }); cards.clear(); freeLinks(); light(); frame(); }
+      if (on) { clearLit(); showCards(a); if (G.innerWidth < 1100) setFull(true); } else { cards.forEach(function (c) { freeCard(c.o); }); cards.clear(); freeLinks(); light(); frame(); }
     }
 
     var bCmp = btn(L("So hai người", "Compare", "比较"), function () { endAnc(); compare = !compare; bCmp.setAttribute("aria-pressed", compare); gio = false; bGio.setAttribute("aria-pressed", false); sel = sel.slice(0, 1); light(); }, row);
@@ -299,7 +306,7 @@
         var room = Math.max(.34, (h - panel.offsetHeight - 70) / h);
         d = Math.max((ancH + 3) / (2 * t * room), (ancR * 2 + 2) / (2 * t * camera.aspect)) + 2;
         controls.target.set(0, ancH / 2, 0); camera.position.set(0, ancH / 2 + d * .12, d); offset(); controls.minDistance = 5; controls.maxDistance = Math.max(d * 3, 60); controls.update(); return; }
-      if (glass) { var rows = Math.max(1, Math.ceil(N[sel[0]].kids.length / 7)); d = Math.max((7 + 2.3 * rows) / (2 * t * free), (span + .5) / (2 * t * camera.aspect)); controls.target.set(0, .4 + (rows - 1) * 1.1, 0); camera.position.set(0, controls.target.y + .5, d); }
+      if (glass) { var rows = Math.max(1, Math.ceil(N[sel[0]].kids.length / 7)); d = Math.max((8.7 + 2.3 * rows) / (2 * t * free), (span + .5) / (2 * t * camera.aspect)); controls.target.set(0, .4 + (rows - 1) * 1.1, 0); camera.position.set(0, controls.target.y + .5, d); }
       else { d = Math.max(17.5 / (2 * t * free), (RM * 2 + 2) / (2 * t * camera.aspect)) + 2; controls.target.set(0, 6.8, 0); camera.position.set(0, 6.8 + d * .1, d); }
       offset(); controls.minDistance = 5; controls.maxDistance = d * 1.8; controls.update();
     }
