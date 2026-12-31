@@ -342,3 +342,4 @@
 - v1.349: "Ngày lễ & Tết" chuyển vào Phong tục & tín ngưỡng; sửa cửa sổ thiệp nằm dưới lịch ngày (mods/m9k_menu.js, m9q_thiep.css).
 - v1.350: mục Đức Thủy Tổ phát video từ YouTube (youtu.be/EyyMKYHX2gI); xóa nhánh tạm video-thuy-to-2k.
 - v1.351: làm đẹp theme xanh trời sáng (tools/mods/m9r_troi_dep.css, chỉ data-theme="troi").
+- v1.352: Dòng chảy 3D có nền sáng khi dùng theme xanh trời sáng (mods/m9o_dongchay).

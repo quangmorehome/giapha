@@ -98,6 +98,13 @@
     var curve = function (i, j) { var b = N[i].pos, a = N[N[i].up].pos, h = a.y - b.y, jit = function () { return V3(rnd(-j, j), rnd(-j, j), rnd(-j, j)); }; return new T.CubicBezierCurve3(a, V3(a.x * 1.06, a.y - h * .55, a.z * 1.06).add(jit()), V3(b.x * 1.05, b.y + h * .6, b.z * 1.05).add(jit()), b); };
 
     var scn = new T.Scene(), dark = new T.Color("#030304"); scn.background = dark;
+    // theme xanh trời sáng: nền trời, đường và đốm đổi sang màu đậm (không cộng sáng)
+    var day = false, isDay = function () { return document.documentElement.getAttribute("data-theme") === "troi"; };
+    var dayC = document.createElement("canvas"); dayC.width = 16; dayC.height = 256;
+    var dx = dayC.getContext("2d"), dgr = dx.createLinearGradient(0, 0, 0, 256); dgr.addColorStop(0, "#b9defb"); dgr.addColorStop(.55, "#e2f2ff"); dgr.addColorStop(1, "#fbfdff"); dx.fillStyle = dgr; dx.fillRect(0, 0, 16, 256);
+    var daySky = new T.CanvasTexture(dayC); if (T.SRGBColorSpace) daySky.colorSpace = T.SRGBColorSpace;
+    var DAY = { "#fff": "#1563ba", "#ffffff": "#1563ba", "#ffd27a": "#d17c00", "#6fd8ff": "#00849c", "#c9a86a": "#b08d48", "#ff7a1f": "#e2500a" };
+    function ink(m, c) { m.userData.c = c; m.color.set(day ? DAY[c] || c : c); if (m.isSpriteMaterial) m.blending = day ? T.NormalBlending : T.AdditiveBlending; return m; }
     var tree = new T.Group(), anc = new T.Group(), cardsG = new T.Group(); scn.add(tree, anc, cardsG); anc.visible = cardsG.visible = false;
     var camera = new T.PerspectiveCamera(40, 1, .1, 400), controls = new T.OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true; controls.screenSpacePanning = true; controls.zoomToCursor = true; controls.autoRotate = !still; controls.autoRotateSpeed = .6;
@@ -105,10 +112,10 @@
     composer.addPass(new T.UnrealBloomPass(new T.Vector2(256, 256), .42, .4, .35)); composer.addPass(new T.OutputPass());
 
     var now = new Date().getFullYear(), minY = Math.min.apply(null, N.map(function (n) { return n.ey; })) - 2, END = now + 30;
-    var uni = { year: { value: END }, time: { value: 0 }, grow: { value: still ? 99 : 0 }, dim: { value: 1 } };
+    var uni = { day: { value: 0 }, year: { value: END }, time: { value: 0 }, grow: { value: still ? 99 : 0 }, dim: { value: 1 } };
     var silk = new T.ShaderMaterial({ uniforms: uni, transparent: true, depthWrite: false, blending: T.AdditiveBlending,
       vertexShader: "attribute vec2 a;attribute float yr;varying vec2 v;varying float b;void main(){v=a;b=yr;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-      fragmentShader: "uniform float time,grow,dim,year;varying vec2 v;varying float b;void main(){if(b>year||v.x>grow)discard;float head=(1.-smoothstep(0.,.35,grow-v.x))*(1.-step(12.,grow));float born=smoothstep(0.,5.,year-b),tip=(1.-smoothstep(0.,14.,year-b))*step(1.,b);float pulse=pow(fract(v.x*.45-time*.22+v.y),14.);vec3 c=mix(vec3(1.,.82,.48),vec3(.72,.5,.24),clamp(v.x/5.,0.,1.));gl_FragColor=vec4(c*(1.+pulse*1.8+tip*1.6),(.032+pulse*.22+tip*.3+head*.25)*dim*mix(.25,1.,born));}" });
+      fragmentShader: "uniform float time,grow,dim,year,day;varying vec2 v;varying float b;void main(){if(b>year||v.x>grow)discard;float head=(1.-smoothstep(0.,.35,grow-v.x))*(1.-step(12.,grow));float born=smoothstep(0.,5.,year-b),tip=(1.-smoothstep(0.,14.,year-b))*step(1.,b);float pulse=pow(fract(v.x*.45-time*.22+v.y),14.);vec3 c=mix(vec3(1.,.82,.48),vec3(.72,.5,.24),clamp(v.x/5.,0.,1.));float al=(.032+pulse*.22+tip*.3+head*.25)*dim*mix(.25,1.,born);if(day>.5){vec3 d=mix(vec3(.05,.33,.68),vec3(.08,.5,.6),clamp(v.x/5.,0.,1.));gl_FragColor=vec4(mix(d,vec3(.82,.46,0.),clamp(pulse+tip+head,0.,1.)),min(.9,al*4.2));return;}gl_FragColor=vec4(c*(1.+pulse*1.8+tip*1.6),al);}" });
     function lines(list) {
       var pos = [], at = [], yr = [];
       list.forEach(function (s) { var pts = s.c.getPoints(20), ph = rnd(0, 1); for (var k = 0; k < 20; k++) [k, k + 1].forEach(function (q) { pos.push(pts[q].x, pts[q].y, pts[q].z); at.push(s.t0 + (s.t1 - s.t0) * q / 20, ph); yr.push(s.y0 + (s.y1 - s.y0) * q / 20); }); });
@@ -121,7 +128,7 @@
     var dot = document.createElement("canvas"); dot.width = dot.height = 64;
     var dg = dot.getContext("2d"), q = dg.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, "#fff"); q.addColorStop(.25, "rgba(255,230,180,.9)"); q.addColorStop(1, "rgba(255,200,110,0)"); dg.fillStyle = q; dg.fillRect(0, 0, 64, 64);
     var map = new T.CanvasTexture(dot);
-    var glow = function (v, s, color, to) { var m = new T.Sprite(new T.SpriteMaterial({ map: map, color: color || "#fff", transparent: true, depthWrite: false, blending: T.AdditiveBlending })); m.position.copy(v); m.scale.setScalar(s); (to || tree).add(m); return m; };
+    var glow = function (v, s, color, to) { var m = new T.Sprite(new T.SpriteMaterial({ map: map, color: color || "#fff", transparent: true, depthWrite: false, blending: T.AdditiveBlending })); ink(m.material, color || "#fff"); m.position.copy(v); m.scale.setScalar(s); (to || tree).add(m); return m; };
     var sizes = N.map(function (n, i) { return i ? Math.max(.2, .66 - n.d * .07) : 1.4; }), dots = N.map(function (n, i) { return glow(n.pos, sizes[i]); });
     var dust = []; for (var d = 0; d < 500; d++) dust.push(rnd(-35, 35), rnd(-18, 34), rnd(-35, 35));
     var sg = new T.BufferGeometry(); sg.setAttribute("position", new T.Float32BufferAttribute(dust, 3)); var stars = new T.Points(sg, new T.PointsMaterial({ size: .07, color: "#7d6f55" })); scn.add(stars);
@@ -130,7 +137,7 @@
     function drop(m) { m.removeFromParent(); if (!m.isSprite) { m.geometry.dispose(); m.material.dispose(); } else m.material.dispose(); }
     function clearLit() { lit.forEach(drop); lit = []; runners = []; tags = []; tagBox.textContent = ""; }
     function tag(pos, text, b) { var e = E("div", "dc-tag" + (b ? " b" : ""), text); tagBox.appendChild(e); tags.push([pos, e]); }
-    function tube(c, color, r, to) { var m = new T.Mesh(new T.TubeGeometry(c, 32, r, 6), new T.MeshBasicMaterial({ color: color })); to.add(m); lit.push(m); var s = glow(c.v0, .6, color, to); lit.push(s); runners.push([c, s, runners.length * .17]); }
+    function tube(c, color, r, to) { var m = new T.Mesh(new T.TubeGeometry(c, 32, r, 6), new T.MeshBasicMaterial({ color: color })); ink(m.material, color); to.add(m); lit.push(m); var s = glow(c.v0, .6, color, to); lit.push(s); runners.push([c, s, runners.length * .17]); }
     var line = function (i) { var a = []; for (; i >= 0; i = N[i].up) a.push(i); return a; };
     var spLabel = function (n, j) { var w = n.nu ? L("Chồng", "Husband", "丈夫") : L("Vợ", "Wife", "妻"); return n.sps.length > 1 ? w + " " + (j + 1) : w; };
 
@@ -258,7 +265,7 @@
       frame();
     }
     function setGlass(on, a) {
-      endAnc(); glass = on; tree.visible = true; cardsG.visible = on; uni.dim.value = 1; stars.visible = !on; controls.autoRotate = !on && !still && !namesOn; scn.background = on ? sky : dark; box.classList.toggle("kinh", on);
+      endAnc(); glass = on; tree.visible = true; cardsG.visible = on; uni.dim.value = 1; stars.visible = !on && !day; controls.autoRotate = !on && !still && !namesOn; scn.background = on ? sky : day ? daySky : dark; box.classList.toggle("kinh", on);
       bGlass.setAttribute("aria-pressed", on); bGlass.textContent = on ? "← " + L("Dòng chảy", "Flow", "长河") : L("Thẻ 3D", "3D cards", "三维卡片"); time.hidden = on; bCmp.hidden = bGio.hidden = on;
       if (on) { clearLit(); showCards(a); if (G.innerWidth < 1100) setFull(true); } else { cards.forEach(function (c) { freeCard(c.o); }); cards.clear(); freeLinks(); light(); frame(); }
     }
@@ -325,12 +332,19 @@
     var po = G.ResizeObserver ? new ResizeObserver(offset) : null; if (po) po.observe(panel);
     var clock = new T.Clock(), seenOn = true, io = G.IntersectionObserver ? new IntersectionObserver(function (es) { seenOn = es[es.length - 1].isIntersecting; }) : null; if (io) io.observe(box);
     function stop() { renderer.setAnimationLoop(null); ro && ro.disconnect(); po && po.disconnect(); io && io.disconnect(); controls.dispose(); scn.traverse(function (m) { if (m.geometry) m.geometry.dispose(); if (m.material) m.material.dispose(); }); composer.dispose(); renderer.dispose(); renderer.forceContextLoss(); }
+    function skin() {
+      day = isDay(); box.classList.toggle("sang", day); uni.day.value = day ? 1 : 0; silk.blending = day ? T.NormalBlending : T.AdditiveBlending;
+      scn.background = glass ? sky : day ? daySky : dark; stars.visible = !glass && !day;
+      scn.traverse(function (o) { if (o.material && o.material.userData.c) ink(o.material, o.material.userData.c); });
+    }
+    skin();
     resize();
     var at = keep.sel && M.ix[keep.sel] !== undefined ? M.ix[keep.sel] : -1; if (at >= 0) choose(at); else light();
     renderer.setAnimationLoop(function () {
       if (box.classList.contains("full") && !home.isConnected) { box.remove(); stop(); return; }
       if (!box.isConnected) { stop(); return; }
       var dt = Math.min(clock.getDelta(), .1), t = clock.elapsedTime; if (!seenOn) return;
+      if (isDay() !== day) skin();
       uni.time.value = still ? 0 : t; uni.grow.value = Math.min(99, uni.grow.value + dt * (ancOn ? 1.5 : .95));
       if (playing) { shown += dt * 16; var y = Math.min(now, Math.floor(shown)); range.value = y; yv.textContent = y; if (shown >= now + 14) { playing = false; shown = target = END; play.textContent = "▶"; } }
       else shown = still ? target : shown + (target - shown) * Math.min(1, dt * 2.5);
@@ -340,7 +354,7 @@
       candles.forEach(function (c, i) { c.scale.setScalar(1.3 + (still ? 0 : Math.sin(t * 7 + i * 2) * .25)); });
       runners.forEach(function (r) { r[0].getPoint(still ? .5 : (t * .45 + r[2]) % 1, r[1].position); });
       if (glass) { var e = 1 - Math.exp(-dt * 6); cards.forEach(function (c, key) { c.o.position.lerp(c.to, e); c.o.scale.setScalar(c.o.scale.x + ((c.out ? 0 : 1) - c.o.scale.x) * e); if (c.out && c.o.scale.x < .04) { freeCard(c.o); cards.delete(key); } }); var ready = true; cards.forEach(function (c) { if (!c.out && c.o.position.distanceTo(c.to) >= .25) ready = false; }); links.forEach(function (l) { l.m.visible = l.dot.visible = ready; l.path.getPointAt(still ? .5 : (t * .4 + l.o) % 1, l.dot.position); }); }
-      controls.update(); if (glass) renderer.render(scn, camera); else composer.render();
+      controls.update(); if (glass || day) renderer.render(scn, camera); else composer.render();
       placeNames();
       var used = []; tags.forEach(function (x) { var s = screen(x[0]), px = s[0], py = s[1];
         if (ancOn) { var free = !x[2] && !used.some(function (u) { return Math.abs(u[0] - px) < 90 && Math.abs(u[1] - py) < 46; }); x[1].style.visibility = free ? "" : "hidden"; if (free) used.push([px, py]); x[1].style.transform = "translate(" + px + "px," + py + "px) translate(-50%,10px)"; return; }
