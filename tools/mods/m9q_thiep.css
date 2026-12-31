@@ -1,0 +1,4 @@
+/*MODCSS:thiep*/
+/* cửa sổ thiệp mở từ lịch ngày phải nằm trên cửa sổ ngày (z-index 120) */
+.calpop-bg.cc-bg{z-index:125}
+/*ENDCSS:thiep*/
