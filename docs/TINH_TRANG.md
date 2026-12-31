@@ -340,3 +340,4 @@
 - v1.347: Tổ tiên 3D làm lại theo artifact (khối đèn lồng 8 đời, đốm mờ cho người chưa rõ, mở sẵn tất cả đời, toàn màn hình trên máy bảng).
 - v1.348: Thẻ 3D giống artifact (nền trời, vòng nền, dòng họ mờ phía sau, đời/số con, con bà nào, vợ cả/vợ hai).
 - v1.349: "Ngày lễ & Tết" chuyển vào Phong tục & tín ngưỡng; sửa cửa sổ thiệp nằm dưới lịch ngày (mods/m9k_menu.js, m9q_thiep.css).
+- v1.350: mục Đức Thủy Tổ phát video từ YouTube (youtu.be/EyyMKYHX2gI); xóa nhánh tạm video-thuy-to-2k.
