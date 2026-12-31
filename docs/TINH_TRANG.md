@@ -341,3 +341,4 @@
 - v1.348: Thẻ 3D giống artifact (nền trời, vòng nền, dòng họ mờ phía sau, đời/số con, con bà nào, vợ cả/vợ hai).
 - v1.349: "Ngày lễ & Tết" chuyển vào Phong tục & tín ngưỡng; sửa cửa sổ thiệp nằm dưới lịch ngày (mods/m9k_menu.js, m9q_thiep.css).
 - v1.350: mục Đức Thủy Tổ phát video từ YouTube (youtu.be/EyyMKYHX2gI); xóa nhánh tạm video-thuy-to-2k.
+- v1.351: làm đẹp theme xanh trời sáng (tools/mods/m9r_troi_dep.css, chỉ data-theme="troi").
