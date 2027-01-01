@@ -14,7 +14,7 @@
       GP.io.upcoming(view.list, dm(t0), dm(t1)).forEach(function (e) {
         var left = jd.apply(null, e.ngay) - today;
         if (e.loai === "sinh" && !seen[e.id]) { seen[e.id] = 1; out.push({ left: left, date: e.ngay, say: U.nameOf(e.id).split(/\s+/).slice(-2).join(" "), title: U.nameOf(e.id), sub: L("Sinh nhật", "Birthday", "生日") + (e.tuoi > 0 ? " · " + e.tuoi + L(" tuổi", " years", "岁") : ""), head: L("Chúc mừng sinh nhật", "Happy birthday", "生日快乐") }); }
-        if (e.loai === "le" && ["tet1", "tet_duong", "trung_thu", "giao_thua", "ram_gieng"].indexOf(e.khoa) >= 0 && !seenLe[e.khoa]) { seenLe[e.khoa] = 1; var nm = U.t("le." + e.khoa); out.push({ left: left, date: e.ngay, say: nm.length > 14 ? nm.split(/\s+/).slice(-2).join(" ") : nm, title: nm, sub: L("Ngày lễ", "Holiday", "节日"), head: L("Vui đón", "Celebrating", "喜迎") }); }
+        if (e.loai === "le" && ["tet1", "tet_duong", "trung_thu", "giao_thua", "ram_gieng"].indexOf(e.khoa) >= 0 && !seenLe[e.khoa]) { seenLe[e.khoa] = 1; var nm = U.t("le." + e.khoa); if (e.khoa === "tet_duong") { var ny = e.ngay[2]; out.push({ tet: true, left: left, date: e.ngay, say: L("Năm Mới " + ny, "Happy " + ny, "新年快乐"), title: L("Tết Dương lịch " + ny, "New Year " + ny, ny + " 元旦"), sub: L("Ngày lễ", "Holiday", "节日"), head: L("Chúc mừng năm mới", "Happy New Year", "新年快乐") }); } else out.push({ tet: e.khoa === "tet1" || e.khoa === "giao_thua", left: left, date: e.ngay, say: nm.length > 14 ? nm.split(/\s+/).slice(-2).join(" ") : nm, title: nm, sub: L("Ngày lễ", "Holiday", "节日"), head: L("Vui đón", "Celebrating", "喜迎") }); }
       });
       var y = t0.getFullYear();
       view.list.forEach(function (p) { if (p.con_song !== false && p.sinh && +p.sinh.nam >= y - 1) out.push({ left: 99, say: U.nameOf(p.id).split(/\s+/).slice(-2).join(" "), title: U.nameOf(p.id), sub: L("Thành viên mới của dòng họ", "New family member", "家族新成员"), head: L("Chào mừng bé", "Welcome", "欢迎宝宝") }); });
@@ -157,6 +157,19 @@
     return { title: title, html: "<h1>" + esc(title) + "</h1><div><div class='ph' id='" + id + "'><canvas role='img' aria-label='" + esc(title) + "'></canvas><div class='ph-cap' aria-live='polite'></div><div class='ph-bt'><button type='button' class='ph-snd' aria-label='" + L("Tiếng pháo", "Sound", "声音") + "'>🔇</button><button type='button' class='ph-full' aria-label='" + L("Toàn màn hình", "Full screen", "全屏") + "'>⛶</button></div></div>" +
       "<p class='muted'>" + esc(list.length ? L("Chạm lên trời để bắn pháo. Chạm một tên dưới đây để mừng riêng người đó.", "Tap the sky to launch. Tap a name below to celebrate.", "轻触天空放烟花，点名字单独庆祝。") : L("30 ngày tới chưa có sinh nhật hay ngày lễ nào. Bạn vẫn có thể chạm lên trời để bắn pháo.", "No birthdays or holidays in the next 30 days. You can still tap the sky.", "未来30天暂无喜事，仍可轻触天空放烟花。")) + "</p><div class='ph-list'>" + items + "</div>" + (list.length ? "<p><a class='btn' href='#thiep'>" + L("Làm thiệp gửi lời chúc", "Make a card", "制作贺卡") + "</a></p>" : "") + "</div>" };
   };
+  // Màn chào pháo hoa khi mở trang đúng ngày Tết (mỗi máy một lần trong ngày)
+  function greet() {
+    var today = joys().filter(function (j) { return j.tet && j.left === 0; }); if (!today.length) return;
+    var d = new Date(), key = d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+    try { if (localStorage.getItem("gp.phaohoa.chao") === key) return; localStorage.setItem("gp.phaohoa.chao", key); } catch (e) {}
+    if (location.hash === "#phao-hoa") return;
+    var w = document.createElement("div"); w.className = "ph-hello"; w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.setAttribute("aria-label", today[0].head);
+    w.innerHTML = "<div class='ph full'><canvas></canvas><div class='ph-cap'></div><div class='ph-bt'><button type='button' class='ph-snd' aria-label='" + L("Tiếng pháo", "Sound", "声音") + "'>🔇</button><button type='button' class='ph-full' hidden></button></div><button type='button' class='ph-go'>" + L("Vào trang gia phả", "Enter", "进入族谱") + "</button></div>";
+    document.body.appendChild(w); var go = w.querySelector(".ph-go"); go.onclick = function () { w.remove(); }; go.focus();
+    w.addEventListener("keydown", function (e) { if (e.key === "Escape") w.remove(); });
+    start(w.querySelector(".ph"), today.slice(0, 1));
+  }
+  root.setTimeout(greet, 2500);
   var g = U.GROUPS.filter(function (x) { return x[0] === "lich"; })[0];
   if (g && !g[2].some(function (x) { return x[0] === "phao-hoa"; })) g[2].splice(2, 0, ["phao-hoa", "nav.phao_hoa"]);
 })(typeof window !== "undefined" ? window : globalThis);
