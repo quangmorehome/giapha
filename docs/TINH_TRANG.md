@@ -348,3 +348,4 @@
 - v1.357.0: Cây 3D: lá người to, sáng hơn; tên dễ đọc; chạm vào thì hiện đường vàng về tổ; bớt cánh hoa; cây to hơn; thẻ thông tin trên điện thoại chuyển lên trên, không bị thanh ngày đêm che.
 - v1.358.0: Cây 3D: người đã khuất là đèn lồng, sắp giỗ (30 ngày) thì nhấp nháy và thẻ ghi còn mấy ngày; trẻ ≤3 tuổi là nụ.
 - v1.359.0: Cây 3D: nút 🌱 xem cây lớn dần theo đời; mã nâng cấp đã nằm trong tools/cay3d*.js.
+- v1.360.0: trang mới Đêm hoa đăng (#hoa-dang, trong nhóm Giỗ và sự kiện), tools/mods/m9s_hoadang; tối đa 60 đèn cùng lúc, tìm theo tên.
