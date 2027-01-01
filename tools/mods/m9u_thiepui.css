@@ -1,0 +1,6 @@
+/*MODCSS:thiepui*/
+.th-form>.fpills:first-child,.thc .fpills{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;padding-bottom:4px;scroll-snap-type:x proximity}
+.th-form>.fpills:first-child>*,.thc .fpills>*{flex:none;scroll-snap-align:start}
+.th-stage{display:flex;justify-content:center;padding:14px 8px;margin:10px 0 14px;border-radius:18px;background:radial-gradient(120% 90% at 50% 20%,rgba(255,214,140,.16),rgba(0,0,0,.22))}
+.th-stage canvas{max-width:100%;max-height:62vh;width:auto;height:auto;border-radius:10px;box-shadow:0 18px 40px rgba(0,0,0,.45),0 2px 8px rgba(0,0,0,.35)}
+/*ENDCSS:thiepui*/

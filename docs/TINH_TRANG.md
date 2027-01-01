@@ -350,3 +350,4 @@
 - v1.359.0: Cây 3D: nút 🌱 xem cây lớn dần theo đời; mã nâng cấp đã nằm trong tools/cay3d*.js.
 - v1.360.0: trang mới Đêm hoa đăng (#hoa-dang, trong nhóm Giỗ và sự kiện), tools/mods/m9s_hoadang; tối đa 60 đèn cùng lúc, tìm theo tên.
 - v1.361.0: trang mới Pháo hoa ngày vui (#phao-hoa): sinh nhật, thành viên mới, ngày lễ trong 30 ngày; tools/mods/m9t_phaohoa.
+- v1.362.0: thiệp — ảnh xem trước lên đầu, chip cuộn ngang, logo chìm nhẹ hơn, nền có quầng sáng (m9u_thiepui); pháo hoa — 5 kiểu nổ (có trái tim khi mừng riêng), trăng, mặt nước soi bóng.
