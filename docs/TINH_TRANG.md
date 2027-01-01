@@ -346,3 +346,4 @@
 - v1.355: Dòng chảy 3D thêm 3 bảng màu chuyển sắc, bảng thông tin sang phải trên màn rộng, nút thu gọn, sửa trôi hình khi phóng to ở Tổ tiên.
 - v1.356: Dòng chảy 3D thêm Sen hồng, Ngọc bích, Lửa thiêng; Sắp giỗ sáng rõ, có quy tắc, tính cả giỗ vợ/chồng.
 - v1.357.0: Cây 3D: lá người to, sáng hơn; tên dễ đọc; chạm vào thì hiện đường vàng về tổ; bớt cánh hoa; cây to hơn; thẻ thông tin trên điện thoại chuyển lên trên, không bị thanh ngày đêm che.
+- v1.358.0: Cây 3D: người đã khuất là đèn lồng, sắp giỗ (30 ngày) thì nhấp nháy và thẻ ghi còn mấy ngày; trẻ ≤3 tuổi là nụ.
