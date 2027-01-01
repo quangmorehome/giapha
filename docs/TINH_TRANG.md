@@ -354,3 +354,4 @@
 - v1.363.0: pháo hoa vẽ lại (6 kiểu nổ nhiều tầng, đuôi lửa, bóng nước), tên bằng chữ thư pháp vàng có ánh lướt.
 - v1.364.0: màn chào pháo hoa toàn màn hình khi mở trang ngày 1/1, giao thừa, mùng 1 Tết (mỗi máy một lần trong ngày).
 - v1.365.0: pháo hoa liên hoàn (pháo mẹ nở pháo con, tách bốn, đổi màu, cây cọ, rắn lửa, chớp trắng, pháo phụt, khói) theo kịch bản mở màn – cao trào – kết.
+- v1.366.0: pháo hoa nét hơn (lõi sắc, tia mảnh, bớt quầng và khói), bỏ hình trái tim.

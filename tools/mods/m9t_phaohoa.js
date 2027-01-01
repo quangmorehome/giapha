@@ -29,7 +29,7 @@
     var seq2 = 0, flash = null, W = 0, H = 0, D = 1, rockets = [], dots = [], letters = [], cur = null, idx = 0, auto = 0, ac = null, sound = false;
     var bg = document.createElement("canvas"), stars = [];
     function size() {
-      var r = box.getBoundingClientRect(); W = Math.round(r.width); H = Math.round(r.height); D = Math.min(root.devicePixelRatio || 1, 2); cv.width = W * D; cv.height = H * D; c.setTransform(D, 0, 0, D, 0, 0);
+      var r = box.getBoundingClientRect(); W = Math.round(r.width); H = Math.round(r.height); D = Math.min(root.devicePixelRatio || 1, 3); cv.width = W * D; cv.height = H * D; c.setTransform(D, 0, 0, D, 0, 0);
       bg.width = W; bg.height = H; var g = bg.getContext("2d"), s = g.createLinearGradient(0, 0, 0, H); s.addColorStop(0, "#04061a"); s.addColorStop(.75, "#1a1440"); s.addColorStop(1, "#3b1c3c"); g.fillStyle = s; g.fillRect(0, 0, W, H);
       stars = []; for (var i = 0; i < 90; i++) { g.fillStyle = "rgba(255,255,255," + (.2 + Math.random() * .6) + ")"; g.fillRect(Math.random() * W, Math.random() * H * .6, 1.2, 1.2); }
       // làng quê: mái đình, nhà và luỹ tre
@@ -48,7 +48,7 @@
     function sprite(h) {
       h = ((h % 360) + 360) % 360 | 0; if (sprites[h]) return sprites[h];
       var o = document.createElement("canvas"); o.width = o.height = 64; var g = o.getContext("2d"), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-      r.addColorStop(0, "#fff"); r.addColorStop(.14, "hsla(" + h + ",100%,82%,1)"); r.addColorStop(.38, "hsla(" + h + ",100%,60%,.34)"); r.addColorStop(1, "hsla(" + h + ",100%,50%,0)"); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return (sprites[h] = o);
+      r.addColorStop(0, "#fff"); r.addColorStop(.17, "hsla(" + h + ",100%,85%,1)"); r.addColorStop(.23, "hsla(" + h + ",100%,66%,.24)"); r.addColorStop(.5, "hsla(" + h + ",100%,55%,.06)"); r.addColorStop(1, "hsla(" + h + ",100%,50%,0)"); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return (sprites[h] = o);
     }
     function unit() { return Math.min(W, H * .8) / 390; }
     function launch(x, y, type) {
@@ -59,7 +59,7 @@
     function ring(x, y, n, v, o, jitter) { var a0 = Math.random() * 6.283; for (var i = 0; i < n; i++) add(x, y, a0 + i / n * 6.283 + (Math.random() - .5) * (jitter || 0), v * (1 - (jitter ? Math.random() * jitter * .5 : 0)), o); }
     function burst(x, y, h, type) {
       var k = unit(), q = still ? .35 : 1, joy = cur && cur.left !== 99;
-      if (type === undefined) type = [6, 0, 7, 9, 8, 1, 10, 2, 11, 3, 4][shot++ % 11]; if (type === 5 && !joy) type = 8;
+      if (type === undefined) type = [6, 0, 7, 9, 8, 1, 10, 2, 11, 3, 4][shot++ % 11]; if (type === 5) type = 8;
       flashes.push({ x: x, y: y, h: h, a: 1 });
       if (type === 0) {          // mẫu đơn: cầu hoa hai lớp, nhuỵ vàng
         for (var i = 0; i < 190 * q; i++) { var u = Math.random() * 2 - 1, a = Math.random() * 6.283, rr = Math.sqrt(1 - u * u * .85); add(x, y, a, 5.4 * k * rr, { dk: .008 + Math.random() * .006, g: .028, h: h, sz: 9 }); }
@@ -91,10 +91,8 @@
         for (var i10 = 0; i10 < 26 * q; i10++) add(x, y, Math.random() * 6.283, k * (1.5 + Math.random() * 2.6), { dk: .012, g: .012, h: i10 % 2 ? h : GOLD, sz: 8, wig: .55, ev: "crackle", at: .22 });
       } else if (type === 11) {  // mây chớp trắng
         for (var i11 = 0; i11 < 150 * q; i11++) add(x, y, Math.random() * 6.283, k * Math.sqrt(Math.random()) * 4.2, { dk: .006 + Math.random() * .005, g: .012, dr: .945, h: i11 % 5 ? 210 : h, sz: 8, strobe: 1 });
-      } else {                   // trái tim
-        for (var p = 0; p < 110 * q; p++) { var t = p / 110 / q * 6.283, hx = 16 * Math.pow(Math.sin(t), 3), hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)); add(x, y, Math.atan2(hy, hx), Math.hypot(hx, hy) / 16 * 5 * k, { dk: .008, g: .01, h: 345, sz: 11 }); }
       }
-      smoke.push({ x: x, y: y, r: 30 * k, a: .16 });
+      smoke.push({ x: x, y: y, r: 24 * k, a: .05 });
       boom(380 + Math.random() * 600);
     }
     function event(p) {
@@ -129,7 +127,7 @@
       later = []; fountains = [{ x: W * .18, start: now, end: now + 2600, h: 345 }, { x: W * .82, start: now, end: now + 2600, h: 195 }];
       u(0, .5, .2, 6); u(900, .24, .3, 7); u(1200, .76, .3, 7);
       u(2300, .5, .14, 9); u(3300, .3, .18, 8); u(3700, .72, .52, 10);
-      u(4700, .68, .16, joy ? 5 : 2); u(5200, .28, .55, 11); u(6000, .5, .22, 1);
+      u(4700, .68, .16, 2); u(5200, .28, .55, 11); u(6000, .5, .22, 1);
       // cao trào
       for (var i = 0; i < (still ? 3 : 9); i++) u(7600 + i * 170, .12 + .095 * i, .16 + .2 * Math.abs(Math.sin(i * 1.7)), [0, 2, 8, 3, 6, 0, 8, 2, 7][i]);
       u(9500, .5, .17, 6); u(9700, .22, .24, 1); u(9750, .78, .24, 1);
@@ -148,7 +146,7 @@
       root.requestAnimationFrame(frame); var dt = Math.min(3, (ts - (last || ts)) / 16.7); last = ts;
       if (fx.width !== cv.width || fx.height !== cv.height) { fx.width = cv.width; fx.height = cv.height; f.setTransform(D, 0, 0, D, 0, 0); }
       later = later.filter(function (l) { if (ts < l.at) return true; launch(l.x, l.y, l.type); return false; });
-      f.globalCompositeOperation = "destination-out"; f.globalAlpha = 1; f.fillStyle = "rgba(0,0,0," + (1 - Math.pow(.78, dt)) + ")"; f.fillRect(0, 0, W, H); f.globalCompositeOperation = "lighter"; f.lineCap = "round";
+      f.globalCompositeOperation = "destination-out"; f.globalAlpha = 1; f.fillStyle = "rgba(0,0,0," + (1 - Math.pow(.7, dt)) + ")"; f.fillRect(0, 0, W, H); f.globalCompositeOperation = "lighter"; f.lineCap = "round";
       rockets = rockets.filter(function (r) {
         r.t += .017 * dt; var e = 1 - Math.pow(1 - Math.min(1, r.t), 2), x = r.x + (r.tx - r.x) * e + Math.sin(r.t * 22) * 1.6 * (1 - r.t), y = r.y + (r.ty - r.y) * e;
         f.strokeStyle = "rgba(255,205,120,.85)"; f.lineWidth = 2.2; f.beginPath(); f.moveTo(r.px, r.py); f.lineTo(x, y); f.stroke(); f.drawImage(sprite(GOLD), x - 9, y - 9, 18, 18);
@@ -166,15 +164,15 @@
         if (p.life <= 0) { if (p.cr && Math.random() < .7) born.push(p); return false; }
         if (p.strobe) { p.ph += .5 * dt; if (Math.sin(p.ph) < .35) { p.px = p.x; p.py = p.y; return true; } }
         var al = Math.min(1, p.life * 1.6); if (p.tw && p.life < .7) al *= Math.random() < .45 ? .1 : 1.3;
-        f.globalAlpha = Math.min(1, al); f.strokeStyle = "hsl(" + p.h + ",100%," + (58 + 30 * p.life * p.life) + "%)"; f.lineWidth = .6 + p.life * 1.5; f.beginPath(); f.moveTo(p.px, p.py); f.lineTo(p.x, p.y); f.stroke();
-        var r = p.sz * (.35 + .65 * p.life); f.drawImage(sprite(p.h), p.x - r, p.y - r, r * 2, r * 2); p.px = p.x; p.py = p.y; return true;
+        f.globalAlpha = Math.min(1, al); f.strokeStyle = "hsl(" + p.h + ",100%," + (58 + 30 * p.life * p.life) + "%)"; f.lineWidth = .45 + p.life * .85; f.beginPath(); f.moveTo(p.px, p.py); f.lineTo(p.x, p.y); f.stroke();
+        var r = p.sz * (.4 + .4 * p.life); f.drawImage(sprite(p.h), p.x - r, p.y - r, r * 2, r * 2); f.fillStyle = "hsl(" + p.h + ",100%," + (78 + 20 * p.life) + "%)"; f.beginPath(); f.arc(p.x, p.y, .35 + p.life * .85, 0, 6.283); f.fill(); p.px = p.x; p.py = p.y; return true;
       });
       fired.forEach(event);
       born.forEach(function (p) { for (var i = 0; i < 3; i++) add(p.x, p.y, Math.random() * 6.283, .6 + Math.random() * 1.4, { dk: .06, g: .02, h: GOLD, sz: 5, tw: 1 }); });
       f.globalAlpha = 1;
       // ghép: trời, quầng loé, pháo, bóng nước, chữ
       c.globalCompositeOperation = "source-over"; c.globalAlpha = 1; c.drawImage(bg, 0, 0, W, H); c.globalCompositeOperation = "lighter";
-      flashes = flashes.filter(function (p) { var R = 190 * unit(), g = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, R); g.addColorStop(0, "hsla(" + p.h + ",100%,72%," + .3 * p.a + ")"); g.addColorStop(1, "hsla(" + p.h + ",100%,55%,0)"); c.fillStyle = g; c.fillRect(p.x - R, p.y - R, R * 2, R * 2); p.a -= .04 * dt; return p.a > 0; });
+      flashes = flashes.filter(function (p) { var R = 190 * unit(), g = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, R); g.addColorStop(0, "hsla(" + p.h + ",100%,72%," + .12 * p.a + ")"); g.addColorStop(1, "hsla(" + p.h + ",100%,55%,0)"); c.fillStyle = g; c.fillRect(p.x - R, p.y - R, R * 2, R * 2); p.a -= .04 * dt; return p.a > 0; });
       c.globalCompositeOperation = "source-over"; smoke = smoke.filter(function (m) { m.r += .5 * dt; m.x += .14 * dt; m.a -= .0007 * dt; if (m.a <= 0) return false; var g = c.createRadialGradient(m.x, m.y, 0, m.x, m.y, m.r * 1.8); g.addColorStop(0, "rgba(150,140,170," + m.a + ")"); g.addColorStop(1, "rgba(150,140,170,0)"); c.fillStyle = g; c.fillRect(m.x - m.r * 2, m.y - m.r * 2, m.r * 4, m.r * 4); return true; }); c.globalCompositeOperation = "lighter";
       c.drawImage(fx, 0, 0, W, H);
       var wy = H - 74, strip = 3; c.globalAlpha = .34;
