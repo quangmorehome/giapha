@@ -351,3 +351,4 @@
 - v1.360.0: trang mới Đêm hoa đăng (#hoa-dang, trong nhóm Giỗ và sự kiện), tools/mods/m9s_hoadang; tối đa 60 đèn cùng lúc, tìm theo tên.
 - v1.361.0: trang mới Pháo hoa ngày vui (#phao-hoa): sinh nhật, thành viên mới, ngày lễ trong 30 ngày; tools/mods/m9t_phaohoa.
 - v1.362.0: thiệp — ảnh xem trước lên đầu, chip cuộn ngang, logo chìm nhẹ hơn, nền có quầng sáng (m9u_thiepui); pháo hoa — 5 kiểu nổ (có trái tim khi mừng riêng), trăng, mặt nước soi bóng.
+- v1.363.0: pháo hoa vẽ lại (6 kiểu nổ nhiều tầng, đuôi lửa, bóng nước), tên bằng chữ thư pháp vàng có ánh lướt.
