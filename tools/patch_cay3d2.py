@@ -47,3 +47,8 @@ a=s.index('/* ---- cay3d.js'); b=s.index(';(function(){var go=function(){GP.ui.s
 s=s[:a]+js+'\n'+s[b:]
 s=s.replace('GP.VERSION="1.191.0"','GP.VERSION="1.192.0"')
 open('index.html','w',encoding='utf-8').write(s)
+
+# điện thoại: nút công cụ nhỏ hơn để không bị thanh ngày đêm che
+s2=open('index.html',encoding='utf-8').read()
+r='@media(max-width:560px){.c3-tools{top:58px!important;gap:4px}.c3-tools button{width:36px!important;height:36px!important}}'
+if r not in s2: open('index.html','w',encoding='utf-8').write(s2.replace('.c3-card .c3-bt .btn{padding:6px 9px;',r+'.c3-card .c3-bt .btn{padding:6px 9px;',1))
