@@ -29,7 +29,7 @@
   }
   var VN = [[23.3,105.3],[22.8,106.7],[21.5,108],[20.6,106.7],[19.8,105.9],[18.8,105.7],[17.9,106.5],[16.5,107.6],[16,108.3],[15,108.9],[13.8,109.25],[12.3,109.25],[11.5,109],[10.5,107.6],[10.4,107],[9.6,106.4],[8.7,104.9],[10,104.9],[10.4,104.4],[11,105.8],[11.9,106.4],[13,107.5],[14.7,107.5],[16,107.2],[17.2,106.5],[18.2,105.7],[19,104.6],[20,104.6],[20.8,104.2],[21.5,103],[22.4,102.2],[22.8,103.4],[22.5,104],[23.3,105.3]];
   function start(box, data) {
-    var cv = box.querySelector("canvas"), c = cv.getContext("2d"), card = box.querySelector(".sd-card");
+    var cv = box.querySelector("canvas"), c = cv.getContext("2d"), card = box.querySelector(".saodc-card");
     var still = root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches;
     var W = 0, H = 0, D = 1, proj, hit = [], sel = null, t0 = performance.now(), zoom = "vn", stars = [];
     for (var i = 0; i < 220; i++) stars.push([Math.random(), Math.random(), Math.random() * 6.28, Math.random() * 1.3 + .3]);
@@ -76,23 +76,23 @@
     }
     function show(s) {
       sel = s; if (!s) { card.hidden = true; return; }
-      card.innerHTML = "<div class='sd-top'><b>" + esc(s.n) + "</b><button type='button' class='sd-x' aria-label='" + L("Đóng", "Close", "关闭") + "'>✕</button></div><small>" + esc((s === data.list[0] ? L("Đất gốc · ", "Origin · ", "祖籍 · ") : "") + s.who.length + L(" người", " people", " 人") + (s.y < 9999 ? L(" · sớm nhất sinh ", " · earliest born ", " · 最早生于 ") + s.y : "")) + "</small><ul>" + s.who.map(function (w) { return "<li><a href='#nguoi-" + esc(w.id) + "'>" + esc(w.name) + "</a>" + (w.y ? " <small>" + w.y + "</small>" : "") + "</li>"; }).join("") + "</ul>";
-      card.hidden = false; card.querySelector(".sd-x").onclick = function () { show(null); };
+      card.innerHTML = "<div class='saodc-top'><b>" + esc(s.n) + "</b><button type='button' class='saodc-x' aria-label='" + L("Đóng", "Close", "关闭") + "'>✕</button></div><small>" + esc((s === data.list[0] ? L("Đất gốc · ", "Origin · ", "祖籍 · ") : "") + s.who.length + L(" người", " people", " 人") + (s.y < 9999 ? L(" · sớm nhất sinh ", " · earliest born ", " · 最早生于 ") + s.y : "")) + "</small><ul>" + s.who.map(function (w) { return "<li><a href='#nguoi-" + esc(w.id) + "'>" + esc(w.name) + "</a>" + (w.y ? " <small>" + w.y + "</small>" : "") + "</li>"; }).join("") + "</ul>";
+      card.hidden = false; card.querySelector(".saodc-x").onclick = function () { show(null); };
     }
     cv.onclick = function (e) { var r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, best = null, bd = 1e9; hit.forEach(function (h) { var d = Math.hypot(h.x - x, h.y - y); if (d < h.r && d < bd) { bd = d; best = h; } }); show(best && best.s); };
-    box.querySelector(".sd-play").onclick = function () { show(null); t0 = performance.now(); };
-    box.querySelector(".sd-full").onclick = function () { box.classList.toggle("full"); size(); };
-    var z = box.querySelector(".sd-zoom"); if (!far) z.hidden = true; z.onclick = function () { zoom = zoom === "vn" ? "all" : "vn"; fit(); };
+    box.querySelector(".saodc-play").onclick = function () { show(null); t0 = performance.now(); };
+    box.querySelector(".saodc-full").onclick = function () { box.classList.toggle("full"); size(); };
+    var z = box.querySelector(".saodc-zoom"); if (!far) z.hidden = true; z.onclick = function () { zoom = zoom === "vn" ? "all" : "vn"; fit(); };
     root.addEventListener("resize", size); size(); root.requestAnimationFrame(frame);
   }
   var seq = 0;
   P["sao-di-cu"] = function () {
-    var id = "sd-" + (++seq), data = gather(), title = L("Bản đồ sao di cư", "Migration star map", "迁徙星图");
+    var id = "saodc-" + (++seq), data = gather(), title = L("Bản đồ sao di cư", "Migration star map", "迁徙星图");
     var tries = 0; if (data.list.length) (function wait() { var el = document.getElementById(id); if (el) return start(el, data); if (++tries < 60) root.setTimeout(wait, 30); })();
-    return { title: title, html: "<h1>" + esc(title) + "</h1>" + (data.list.length ? "<p class='muted'>" + esc(L("Mỗi ngôi sao là một nơi có người trong dòng họ. Sao vàng là nơi có người sinh sớm nhất. Chạm vào sao để xem tên.", "Each star is a place where relatives are recorded. Gold marks the earliest. Tap a star.", "每颗星是族人所在之地，金星为最早之地。")) + "</p><div><div class='sd' id='" + id + "'><canvas role='img' aria-label='" + esc(title) + "'></canvas><div class='sd-bt'><button type='button' class='sd-play' aria-label='" + L("Xem lại hành trình", "Replay", "重播") + "'>↻</button><button type='button' class='sd-zoom' aria-label='" + L("Xem cả nước ngoài", "World view", "查看海外") + "'>🌏</button><button type='button' class='sd-full' aria-label='" + L("Toàn màn hình", "Full screen", "全屏") + "'>⛶</button></div><div class='sd-card' hidden></div></div></div>" : "<p class='muted'>" + esc(L("Chưa có ai ghi nơi sinh hoặc địa chỉ có tên tỉnh, thành.", "No recorded places yet.", "尚无地点记录。")) + "</p>") +
+    return { title: title, html: "<h1>" + esc(title) + "</h1>" + (data.list.length ? "<p class='muted'>" + esc(L("Mỗi ngôi sao là một nơi có người trong dòng họ. Sao vàng là nơi có người sinh sớm nhất. Chạm vào sao để xem tên.", "Each star is a place where relatives are recorded. Gold marks the earliest. Tap a star.", "每颗星是族人所在之地，金星为最早之地。")) + "</p><div><div class='saodc' id='" + id + "'><canvas role='img' aria-label='" + esc(title) + "'></canvas><div class='saodc-bt'><button type='button' class='saodc-play' aria-label='" + L("Xem lại hành trình", "Replay", "重播") + "'>↻</button><button type='button' class='saodc-zoom' aria-label='" + L("Xem cả nước ngoài", "World view", "查看海外") + "'>🌏</button><button type='button' class='saodc-full' aria-label='" + L("Toàn màn hình", "Full screen", "全屏") + "'>⛶</button></div><div class='saodc-card' hidden></div></div></div>" : "<p class='muted'>" + esc(L("Chưa có ai ghi nơi sinh hoặc địa chỉ có tên tỉnh, thành.", "No recorded places yet.", "尚无地点记录。")) + "</p>") +
       (data.miss ? "<p class='muted'>" + esc(L(data.miss + " người chưa ghi tỉnh, thành nên chưa lên bản đồ. Hãy bổ sung Nơi sinh trong hồ sơ.", data.miss + " people have no recognised place yet.", data.miss + " 人尚无可识别地点。")) + "</p>" : "") };
   };
-  var g = U.GROUPS.filter(function (x) { return x[0] === "noi-chon"; })[0];
+  var g = U.GROUPS.filter(function (x) { return x[0] === "tu-lieu"; })[0];
   if (g && !g[2].some(function (x) { return x[0] === "sao-di-cu"; })) g[2].splice(2, 0, ["sao-di-cu", "nav.sao_di_cu"]);
 })(typeof window !== "undefined" ? window : globalThis);
 /*END:saodicu*/

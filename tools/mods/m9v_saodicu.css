@@ -1,14 +1,14 @@
 /*MODCSS:saodicu*/
-.sd{position:relative;height:min(74vh,720px);min-height:460px;border-radius:18px;overflow:hidden;border:2px solid #c9a24a;background:#04081d}
-.sd canvas{position:absolute!important;inset:0;width:100%;height:100%;display:block;cursor:pointer}
-.sd.full{position:fixed;inset:0;z-index:90;height:auto;border-radius:0;border:0}
-.sd-bt{position:absolute;right:10px;top:10px;display:flex;gap:8px;z-index:2}
-.sd-bt button,.sd-x{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,214,120,.45);background:rgba(10,12,34,.7);color:#ffe9b0;cursor:pointer}
-.sd-card{position:absolute;left:10px;right:10px;bottom:10px;max-height:46%;overflow:auto;z-index:3;padding:10px 14px;border-radius:16px;background:rgba(12,12,36,.92);border:1px solid rgba(255,214,120,.45);color:#f6eeda}
-.sd-card[hidden]{display:none}
-.sd-top{display:flex;justify-content:space-between;align-items:center}
-.sd-card b{color:#ffe39a;font-size:1.1rem}
-.sd-card ul{list-style:none;margin:8px 0 0;padding:0}
-.sd-card li{padding:6px 0;border-top:1px solid rgba(255,255,255,.1)}
-.sd-card a{color:#f6eeda}
+.saodc{position:relative;height:min(74vh,720px);min-height:460px;border-radius:18px;overflow:hidden;border:2px solid #c9a24a;background:#04081d}
+.saodc canvas{position:absolute!important;inset:0;width:100%;height:100%;display:block;cursor:pointer}
+.saodc.full{position:fixed;inset:0;z-index:90;height:auto;border-radius:0;border:0}
+.saodc-bt{position:absolute;right:10px;top:10px;display:flex;gap:8px;z-index:2}
+.saodc-bt button,.saodc-x{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,214,120,.45);background:rgba(10,12,34,.7);color:#ffe9b0;cursor:pointer}
+.saodc-card{position:absolute;left:10px;right:10px;bottom:10px;max-height:46%;overflow:auto;z-index:3;padding:10px 14px;border-radius:16px;background:rgba(12,12,36,.92);border:1px solid rgba(255,214,120,.45);color:#f6eeda}
+.saodc-card[hidden]{display:none}
+.saodc-top{display:flex;justify-content:space-between;align-items:center}
+.saodc-card b{color:#ffe39a;font-size:1.1rem}
+.saodc-card ul{list-style:none;margin:8px 0 0;padding:0}
+.saodc-card li{padding:6px 0;border-top:1px solid rgba(255,255,255,.1)}
+.saodc-card a{color:#f6eeda}
 /*ENDCSS:saodicu*/
