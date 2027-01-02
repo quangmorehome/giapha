@@ -363,3 +363,4 @@
 - v1.372.0: pháo hoa: ô tìm người (không dấu) thay danh sách; chữ vẽ sẵn, cỡ đồng đều, hết giật; dịp lễ/Tết trang mở đầu dùng pháo hoa mới.
 - v1.373.0: trang mở đầu giữ nền cũ, pháo hoa mới bắn chồng lên (thay video); bỏ màn chào riêng.
 - v1.374.0: pháo hoa: dòng chân trang "Tròn … tuổi · ngày …" (tự điền khi chọn người có ngày sinh, sửa được).
+- v1.375.0: Dòng chảy 3D: ẩn/hiện tên áp dụng cả khi chọn người và xem Tổ tiên; tên không đè, không nháy; nút Chạy lại; chặn phóng to khi chạm đúp. Lỗi chữ nút bảng màu "tụt lên" khi toàn màn hình chưa tái hiện được.

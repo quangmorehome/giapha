@@ -45,4 +45,8 @@
 .dc-panel.gon{padding-bottom:8px}
 .dc-panel.gon .dc-info,.dc-panel.gon .dc-more,.dc-panel.gon .dc-row,.dc-panel.gon .dc-time,.dc-panel.gon .dc-switch{display:none!important}
 .dc .dc-tag.w.g,.dc.sang .dc-tag.w.g{max-width:130px;border:2px solid #ff7a1f;box-shadow:0 0 12px rgba(255,122,31,.65);font-size:11.5px}
+.dc button,.dc select,.dc canvas{touch-action:manipulation}
+.dc.full canvas{touch-action:none}
+.dc.full{touch-action:none}.dc.full .dc-panel{touch-action:pan-x pan-y}
+.dc.kinh .dc-replay{display:none}
 /*ENDCSS:dongchay*/

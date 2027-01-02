@@ -149,7 +149,7 @@
     var sel = [], compare = false, gio = false, ancOn = false, glass = false, lit = [], runners = [], tags = [], soon = [], candles = [], shown = END, target = END, playing = false;
     function drop(m) { m.removeFromParent(); if (!m.isSprite) { m.geometry.dispose(); m.material.dispose(); } else m.material.dispose(); }
     function clearLit() { lit.forEach(drop); lit = []; runners = []; tags = []; tagBox.textContent = ""; }
-    function tag(pos, text, b) { var e = E("div", "dc-tag" + (b ? " b" : ""), text); tagBox.appendChild(e); tags.push([pos, e]); }
+    function tag(pos, text, b) { if (tags.some(function (x) { return x[0] === pos; })) return; var e = E("div", "dc-tag" + (b ? " b" : ""), text); tagBox.appendChild(e); tags.push([pos, e]); }
     function tube(c, color, r, to) { var m = new T.Mesh(new T.TubeGeometry(c, 32, r, 6), new T.MeshBasicMaterial({ color: color })); ink(m.material, color); to.add(m); lit.push(m); var s = glow(c.v0, .6, color, to); lit.push(s); runners.push([c, s, runners.length * .17]); }
     var line = function (i) { var a = []; for (; i >= 0; i = N[i].up) a.push(i); return a; };
     var spLabel = function (n, j) { var w = n.nu ? L("Chồng", "Husband", "丈夫") : L("Vợ", "Wife", "妻"); return n.sps.length > 1 ? w + " " + (j + 1) : w; };
@@ -187,6 +187,8 @@
     function light() {
       clearLit(); var on = sel.length || gio; uni.dim.value = on ? .3 : 1;
       candles.forEach(function (c) { c.visible = gio; });
+      sel.forEach(function (s, k) { tag(N[s].pos, N[s].name, k); });
+      if (sel.length === 2) { var other = line(sel[1]), shared = line(sel[0]).filter(function (x) { return other.indexOf(x) >= 0; })[0]; if (shared !== undefined) tag(N[shared].pos, N[shared].name); }
       sel.forEach(function (s, k) { var color = k ? "#6fd8ff" : "#ffd27a"; line(s).forEach(function (i, j) { if (N[i].up >= 0) tube(curve(i, 0), color, k ? .04 : .055, tree); var g = glow(N[i].pos, j ? .7 : 1.3, color); lit.push(g); tag(N[i].pos, N[i].name, k); }); });
       if (gio) { var drawn = {}; soon.forEach(function (o, k) { line(o.i).forEach(function (i) { if (N[i].up >= 0 && !drawn[i]) { drawn[i] = 1; tube(curve(i, 0), "#ff7a1f", .05, tree); } }); if (k < 8) { tag(N[o.i].pos, gioName(o)); tags[tags.length - 1][1].classList.add("w", "g"); } }); }
       describe();
@@ -312,7 +314,7 @@
     // tên hiện sẵn: ưu tiên đời trên, tên nào đè nhau thì ẩn, phóng to sẽ hiện thêm
     var namesOn = true, nameBox = E("div", "dc-tags"); box.insertBefore(nameBox, top);
     var names = N.map(function (n, i) { var e = E("div", "dc-tag w nm", n.name); e.style.visibility = "hidden"; nameBox.appendChild(e); return { i: i, e: e }; }).sort(function (a, b) { return N[a.i].d - N[b.i].d || N[b.i].w - N[a.i].w; });
-    var bName = btn(L("Ẩn tên", "Hide names", "隐藏姓名"), function () { namesOn = !namesOn; bName.textContent = namesOn ? L("Ẩn tên", "Hide names", "隐藏姓名") : L("Hiện tên", "Show names", "显示姓名"); controls.autoRotate = !namesOn && !still && !sel.length; }, top);
+    var bName = btn(L("Ẩn tên", "Hide names", "隐藏姓名"), function () { namesOn = !namesOn; tagBox.style.display = namesOn ? "" : "none"; bName.textContent = namesOn ? L("Ẩn tên", "Hide names", "隐藏姓名") : L("Hiện tên", "Show names", "显示姓名"); controls.autoRotate = !namesOn && !still && !sel.length; }, top);
     controls.autoRotate = false;
     function placeNames() {
       var on = namesOn && !glass && !ancOn && !sel.length && !gio, used = [], w = box.clientWidth, pw = box.classList.contains("ben") ? panel.offsetWidth + 16 : 0, limit = box.clientHeight - (pw ? 8 : panel.offsetHeight + 8);
@@ -354,6 +356,9 @@
       scn.traverse(function (o) { if (o.material && o.material.userData.c) ink(o.material, o.material.userData.c); });
     }
     var bPal = btn("", function () { pal = (pal + 1) % PALS.length; try { localStorage.setItem("gp.dc.pal", pal); } catch (e) {} skin(); palText(); }, top);
+    var bReplay = btn("↻ " + L("Chạy lại", "Replay", "重播"), function () {
+      setYear(now); uni.grow.value = 0; if (!ancOn && !glass) { controls.autoRotate = !still && !sel.length; frame(); } else if (ancOn) frame();
+    }, top); bReplay.className = "dc-replay";
     function palText() { var n = PALS[pal].n; bPal.textContent = "🎨 " + L(n[0], n[1], n[2]); }
     palText();
     var bFold = btn("▾", function () { var f = panel.classList.toggle("gon"); bFold.textContent = f ? "▴" : "▾"; bFold.setAttribute("aria-expanded", !f); offset(); frame(); }, panel);
@@ -379,7 +384,12 @@
       placeNames();
       var used = []; tags.forEach(function (x) { var s = screen(x[0]), px = s[0], py = s[1];
         if (ancOn) { var free = !x[2] && !used.some(function (u) { return Math.abs(u[0] - px) < 90 && Math.abs(u[1] - py) < 46; }); x[1].style.visibility = free ? "" : "hidden"; if (free) used.push([px, py]); x[1].style.transform = "translate(" + px + "px," + py + "px) translate(-50%,10px)"; return; }
-        while (used.some(function (u) { return Math.abs(u[0] - px) < 110 && Math.abs(u[1] - py) < 23; })) py += 23; used.push([px, py]); var half = x[1].offsetWidth / 2 + 6; px = Math.min(box.clientWidth - half - (box.classList.contains("ben") ? panel.offsetWidth + 16 : 0), Math.max(half, px)); x[1].style.transform = "translate(" + px + "px," + py + "px) translate(-50%,8px)"; });
+        var el = x[1], wd = el.offsetWidth, ht = el.offsetHeight, half = wd / 2 + 6; px = Math.min(box.clientWidth - half - (box.classList.contains("ben") ? panel.offsetWidth + 16 : 0), Math.max(half, px));
+        // chỗ đang dùng được giữ lại để tên không nhảy qua lại; tên đang ẩn cần dư thêm khoảng trống mới hiện lại
+        var gap = x[3] === null ? 8 : 2, fits = function (dy) { var t = py + 8 + dy; return !used.some(function (u) { return Math.abs(u[0] - px) < (u[2] + wd) / 2 + gap && t < u[1] + u[3] + gap && u[1] < t + ht + gap; }); };
+        var tries = [x[3] || 0, 0, -ht - 18, ht + 4, -2 * ht - 22, 2 * ht + 8], dy = null; for (var k = 0; k < tries.length; k++) if (fits(tries[k])) { dy = tries[k]; break; }
+        x[3] = dy; el.style.visibility = dy === null ? "hidden" : ""; if (dy === null) return;
+        used.push([px, py + 8 + dy, wd, ht]); el.style.transform = "translate(" + Math.round(px) + "px," + Math.round(py + dy) + "px) translate(-50%,8px)"; });
     });
   }
 })(typeof window !== "undefined" ? window : globalThis);
