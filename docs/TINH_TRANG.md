@@ -369,3 +369,4 @@
 - v1.378.0: Dòng chảy 3D nền sáng: thẻ tên nhỏ và trong hơn.
 - v1.379.0: Dòng chảy 3D: quay cả khi hiện tên; iPad: bảng thông tin gọn thành dải ở đáy.
 - v1.380.0: Bản đồ sao di cư trên bản đồ thật (34 tỉnh, thành mới; ranh giới các nước; kéo, phóng). Dữ liệu: bando-geo.json, xem docs/BAN_DO.md.
+- 1.381.0: Đêm hoa đăng vẽ lại (đèn sen, đình làng, bóng nước); thả đèn không còn nhân đôi hay biến mất; tìm người bằng ô gõ tên.
