@@ -6,7 +6,13 @@
   var P = U.pages, esc = U.esc;
   function L(v, e, z) { return U.lang === "en" ? e : U.lang === "zh" ? z : v; }
   ["vi", "en", "zh"].forEach(function (l, i) { (GP.STR[l] = GP.STR[l] || {})["nav.phao_hoa"] = ["Pháo hoa ngày vui", "Fireworks", "喜庆烟花"][i]; });
-  function chan(e) { var d = e.ngay[0] + "/" + e.ngay[1] + "/" + e.ngay[2]; return e.tuoi > 0 ? L("Tròn " + e.tuoi + " tuổi · ngày " + d, "Turning " + e.tuoi + " · " + d, e.tuoi + " 岁 · " + d) : L("Ngày " + d, d, d); }
+  // Chân trang: Sinh nhật · N tuổi · còn X ngày (dd/mm/yyyy)
+  function chanChu(tuoi, sau) { return [L("Sinh nhật", "Birthday", "生日"), tuoi > 0 ? L(tuoi + " tuổi", tuoi + " years", tuoi + " 岁") : "", sau].filter(Boolean).join("  ·  "); }
+  function chan(e) {
+    var hai = function (n) { return (n < 10 ? "0" : "") + n; }, t = new Date(), jd = GP.lunar.jdFromDate;
+    var con = jd(e.ngay[0], e.ngay[1], e.ngay[2]) - jd(t.getDate(), t.getMonth() + 1, t.getFullYear()), d = hai(e.ngay[0]) + "/" + hai(e.ngay[1]) + "/" + e.ngay[2];
+    return chanChu(e.tuoi, (con > 0 ? L("còn " + con + " ngày", "in " + con + " days", con + " 天后") : L("hôm nay", "today", "今天")) + " (" + d + ")");
+  }
   function joys() {
     var out = [];
     try {
@@ -133,7 +139,8 @@
       var total = rows.reduce(function (n, r) { return n + r.h + r.gap; }, 0), y = H * .46 - total / 2;
       rows.forEach(function (r) { y += r.gap; r.y = y + r.h / 2; y += r.h; });
       var textEnd = y;
-      if (j.foot) { var at = rows.length; block(j.foot, "600 #px " + HEAD, 18, 14, 1.4, "#ffe3a3", 0, 1700, 2); var fy = Math.max(textEnd + 12 * u, H - 20 * u - (rows.length - at) * rows[at].h); rows.slice(at).forEach(function (r) { r.y = fy + r.h / 2; fy += r.h; }); }
+      if (j.foot) { var at = rows.length; max -= 28 * u; block(j.foot, "600 #px " + HEAD, 16, 13, 1.5, "#ffe3a3", 0, 1700, 2); max += 28 * u;
+        var pill = { lines: rows.slice(at) }; pill.lines.forEach(function (r) { r.foot = pill; }); var fy = Math.max(textEnd + 12 * u, H - 24 * u - (rows.length - at) * rows[at].h); rows.slice(at).forEach(function (r) { r.y = fy + r.h / 2; fy += r.h; }); }
       txt = { rows: rows, u: u, t0: performance.now(), mid: H * .46, half: total / 2 + 60 * u };
     }
     // mỗi dòng vẽ sẵn một lần thành ảnh; khi chạy chỉ dịch và làm rõ dần nên không giật
@@ -156,6 +163,12 @@
         var k = Math.max(0, Math.min(1, (el - r.delay) / 900)); if (!k) return; var e = 1 - Math.pow(1 - k, 3);
         if (r.line) { var w = 120 * u * e, lg = c.createLinearGradient(W / 2 - w / 2, 0, W / 2 + w / 2, 0); lg.addColorStop(0, "rgba(232,201,138,0)"); lg.addColorStop(.5, "rgba(232,201,138,.95)"); lg.addColorStop(1, "rgba(232,201,138,0)"); c.globalAlpha = 1; c.fillStyle = lg; c.fillRect(W / 2 - w / 2, r.y, w, Math.max(1, u)); return; }
         if (!r.img || r.D !== D) bake(r);
+        if (r.foot && r === r.foot.lines[0]) {
+          var pw = 0, ph = 0; r.foot.lines.forEach(function (l) { if (!l.img || l.D !== D) bake(l); pw = Math.max(pw, l.w - 32); ph += l.h; }); pw += 34 * u; ph += 14 * u;
+          var px = (W - pw) / 2, py = r.y - r.h / 2 - 7 * u + (1 - e) * 12 * u, rad = Math.min(ph / 2, 22 * u);
+          c.globalAlpha = e; c.beginPath(); c.moveTo(px + rad, py); c.arcTo(px + pw, py, px + pw, py + ph, rad); c.arcTo(px + pw, py + ph, px, py + ph, rad); c.arcTo(px, py + ph, px, py, rad); c.arcTo(px, py, px + pw, py, rad); c.closePath();
+          c.fillStyle = "rgba(12,10,30,.74)"; c.fill(); c.lineWidth = 1.2 * u; c.strokeStyle = "rgba(232,201,138,.75)"; c.stroke();
+        }
         c.globalAlpha = e; c.drawImage(r.img, (W - r.w) / 2, r.y - r.bh / 2 + (1 - e) * 12 * u, r.w, r.bh);
       });
       c.restore();
@@ -257,7 +270,7 @@
         foot.value = e ? chan(e) : "";
         // hồ sơ chỉ ghi năm sinh thì ghi tuổi theo năm
         var who = !e && +occ.value === 0 && U.view().list.filter(function (x) { return x.id === picked; })[0], n = who && who.sinh && +who.sinh.nam, y = d0.getFullYear();
-        if (n && y > n) foot.value = L("Tròn " + (y - n) + " tuổi · năm " + y, "Turning " + (y - n) + " · " + y, (y - n) + " 岁 · " + y);
+        if (n && y > n) foot.value = chanChu(y - n, L("năm " + y, String(y), y + " 年"));
       };
       occ.addEventListener("change", autoFoot);
       var make = function () { var o = OCC[+occ.value]; return { left: 99, foot: foot.value.trim(), head: o[0](), title: name.value.trim() || L("Cả nhà thân yêu", "Dear family", "亲爱的家人"), wish: wish.value.trim() || o[1](), sub: "" }; };
@@ -304,7 +317,7 @@
       "<label>" + L("Tên hiện trên trời", "Name in the sky", "天空中的名字") + "<input class='inp ph-name' maxlength='40'></label>" +
       "<label>" + L("Dịp", "Occasion", "场合") + "<select class='inp ph-occ'>" + OCC.map(function (o, i) { return "<option value='" + i + "'>" + esc(o[0]()) + "</option>"; }).join("") + "</select></label>" +
       "<label>" + L("Lời chúc", "Message", "祝福语") + "<textarea class='inp ph-wish' rows='3' maxlength='120'>" + esc(OCC[0][1]()) + "</textarea></label>" +
-      "<label>" + L("Dòng chân trang", "Footer line", "底部文字") + "<input class='inp ph-foot' maxlength='60' placeholder='" + L("Tròn 70 tuổi · ngày 15/3/2027", "Turning 70 · 15/3/2027", "70 岁 · 15/3/2027") + "'></label>" +
+      "<label>" + L("Dòng chân trang", "Footer line", "底部文字") + "<input class='inp ph-foot' maxlength='80' placeholder='" + chanChu(70, L("còn 72 ngày (15/03/2027)", "in 72 days (15/03/2027)", "72 天后 (15/03/2027)")) + "'></label>" +
       "<button type='button' class='btn ph-go2'>" + L("Xem thử trên trời", "Preview", "预览") + "</button>" +
       "<button type='button' class='btn ph-rec'>" + L("🎬 Tạo video để gửi", "🎬 Make a video", "🎬 生成视频") + "</button></div><div class='ph-out' hidden></div>";
     var items = list.map(function (j, i) { return "<button type='button' class='btn' data-i='" + i + "'><b>" + esc(j.title) + "</b><small>" + esc([j.sub, when(j)].filter(Boolean).join(" · ")) + "</small></button>"; }).join("");
