@@ -12,4 +12,13 @@
 .ph-hello .ph-cap{bottom:110px}
 .ph-hello .ph-bt{top:calc(12px + env(safe-area-inset-top))}
 .ph-hello .ph-go{position:absolute!important;z-index:3;left:50%;transform:translateX(-50%);bottom:calc(28px + env(safe-area-inset-bottom));min-height:48px;padding:0 26px;white-space:nowrap;border-radius:999px;border:0;background:linear-gradient(180deg,#f6d27a,#c9972e);color:#2a1408;font:700 1rem system-ui,sans-serif;cursor:pointer}
+.ph-cap{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);left:0;bottom:0}
+.ph.rec{height:auto!important;min-height:0;aspect-ratio:9/16;width:min(100%,40vh);margin:0 auto}
+.ph.rec .ph-bt{display:none}
+.ph-make{display:flex;flex-direction:column;gap:10px;margin:0 0 14px}
+.ph-make label{display:flex;flex-direction:column;gap:4px}
+.ph-make .inp{width:100%}
+.ph-out{margin:0 0 14px}.ph-out[hidden]{display:none}
+.ph-out video{display:block;width:min(100%,300px);margin:0 auto 10px;border-radius:14px}
+.ph-row{display:flex;gap:8px;justify-content:center}
 /*ENDCSS:phaohoa*/

@@ -22,6 +22,14 @@
     return out.sort(function (a, b) { return a.left - b.left; });
   }
   function when(j) { return j.left === 99 ? "" : j.left === 0 ? L("Hôm nay", "Today", "今天") : L("Còn " + j.left + " ngày", "In " + j.left + " days", j.left + "天后") + " (" + j.date[0] + "/" + j.date[1] + ")"; }
+  var OCC = [
+    [function () { return L("Chúc mừng sinh nhật", "Happy birthday", "生日快乐"); }, function () { return L("Chúc luôn mạnh khỏe, bình an và nhiều niềm vui.", "Wishing you health, peace and joy.", "祝健康平安，喜乐常伴。"); }],
+    [function () { return L("Kính mừng thượng thọ", "Happy longevity", "恭祝福寿"); }, function () { return L("Kính chúc phúc thọ an khang, vui vầy cùng con cháu.", "Long life surrounded by family.", "福寿安康，儿孙满堂。"); }],
+    [function () { return L("Chúc mừng hạnh phúc", "Congratulations", "新婚快乐"); }, function () { return L("Trăm năm hạnh phúc, thuận vợ thuận chồng.", "A lifetime of happiness together.", "百年好合。"); }],
+    [function () { return L("Mừng tân gia", "Happy new home", "乔迁之喜"); }, function () { return L("Nhà mới bình an, làm ăn phát đạt.", "Peace and prosperity in your new home.", "新居平安，事业兴旺。"); }],
+    [function () { return L("Chúc mừng năm mới", "Happy New Year", "新年快乐"); }, function () { return L("An khang thịnh vượng, vạn sự như ý.", "Health and prosperity.", "万事如意。"); }],
+    [function () { return L("Chúc mừng", "Congratulations", "祝贺"); }, function () { return L("Cả dòng họ chung vui cùng bạn.", "The whole family celebrates with you.", "全族同喜。"); }]
+  ];
   var COL = [[45, 100], [350, 95], [195, 95], [130, 80], [285, 90], [18, 100], [55, 100]];
   function start(box, list) {
     var cv = box.querySelector("canvas"), c = cv.getContext("2d"), cap = box.querySelector(".ph-cap");
@@ -29,7 +37,7 @@
     var seq2 = 0, flash = null, W = 0, H = 0, D = 1, rockets = [], dots = [], letters = [], cur = null, idx = 0, auto = 0, ac = null, sound = false;
     var bg = document.createElement("canvas"), stars = [];
     function size() {
-      var r = box.getBoundingClientRect(); W = Math.round(r.width); H = Math.round(r.height); D = Math.min(root.devicePixelRatio || 1, 3); cv.width = W * D; cv.height = H * D; c.setTransform(D, 0, 0, D, 0, 0);
+      var r = box.getBoundingClientRect(); W = Math.round(r.width); H = Math.round(r.height); D = box.classList.contains("rec") ? 720 / W : Math.min(root.devicePixelRatio || 1, 3); cv.width = W * D; cv.height = H * D; c.setTransform(D, 0, 0, D, 0, 0);
       bg.width = W; bg.height = H; var g = bg.getContext("2d"), s = g.createLinearGradient(0, 0, 0, H); s.addColorStop(0, "#04061a"); s.addColorStop(.75, "#1a1440"); s.addColorStop(1, "#3b1c3c"); g.fillStyle = s; g.fillRect(0, 0, W, H);
       stars = []; for (var i = 0; i < 90; i++) { g.fillStyle = "rgba(255,255,255," + (.2 + Math.random() * .6) + ")"; g.fillRect(Math.random() * W, Math.random() * H * .6, 1.2, 1.2); }
       // làng quê: mái đình, nhà và luỹ tre
@@ -41,7 +49,7 @@
     }
     function boom(f) {
       if (!sound || !ac) return; var n = ac.createBufferSource(), len = ac.sampleRate * .7, b = ac.createBuffer(1, len, ac.sampleRate), d = b.getChannelData(0); for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.5);
-      var flt = ac.createBiquadFilter(); flt.type = "lowpass"; flt.frequency.value = f || 700; var gn = ac.createGain(); gn.gain.value = .35; n.buffer = b; n.connect(flt); flt.connect(gn); gn.connect(ac.destination); n.start();
+      var flt = ac.createBiquadFilter(); flt.type = "lowpass"; flt.frequency.value = f || 700; var gn = ac.createGain(); gn.gain.value = .35; n.buffer = b; n.connect(flt); flt.connect(gn); gn.connect(ac.destination); if (out) gn.connect(out); n.start();
     }
     var fx = document.createElement("canvas"), f = fx.getContext("2d"), sprites = {}, later = [], txt = null, glints = [], flashes = [], smoke = [], fountains = [], shot = 0;
     var GOLD = 43;
@@ -102,24 +110,44 @@
       else if (p.ev === "pop") { for (var j = 0; j < 4; j++) add(p.x, p.y, Math.random() * 6.283, .5 + Math.random() * 1.6 * k, { dk: .05, g: .02, h: GOLD, sz: 5, tw: 1 }); }
       else if (p.ev === "crackle") { for (var m = 0; m < 7; m++) add(p.x, p.y, Math.random() * 6.283, .8 + Math.random() * 2.4 * k, { dk: .055, g: .02, h: 55, sz: 6, strobe: 1 }); if (Math.random() < .25) boom(2600); }
     }
-    // chữ thư pháp vàng, vẽ một lần rồi hiện dần kèm ánh sáng lướt qua
-    function write(text) {
-      var o = document.createElement("canvas"), oh = 190; o.width = W * D; o.height = oh * D; var g = o.getContext("2d"); g.scale(D, D);
-      var fam = '"Dancing Script", "Playfair Display", Georgia, serif', fs = 92;
-      do { g.font = "700 " + fs + "px " + fam; fs -= 3; } while (g.measureText(text).width > W - 44 && fs > 28);
-      g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round";
-      g.shadowColor = "rgba(255,150,30,.95)"; g.shadowBlur = 26; g.fillStyle = "#ffb733"; g.fillText(text, W / 2, 95);
-      g.shadowBlur = 10; g.lineWidth = 4; g.strokeStyle = "rgba(90,30,0,.75)"; g.strokeText(text, W / 2, 95);
-      var gr = g.createLinearGradient(0, 95 - fs * .55, 0, 95 + fs * .55); gr.addColorStop(0, "#fffdf0"); gr.addColorStop(.45, "#ffe58a"); gr.addColorStop(.62, "#f2a72b"); gr.addColorStop(1, "#fff0a8"); g.shadowBlur = 0; g.fillStyle = gr; g.fillText(text, W / 2, 95);
-      var w = g.measureText(text).width; txt = { img: o, t0: performance.now(), y: H * .4 - 95, x0: W / 2 - w / 2 - 30, w: w + 60, h: oh, fs: fs }; glints = [];
+    // Chữ trên trời: từng ký tự hiện dần, nét mảnh, không viền
+    var HEAD = '"Be Vietnam Pro", system-ui, sans-serif', NAME = '"Playfair Display", "Noto Serif", Georgia, serif', WISH = '"Lora", "Noto Serif", Georgia, serif';
+    function wrap(g, text, max) {
+      var words = text.split(/\s+/), lines = [], line = "";
+      words.forEach(function (w) { var t = line ? line + " " + w : w; if (line && g.measureText(t).width > max) { lines.push(line); line = w; } else line = t; });
+      if (line) lines.push(line); return lines;
+    }
+    function write(j) {
+      var u = W / 390, max = W - 52 * u, rows = [], g = c;
+      function block(text, font, size, lh, color, gap, delay, maxLines) {
+        var lines; do { g.font = font.replace("#", Math.round(size * u)); lines = wrap(g, text, max); size -= 2; } while ((lines.length > maxLines || lines.some(function (l) { return g.measureText(l).width > max; })) && size > 11);
+        lines.forEach(function (l, i) { rows.push({ text: l, chars: Array.from(l.normalize("NFC")), font: g.font, h: (size + 2) * lh * u, gap: i ? 0 : gap * u, color: color, delay: delay + i * 250, size: (size + 2) * u }); });
+      }
+      block(j.head, "300 #px " + HEAD, 17, 1.5, "#e9e2d4", 0, 0, 2);
+      block(j.title, "600 #px " + NAME, 48, 1.22, "name", 12, 450, 2);
+      rows.push({ line: true, h: 1, gap: 18 * u, delay: 1300 });
+      if (j.wish) block(j.wish, "italic 600 #px " + WISH, 18, 1.55, "#f6efe0", 20, 1600, 4);
+      if (j.sub) block(j.sub, "400 #px " + HEAD, 13, 1.5, "rgba(233,226,212,.72)", 14, 2200, 2);
+      var total = rows.reduce(function (n, r) { return n + r.h + r.gap; }, 0), y = H * .46 - total / 2;
+      rows.forEach(function (r) { y += r.gap; r.y = y + r.h / 2; y += r.h; });
+      txt = { rows: rows, t0: performance.now(), mid: H * .46, half: total / 2 + 60 * u };
     }
     function drawText(ts) {
-      if (!txt) return; var k = Math.min(1, (ts - txt.t0) / 1300), e = 1 - Math.pow(1 - k, 3), edge = txt.x0 + txt.w * e;
-      c.save(); c.globalCompositeOperation = "source-over"; c.beginPath(); c.rect(0, txt.y, edge, txt.h); c.clip(); c.drawImage(txt.img, 0, txt.y, W, txt.h); c.restore();
-      c.save(); c.globalCompositeOperation = "lighter";
-      if (k < 1) for (var i = 0; i < 2; i++) glints.push({ x: edge, y: txt.y + 95 + (Math.random() - .5) * txt.fs, t0: ts, r: 5 + Math.random() * 9, v: .2 + Math.random() * .6 });
-      else if (Math.random() < .22) glints.push({ x: txt.x0 + 30 + Math.random() * (txt.w - 60), y: txt.y + 95 + (Math.random() - .5) * txt.fs * .8, t0: ts, r: 6 + Math.random() * 9, v: 0 });
-      glints = glints.filter(function (p) { var a = (ts - p.t0) / 800; if (a > 1) return false; var r = p.r * Math.sin(a * 3.14159), y = p.y + p.v * a * 40; c.globalAlpha = 1 - a * .4; c.drawImage(sprite(GOLD), p.x - r, y - r, r * 2, r * 2); c.fillStyle = "#fff"; c.fillRect(p.x - r, y - .5, r * 2, 1); c.fillRect(p.x - .5, y - r, 1, r * 2); return true; });
+      if (!txt) return; var el = ts - txt.t0, u = W / 390, fade = Math.min(1, el / 900);
+      c.save(); c.globalCompositeOperation = "source-over"; c.textBaseline = "middle"; c.textAlign = "left";
+      c.translate(W / 2, txt.mid); c.scale(1, txt.half / (W * .62));
+      var sc = c.createRadialGradient(0, 0, 0, 0, 0, W * .66); sc.addColorStop(0, "rgba(6,6,22," + .62 * fade + ")"); sc.addColorStop(.6, "rgba(6,6,22," + .36 * fade + ")"); sc.addColorStop(1, "rgba(6,6,22,0)");
+      c.fillStyle = sc; c.fillRect(-W, -W, W * 2, W * 2); c.restore();
+      c.save(); c.globalCompositeOperation = "source-over"; c.textBaseline = "middle"; c.textAlign = "left";
+      txt.rows.forEach(function (r) {
+        if (r.line) { var k = Math.max(0, Math.min(1, (el - r.delay) / 800)), w = 120 * u * (1 - Math.pow(1 - k, 3)); if (!w) return; var lg = c.createLinearGradient(W / 2 - w / 2, 0, W / 2 + w / 2, 0); lg.addColorStop(0, "rgba(232,201,138,0)"); lg.addColorStop(.5, "rgba(232,201,138,.95)"); lg.addColorStop(1, "rgba(232,201,138,0)"); c.globalAlpha = 1; c.fillStyle = lg; c.fillRect(W / 2 - w / 2, r.y, w, Math.max(1, u)); return; }
+        c.font = r.font; var full = c.measureText(r.text).width, x0 = W / 2 - full / 2, pre = "", step = Math.min(55, 900 / r.chars.length), fill = r.color;
+        if (r.color === "name") { fill = c.createLinearGradient(x0, r.y - r.size / 2, x0 + full, r.y + r.size / 2); var p = ((el / 4200) % 1.6) - .3; fill.addColorStop(0, "#f3dfb2"); [[p - .18, "#f3dfb2"], [p, "#ffffff"], [p + .18, "#f3dfb2"]].forEach(function (q) { if (q[0] > 0 && q[0] < 1) fill.addColorStop(q[0], q[1]); }); fill.addColorStop(1, "#e8c98a"); }
+        r.chars.forEach(function (ch, i) {
+          var k = Math.max(0, Math.min(1, (el - r.delay - i * step) / 650)), e = 1 - Math.pow(1 - k, 3), x = x0 + c.measureText(pre).width; pre += ch; if (!k) return;
+          c.globalAlpha = e; c.shadowColor = "rgba(0,0,0,.55)"; c.shadowBlur = 10 * D; c.shadowOffsetY = 2 * D; c.fillStyle = fill; c.fillText(ch, x, r.y + (1 - e) * 14 * u);
+        });
+      });
       c.restore();
     }
     function show(joy) {
@@ -134,11 +162,38 @@
       fountains.push({ x: W * .35, start: now + 7600, end: now + 9800, h: 130 }, { x: W * .65, start: now + 7600, end: now + 9800, h: 285 });
     }
     function celebrate(j) {
-      cur = j; cap.innerHTML = "<small>" + esc(j.head) + "</small><b>" + esc(j.title) + "</b><small>" + esc([j.sub, when(j)].filter(Boolean).join(" · ")) + "</small>";
-      txt = null; glints = []; shot = 0; show(j.left !== 99);
-      var go = function () { setTimeout(function () { if (cv.isConnected && cur === j) write(j.say); }, 900); };
-      if (document.fonts && document.fonts.load) document.fonts.load('700 60px "Dancing Script"', j.say).then(go, go); else go();
+      cur = j; cap.textContent = [j.head, j.title, j.wish, j.sub].filter(Boolean).join(". ");
+      txt = null; shot = 0; show(j.left !== 99);
+      var go = function () { setTimeout(function () { if (cv.isConnected && cur === j) write(j); }, 700); };
+      if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('600 40px "Playfair Display"', j.title), document.fonts.load('italic 600 18px "Lora"', j.wish || "a"), document.fonts.load('400 14px "Be Vietnam Pro"', j.head)]).then(go, go); else go();
       auto = performance.now() + 13500;
+    }
+    // quay lại đúng cảnh đang bắn thành video để gửi
+    var out = null, busy = false;
+    function audio() { if (!ac) { var A = root.AudioContext || root.webkitAudioContext; if (A) ac = new A(); } if (ac) { ac.resume(); if (!out && ac.createMediaStreamDestination) out = ac.createMediaStreamDestination(); } }
+    function record(btn, panel) {
+      if (busy) return;
+      if (!root.MediaRecorder || !cv.captureStream) { panel.hidden = false; panel.innerHTML = "<p>" + L("Trình duyệt này chưa quay được video. Bạn hãy mở trang bằng Safari hoặc Chrome bản mới, hoặc dùng tính năng ghi màn hình của điện thoại.", "This browser cannot record. Use a recent Safari or Chrome, or screen recording.", "此浏览器无法录制，请使用新版 Safari 或 Chrome，或手机录屏。") + "</p>"; return; }
+      busy = true; audio(); var wasSound = sound; sound = true; btn.disabled = true; panel.hidden = true;
+      box.classList.remove("full"); box.classList.add("rec"); size(); box.scrollIntoView({ block: "center" });
+      var j = cur, stream = cv.captureStream(30); if (out) out.stream.getAudioTracks().forEach(function (t) { stream.addTrack(t); });
+      var type = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm"].filter(function (t) { return MediaRecorder.isTypeSupported(t); })[0];
+      var rec, parts = [];
+      function done() { busy = false; sound = wasSound; btn.disabled = false; btn.textContent = L("🎬 Tạo video để gửi", "🎬 Make a video", "🎬 生成视频"); box.classList.remove("rec"); if (cv.isConnected) { size(); celebrate(j); } }
+      try { rec = new MediaRecorder(stream, type ? { mimeType: type, videoBitsPerSecond: 6e6 } : {}); } catch (e) { if (root.console) console.warn(e); done(); panel.hidden = false; panel.textContent = L("Không quay được video trên máy này. Hãy dùng ghi màn hình.", "Recording failed. Use screen recording.", "录制失败，请使用手机录屏。"); return; }
+      rec.ondataavailable = function (e) { if (e.data && e.data.size) parts.push(e.data); };
+      rec.onstop = function () {
+        var mime = (rec.mimeType || type || "video/webm").split(";")[0], name = "phao-hoa-" + (j.title || "chuc-mung").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) + (mime.indexOf("mp4") >= 0 ? ".mp4" : ".webm");
+        var blob = new Blob(parts, { type: mime }), url = URL.createObjectURL(blob), file = null;
+        try { file = new File([blob], name, { type: mime }); } catch (e) {}
+        var can = file && navigator.canShare && navigator.canShare({ files: [file] });
+        done(); if (!cv.isConnected) return;
+        panel.innerHTML = "<video controls playsinline src='" + url + "'></video><div class='ph-row'>" + (can ? "<button type='button' class='btn ph-share'>" + L("Gửi video", "Send", "发送") + "</button>" : "") + "<a class='btn' download='" + esc(name) + "' href='" + url + "'>" + L("Tải về máy", "Download", "下载") + "</a></div>";
+        panel.hidden = false; panel.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        if (can) panel.querySelector(".ph-share").onclick = function () { navigator.share({ files: [file], title: j.title }).catch(function () {}); };
+      };
+      celebrate(j); auto = 0; rec.start(500);
+      var left = 13; (function tick() { if (!cv.isConnected) { try { rec.stop(); } catch (e) {} return; } btn.textContent = L("Đang quay… còn " + left + " giây", "Recording… " + left + "s", "录制中… " + left + "秒"); if (left-- > 0) root.setTimeout(tick, 1000); else rec.stop(); })();
     }
     var last = 0, amb = 0;
     function frame(ts) {
@@ -179,23 +234,40 @@
       for (var yy = 0; yy < 74; yy += strip) { var src = wy - yy * (wy / 90); if (src < 0) break; c.drawImage(fx, 0, src * D, W * D, strip * D * 3, Math.sin(ts / 260 + yy * .55) * (1 + yy * .07), wy + yy, W, strip); }
       c.globalAlpha = 1; drawText(ts);
       if (!still && ts > amb && !later.length) { amb = ts + 1100 + Math.random() * 900; launch(W * (.12 + .76 * Math.random()), H * (Math.random() < .5 ? .1 + .15 * Math.random() : .52 + .14 * Math.random())); }
-      if (list.length > 1 && auto && ts > auto) { idx = (idx + 1) % list.length; celebrate(list[idx]); }
+      if (!busy && list.length > 1 && auto && ts > auto) { idx = (idx + 1) % list.length; celebrate(list[idx]); }
     }
     cv.onclick = function (e) { var r = cv.getBoundingClientRect(); launch(e.clientX - r.left, e.clientY - r.top); };
     var chips = box.parentNode.querySelectorAll(".ph-list button"); Array.prototype.forEach.call(chips, function (b) { b.onclick = function () { idx = +b.getAttribute("data-i"); celebrate(list[idx]); box.scrollIntoView({ block: "center", behavior: "smooth" }); }; });
+    var wrapEl = box.parentNode, form = wrapEl.querySelector(".ph-make");
+    if (form) {
+      var q = function (k) { return form.querySelector(k); }, who = q(".ph-who"), occ = q(".ph-occ"), name = q(".ph-name"), wish = q(".ph-wish");
+      var make = function () { var o = OCC[+occ.value]; return { left: 99, head: o[0](), title: name.value.trim() || L("Cả nhà thân yêu", "Dear family", "亲爱的家人"), wish: wish.value.trim() || o[1](), sub: "" }; };
+      who.onchange = function () { if (who.value) name.value = who.options[who.selectedIndex].getAttribute("data-n"); };
+      occ.onchange = function () { wish.value = OCC[+occ.value][1](); };
+      q(".ph-go2").onclick = function () { auto = 0; celebrate(make()); auto = 0; box.scrollIntoView({ block: "center", behavior: "smooth" }); };
+      q(".ph-rec").onclick = function () { var j = make(); if (name.value.trim()) cur = j; record(this, wrapEl.querySelector(".ph-out")); };
+    }
     box.querySelector(".ph-full").onclick = function () { box.classList.toggle("full"); size(); if (cur) write(cur.say); };
     box.querySelector(".ph-snd").onclick = function () { sound = !sound; if (sound && !ac) { var A = root.AudioContext || root.webkitAudioContext; if (A) ac = new A(); } if (ac && sound) ac.resume(); this.textContent = sound ? "🔊" : "🔇"; };
     root.addEventListener("resize", size); size(); root.requestAnimationFrame(frame);
-    celebrate(list[0] || { left: 99, head: L("Chúc", "Wishing", "祝"), title: L("Cả nhà an khang", "Peace to all", "阖家安康"), sub: "", say: L("An Khang", "Joy", "安康") });
-    if (!list.length) cap.querySelector("small:last-child").textContent = "";
+    celebrate(list[0] || { left: 99, head: L("Kính chúc", "Wishing", "恭祝"), title: L("Cả nhà an khang", "Peace to all", "阖家安康"), sub: "", wish: "" });
   }
   var seq = 0;
   P["phao-hoa"] = function () {
     var id = "ph-" + (++seq), list = joys(), title = L("Pháo hoa ngày vui", "Fireworks", "喜庆烟花");
     var tries = 0; (function wait() { var el = document.getElementById(id); if (el) return start(el, list); if (++tries < 60) root.setTimeout(wait, 30); })();
+    list.forEach(function (j) { if (j.wish === undefined) j.wish = j.tet ? OCC[4][1]() : j.left === 99 ? L("Chúc bé hay ăn chóng lớn.", "Grow up healthy.", "健康成长。") : j.sub.indexOf(L("Sinh nhật", "Birthday", "生日")) === 0 ? OCC[0][1]() : ""; });
+    var people = U.view().list.filter(function (p) { return p.con_song !== false; }).map(function (p) { return { id: p.id, n: U.nameOf(p.id) }; }).sort(function (a, b) { return a.n.localeCompare(b.n, "vi"); });
+    var make = "<div class='card ph-make'><h2>" + L("Tự làm lời chúc", "Make your own", "自定义祝福") + "</h2>" +
+      "<label>" + L("Chọn người trong dòng họ", "Pick a relative", "选择族人") + "<select class='inp ph-who'><option value=''>" + L("— Không chọn, tự gõ tên —", "— Type a name —", "— 手动输入 —") + "</option>" + people.map(function (p) { return "<option value='" + esc(p.id) + "' data-n='" + esc(p.n) + "'>" + esc(p.n) + "</option>"; }).join("") + "</select></label>" +
+      "<label>" + L("Tên hiện trên trời", "Name in the sky", "天空中的名字") + "<input class='inp ph-name' maxlength='40'></label>" +
+      "<label>" + L("Dịp", "Occasion", "场合") + "<select class='inp ph-occ'>" + OCC.map(function (o, i) { return "<option value='" + i + "'>" + esc(o[0]()) + "</option>"; }).join("") + "</select></label>" +
+      "<label>" + L("Lời chúc", "Message", "祝福语") + "<textarea class='inp ph-wish' rows='3' maxlength='120'>" + esc(OCC[0][1]()) + "</textarea></label>" +
+      "<button type='button' class='btn ph-go2'>" + L("Xem thử trên trời", "Preview", "预览") + "</button>" +
+      "<button type='button' class='btn ph-rec'>" + L("🎬 Tạo video để gửi", "🎬 Make a video", "🎬 生成视频") + "</button></div><div class='ph-out' hidden></div>";
     var items = list.map(function (j, i) { return "<button type='button' class='btn' data-i='" + i + "'><b>" + esc(j.title) + "</b><small>" + esc([j.sub, when(j)].filter(Boolean).join(" · ")) + "</small></button>"; }).join("");
     return { title: title, html: "<h1>" + esc(title) + "</h1><div><div class='ph' id='" + id + "'><canvas role='img' aria-label='" + esc(title) + "'></canvas><div class='ph-cap' aria-live='polite'></div><div class='ph-bt'><button type='button' class='ph-snd' aria-label='" + L("Tiếng pháo", "Sound", "声音") + "'>🔇</button><button type='button' class='ph-full' aria-label='" + L("Toàn màn hình", "Full screen", "全屏") + "'>⛶</button></div></div>" +
-      "<p class='muted'>" + esc(list.length ? L("Chạm lên trời để bắn pháo. Chạm một tên dưới đây để mừng riêng người đó.", "Tap the sky to launch. Tap a name below to celebrate.", "轻触天空放烟花，点名字单独庆祝。") : L("30 ngày tới chưa có sinh nhật hay ngày lễ nào. Bạn vẫn có thể chạm lên trời để bắn pháo.", "No birthdays or holidays in the next 30 days. You can still tap the sky.", "未来30天暂无喜事，仍可轻触天空放烟花。")) + "</p><div class='ph-list'>" + items + "</div>" + (list.length ? "<p><a class='btn' href='#thiep'>" + L("Làm thiệp gửi lời chúc", "Make a card", "制作贺卡") + "</a></p>" : "") + "</div>" };
+      "<p class='muted'>" + esc(list.length ? L("Chạm lên trời để bắn pháo. Chạm một tên dưới đây để mừng riêng người đó.", "Tap the sky to launch. Tap a name below to celebrate.", "轻触天空放烟花，点名字单独庆祝。") : L("30 ngày tới chưa có sinh nhật hay ngày lễ nào. Bạn vẫn có thể chạm lên trời để bắn pháo.", "No birthdays or holidays in the next 30 days. You can still tap the sky.", "未来30天暂无喜事，仍可轻触天空放烟花。")) + "</p>" + make + "<div class='ph-list'>" + items + "</div>" + (list.length ? "<p><a class='btn' href='#thiep'>" + L("Làm thiệp gửi lời chúc", "Make a card", "制作贺卡") + "</a></p>" : "") + "</div>" };
   };
   // Màn chào pháo hoa khi mở trang đúng ngày Tết (mỗi máy một lần trong ngày)
   function greet() {
@@ -207,7 +279,7 @@
     w.innerHTML = "<div class='ph full'><canvas></canvas><div class='ph-cap'></div><div class='ph-bt'><button type='button' class='ph-snd' aria-label='" + L("Tiếng pháo", "Sound", "声音") + "'>🔇</button><button type='button' class='ph-full' hidden></button></div><button type='button' class='ph-go'>" + L("Vào trang gia phả", "Enter", "进入族谱") + "</button></div>";
     document.body.appendChild(w); var go = w.querySelector(".ph-go"); go.onclick = function () { w.remove(); }; go.focus();
     w.addEventListener("keydown", function (e) { if (e.key === "Escape") w.remove(); });
-    start(w.querySelector(".ph"), today.slice(0, 1));
+    today[0].wish = OCC[4][1](); start(w.querySelector(".ph"), today.slice(0, 1));
   }
   root.setTimeout(greet, 2500);
   var g = U.GROUPS.filter(function (x) { return x[0] === "lich"; })[0];
