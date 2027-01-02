@@ -102,7 +102,7 @@
     // theme xanh trời sáng: nền trời, đường và đốm đổi sang màu đậm (không cộng sáng)
     var day = false, isDay = function () { return document.documentElement.getAttribute("data-theme") === "troi"; };
     var dayC = document.createElement("canvas"); dayC.width = 16; dayC.height = 256;
-    var dx = dayC.getContext("2d"), dgr = dx.createLinearGradient(0, 0, 0, 256); dgr.addColorStop(0, "#b9defb"); dgr.addColorStop(.55, "#e2f2ff"); dgr.addColorStop(1, "#fbfdff"); dx.fillStyle = dgr; dx.fillRect(0, 0, 16, 256);
+    var dx = dayC.getContext("2d"), dgr = dx.createLinearGradient(0, 0, 0, 256); dgr.addColorStop(0, "#6fb2f0"); dgr.addColorStop(.5, "#b7dbfa"); dgr.addColorStop(1, "#fff3dc"); dx.fillStyle = dgr; dx.fillRect(0, 0, 16, 256);
     var daySky = new T.CanvasTexture(dayC); if (T.SRGBColorSpace) daySky.colorSpace = T.SRGBColorSpace;
     var DAY = { "#fff": "#1563ba", "#ffffff": "#1563ba", "#ffd27a": "#d17c00", "#6fd8ff": "#00849c", "#c9a86a": "#b08d48", "#ff7a1f": "#e2500a" };
     // bảng màu chuyển sắc theo độ cao (đời): [nền tối], [nền sáng]
@@ -143,6 +143,16 @@
     var treeY = hiY;
     var glow = function (v, s, color, to) { var m = new T.Sprite(new T.SpriteMaterial({ map: map, color: color || "#fff", transparent: true, depthWrite: false, blending: T.AdditiveBlending })); m.material.userData.h = v.y / hiY; ink(m.material, color || "#fff"); m.position.copy(v); m.scale.setScalar(s); (to || tree).add(m); return m; };
     var sizes = N.map(function (n, i) { return i ? Math.max(.2, .66 - n.d * .07) : 1.4; }), dots = N.map(function (n, i) { return glow(n.pos, sizes[i]); });
+    var disc = document.createElement("canvas"); disc.width = disc.height = 64;
+    var kg = disc.getContext("2d"); kg.shadowColor = "rgba(10,40,80,.45)"; kg.shadowBlur = 6; kg.fillStyle = "#fff"; kg.beginPath(); kg.arc(32, 32, 24, 0, 7); kg.fill(); kg.shadowBlur = 0;
+    var mapDay = new T.CanvasTexture(disc);
+    var cores = N.map(function (n, i) { var m = new T.Sprite(new T.SpriteMaterial({ map: mapDay, transparent: true, depthWrite: false, depthTest: false })); m.position.copy(n.pos); m.renderOrder = 3; m.visible = false; tree.add(m); var rim = new T.Sprite(new T.SpriteMaterial({ map: mapDay, transparent: true, depthWrite: false, depthTest: false })); rim.position.copy(n.pos); rim.renderOrder = 2; rim.visible = false; tree.add(rim); m.userData.rim = rim; return m; });
+    var trunks = N.map(function (n, i) { if (!i) return null; var r = Math.max(.028, Math.min(.17, .016 + .03 * Math.sqrt(n.w))); var m = new T.Mesh(new T.TubeGeometry(curve(i, 0), 24, r, 6), new T.MeshBasicMaterial({ transparent: true })); m.visible = false; tree.add(m); return m; });
+    function paintDay() {
+      var tint = function (h) { return PALS[pal].d ? ramp(h) : new T.Color("#8a4b08").lerp(new T.Color("#d98e04"), Math.max(0, Math.min(1, h))); };
+      trunks.forEach(function (m, i) { if (m) m.material.color.copy(tint(N[i].pos.y / hiY)); });
+      cores.forEach(function (m, i) { m.material.color.copy(tint(N[i].pos.y / hiY)); });
+    }
     var dust = []; for (var d = 0; d < 500; d++) dust.push(rnd(-35, 35), rnd(-18, 34), rnd(-35, 35));
     var sg = new T.BufferGeometry(); sg.setAttribute("position", new T.Float32BufferAttribute(dust, 3)); var stars = new T.Points(sg, new T.PointsMaterial({ size: .07, color: "#7d6f55" })); scn.add(stars);
 
@@ -354,6 +364,7 @@
       scn.background = glass ? sky : day ? daySky : dark; stars.visible = !glass && !day;
       uni.pal.value = PALS[pal].d ? 1 : 0; if (PALS[pal].d) [0, 1, 2, 3].forEach(function (i) { uni["c" + i].value.set((day ? PALS[pal].l : PALS[pal].d)[i]); });
       scn.traverse(function (o) { if (o.material && o.material.userData.c) ink(o.material, o.material.userData.c); });
+      if (day) paintDay();
     }
     var bPal = btn("", function () { pal = (pal + 1) % PALS.length; try { localStorage.setItem("gp.dc.pal", pal); } catch (e) {} skin(); palText(); }, top);
     var bReplay = btn("↻ " + L("Chạy lại", "Replay", "重播"), function () {
@@ -377,6 +388,7 @@
       uni.year.value = shown;
       var fade = sel.length || gio ? .3 : 1, ss = T.MathUtils.smoothstep;
       dots.forEach(function (d, i) { var k = ss(shown - N[i].ey, -3, 9), a = ss(uni.grow.value - N[i].T, -.1, .7), flash = i ? 4 * k * (1 - k) + a * (1 - a) * 1.6 : 0; d.visible = k * a > .001; d.material.opacity = fade * k * a; d.scale.setScalar(sizes[i] * (.3 + .7 * k * a + flash * .8)); });
+      trunks.forEach(function (m, i) { var on = day && !glass && uni.grow.value > N[i].T && N[i].ey <= shown; if (m) { m.visible = on; m.material.opacity = sel.length || gio ? .28 : 1; } var on0 = day && !glass && uni.grow.value > N[i].T - .1 && N[i].ey <= shown; cores[i].visible = on0; cores[i].material.opacity = sel.length || gio ? .4 : 1; var cs = Math.max(.34, sizes[i] * .7), rim = cores[i].userData.rim; cores[i].scale.setScalar(cs); rim.visible = on0; rim.material.opacity = cores[i].material.opacity; rim.scale.setScalar(cs * 1.55); if (day) dots[i].visible = false; });
       candles.forEach(function (c, i) { c.scale.setScalar(c.userData.s * (still ? 1 : 1 + Math.sin(t * 4 + (i >> 1) * 2) * .28)); });
       runners.forEach(function (r) { r[0].getPoint(still ? .5 : (t * .45 + r[2]) % 1, r[1].position); });
       if (glass) { var e = 1 - Math.exp(-dt * 6); cards.forEach(function (c, key) { c.o.position.lerp(c.to, e); c.o.scale.setScalar(c.o.scale.x + ((c.out ? 0 : 1) - c.o.scale.x) * e); if (c.out && c.o.scale.x < .04) { freeCard(c.o); cards.delete(key); } }); var ready = true; cards.forEach(function (c) { if (!c.out && c.o.position.distanceTo(c.to) >= .25) ready = false; }); links.forEach(function (l) { l.m.visible = l.dot.visible = ready; l.path.getPointAt(still ? .5 : (t * .4 + l.o) % 1, l.dot.position); }); }
