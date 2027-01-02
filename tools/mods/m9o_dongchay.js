@@ -291,7 +291,7 @@
       frame();
     }
     function setGlass(on, a) {
-      endAnc(); glass = on; tree.visible = true; cardsG.visible = on; uni.dim.value = 1; stars.visible = !on && !day; controls.autoRotate = !on && !still && !namesOn; scn.background = on ? sky : day ? daySky : dark; box.classList.toggle("kinh", on);
+      endAnc(); glass = on; tree.visible = true; cardsG.visible = on; uni.dim.value = 1; stars.visible = !on && !day; controls.autoRotate = !on && !still; scn.background = on ? sky : day ? daySky : dark; box.classList.toggle("kinh", on);
       bGlass.setAttribute("aria-pressed", on); bGlass.textContent = on ? "← " + L("Dòng chảy", "Flow", "长河") : L("Thẻ 3D", "3D cards", "三维卡片"); time.hidden = on; bCmp.hidden = bGio.hidden = on;
       if (on) { clearLit(); showCards(a); if (G.innerWidth < 1100) setFull(true); } else { cards.forEach(function (c) { freeCard(c.o); }); cards.clear(); freeLinks(); light(); frame(); }
     }
@@ -300,7 +300,7 @@
     var bAnc = btn(L("Tổ tiên", "Ancestors", "祖先"), function () { if (ancOn) { endAnc(); light(); return; } var v = GP.store.S.viewer, by = U.view().by; setAnc(sel.length && !gio ? N[sel[0]].id : v && v.person_id && by[v.person_id] ? v.person_id : N[N.length - 1].id); }, row);
     var bGio = btn(L("Sắp giỗ", "Memorials", "忌日"), function () { endAnc(); gio = !gio; bGio.setAttribute("aria-pressed", gio); sel = []; compare = false; bCmp.setAttribute("aria-pressed", false); setYear(now); light(); }, row);
     var bGlass = btn(L("Thẻ 3D", "3D cards", "三维卡片"), function () { var a = sel.length ? sel[0] : 0; gio = false; bGio.setAttribute("aria-pressed", false); setGlass(!glass, a); }, row);
-    btn(L("Toàn cảnh", "Overview", "全景"), function () { if (glass) { setGlass(false); } endAnc(); sel = []; gio = compare = false; bGio.setAttribute("aria-pressed", false); bCmp.setAttribute("aria-pressed", false); setYear(now); controls.autoRotate = !still && !namesOn; light(); frame(); }, row);
+    btn(L("Toàn cảnh", "Overview", "全景"), function () { if (glass) { setGlass(false); } endAnc(); sel = []; gio = compare = false; bGio.setAttribute("aria-pressed", false); bCmp.setAttribute("aria-pressed", false); setYear(now); controls.autoRotate = !still; light(); frame(); }, row);
     var play = btn("▶", function () { if (playing) { playing = false; play.textContent = "▶"; return; } sel = []; gio = false; light(); playing = true; play.textContent = "❚❚"; if (shown >= now) shown = minY; }, time);
     var range = E("input"), yv = E("output", "", String(now)); range.type = "range"; range.min = minY; range.max = now; range.value = now; range.setAttribute("aria-label", L("Năm", "Year", "年份")); time.append(range, yv);
     function setYear(y) { playing = false; play.textContent = "▶"; range.value = y; yv.textContent = y; target = y >= now ? END : y; if (y >= now) shown = END; }
@@ -324,18 +324,19 @@
     // tên hiện sẵn: ưu tiên đời trên, tên nào đè nhau thì ẩn, phóng to sẽ hiện thêm
     var namesOn = true, nameBox = E("div", "dc-tags"); box.insertBefore(nameBox, top);
     var names = N.map(function (n, i) { var e = E("div", "dc-tag w nm", n.name); e.style.visibility = "hidden"; nameBox.appendChild(e); return { i: i, e: e }; }).sort(function (a, b) { return N[a.i].d - N[b.i].d || N[b.i].w - N[a.i].w; });
-    var bName = btn(L("Ẩn tên", "Hide names", "隐藏姓名"), function () { namesOn = !namesOn; tagBox.style.display = namesOn ? "" : "none"; bName.textContent = namesOn ? L("Ẩn tên", "Hide names", "隐藏姓名") : L("Hiện tên", "Show names", "显示姓名"); controls.autoRotate = !namesOn && !still && !sel.length; }, top);
-    controls.autoRotate = false;
+    var bName = btn(L("Ẩn tên", "Hide names", "隐藏姓名"), function () { namesOn = !namesOn; tagBox.style.display = namesOn ? "" : "none"; bName.textContent = namesOn ? L("Ẩn tên", "Hide names", "隐藏姓名") : L("Hiện tên", "Show names", "显示姓名"); controls.autoRotate = !still && !sel.length && !gio; }, top);
+    controls.autoRotate = !still; controls.autoRotateSpeed = .45;
     function placeNames() {
       var on = namesOn && !glass && !ancOn && !sel.length && !gio, used = [], w = box.clientWidth, pw = box.classList.contains("ben") ? panel.offsetWidth + 16 : 0, limit = box.clientHeight - (pw ? 8 : panel.offsetHeight + 8);
-      names.forEach(function (x) { var n = N[x.i], show = false; if (on && n.ey <= shown && uni.grow.value > n.T) { var q = screen(n.pos), px = q[0], py = q[1]; show = px > 20 && px < w - pw - 20 && py > 36 && py < limit && !used.some(function (u) { return Math.abs(u[0] - px) < 78 && Math.abs(u[1] - py) < 36; }); if (show) { used.push([px, py]); x.e.style.transform = "translate(" + px + "px," + py + "px) translate(-50%,7px)"; } } x.e.style.visibility = show ? "" : "hidden"; });
+      names.slice().sort(function (a, b) { return (b.on ? 1 : 0) - (a.on ? 1 : 0); }).forEach(function (x) { var n = N[x.i], show = false, mx = x.on ? 66 : 84, my = x.on ? 28 : 42; if (on && n.ey <= shown && uni.grow.value > n.T) { var q = screen(n.pos), px = q[0], py = q[1]; show = px > 20 && px < w - pw - 20 && py > 36 && py < limit && !used.some(function (u) { return Math.abs(u[0] - px) < mx && Math.abs(u[1] - py) < my; }); if (show) { used.push([px, py]); x.e.style.transform = "translate(" + px + "px," + py + "px) translate(-50%,7px)"; } } x.on = show; x.e.style.visibility = show ? "" : "hidden"; });
     }
     soon = upcomingGio(M); candles = []; soon.forEach(function (o) { [[3.2, "#ff7a1f"], [1.2, "#ffd27a"]].forEach(function (g) { var c = glow(N[o.i].pos, g[0], g[1]); c.userData.s = g[0]; c.material.depthTest = false; c.visible = false; candles.push(c); }); });
-    function side() { var w = box.clientWidth, h = box.clientHeight, on = w >= 760 && w > h * .95; box.classList.toggle("ben", on); return on ? panel.offsetWidth + 16 : 0; }
-    function offset() { var w = box.clientWidth, h = box.clientHeight; if (!w || !h) return; var pw = side(); controls.zoomToCursor = !ancOn; camera.setViewOffset(w, h, pw / 2, pw ? -20 : w < 700 || ancOn ? (panel.offsetHeight - 50) / 2 : 0, w, h); }
+    function tablet() { return box.clientWidth >= 600 && Math.max(G.innerWidth, G.innerHeight) <= 1400 && G.matchMedia && G.matchMedia("(pointer: coarse)").matches; }
+    function side() { var tb = tablet(); box.classList.toggle("bang", tb); var w = box.clientWidth, h = box.clientHeight, on = !tb && w >= 760 && w > h * .95; box.classList.toggle("ben", on); return on ? panel.offsetWidth + 16 : 0; }
+    function offset() { var w = box.clientWidth, h = box.clientHeight; if (!w || !h) return; var pw = side(); controls.zoomToCursor = !ancOn; camera.setViewOffset(w, h, pw / 2, pw ? -20 : w < 700 || ancOn || tablet() ? (panel.offsetHeight - 50) / 2 : 0, w, h); }
     function frame() {
       var w = box.clientWidth, h = box.clientHeight, t = Math.tan(20 * Math.PI / 180), d, pw = side(), asp = h ? (w - pw) / h : camera.aspect;
-      var free = pw ? .84 : w < 700 ? Math.max(.34, (h - panel.offsetHeight - 70) / h) : .86;
+      var free = pw ? .84 : w < 700 || tablet() ? Math.max(.34, (h - panel.offsetHeight - 70) / h) : .86;
       if (ancOn) {
         var room = pw ? .86 : Math.max(.34, (h - panel.offsetHeight - 70) / h);
         d = Math.max((ancH + 3) / (2 * t * room), (ancR * 2 + 2) / (2 * t * asp)) + 2;
