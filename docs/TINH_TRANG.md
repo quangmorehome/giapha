@@ -357,3 +357,4 @@
 - v1.366.0: pháo hoa nét hơn (lõi sắc, tia mảnh, bớt quầng và khói), bỏ hình trái tim.
 - v1.367.0: pháo hoa — chữ kiểu mới vẽ trong cảnh, tự chọn người/gõ lời chúc, quay video 12 giây (720×1280) để gửi hoặc tải về.
 - v1.368.0: trang Bản đồ sao di cư (#sao-di-cu, nhóm Nơi chốn): đọc tỉnh/thành từ Nơi sinh/địa chỉ (m9v_saodicu).
+- v1.369.0: trang Phim dòng họ (#phim-ho, nhóm Tổ tiên): trình chiếu theo đời, nhạc tự tạo, lưu thành video (m9w_phim). Chưa thử trên iPhone thật.
