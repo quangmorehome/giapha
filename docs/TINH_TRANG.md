@@ -361,3 +361,4 @@
 - v1.370.0: sửa lịch bị kéo dài (trùng lớp .sd với bản đồ sao); bản đồ sao chuyển vào nhóm Tổ tiên; gỡ Phim dòng họ.
 - v1.371.0: màn chào pháo hoa cho các dịp lễ vui (Tết DL, giao thừa, Tết ÂL, Nguyên tiêu, Giỗ Tổ, 30/4, 1/5, 2/9, Trung thu); nút xem thử trên trang Pháo hoa.
 - v1.372.0: pháo hoa: ô tìm người (không dấu) thay danh sách; chữ vẽ sẵn, cỡ đồng đều, hết giật; dịp lễ/Tết trang mở đầu dùng pháo hoa mới.
+- v1.373.0: trang mở đầu giữ nền cũ, pháo hoa mới bắn chồng lên (thay video); bỏ màn chào riêng.
