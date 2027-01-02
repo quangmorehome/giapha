@@ -359,3 +359,4 @@
 - v1.368.0: trang Bản đồ sao di cư (#sao-di-cu, nhóm Nơi chốn): đọc tỉnh/thành từ Nơi sinh/địa chỉ (m9v_saodicu).
 - v1.369.0: trang Phim dòng họ (#phim-ho, nhóm Tổ tiên): trình chiếu theo đời, nhạc tự tạo, lưu thành video (m9w_phim). Chưa thử trên iPhone thật.
 - v1.370.0: sửa lịch bị kéo dài (trùng lớp .sd với bản đồ sao); bản đồ sao chuyển vào nhóm Tổ tiên; gỡ Phim dòng họ.
+- v1.371.0: màn chào pháo hoa cho các dịp lễ vui (Tết DL, giao thừa, Tết ÂL, Nguyên tiêu, Giỗ Tổ, 30/4, 1/5, 2/9, Trung thu); nút xem thử trên trang Pháo hoa.

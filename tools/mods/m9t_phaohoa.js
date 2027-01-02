@@ -267,21 +267,48 @@
       "<button type='button' class='btn ph-rec'>" + L("🎬 Tạo video để gửi", "🎬 Make a video", "🎬 生成视频") + "</button></div><div class='ph-out' hidden></div>";
     var items = list.map(function (j, i) { return "<button type='button' class='btn' data-i='" + i + "'><b>" + esc(j.title) + "</b><small>" + esc([j.sub, when(j)].filter(Boolean).join(" · ")) + "</small></button>"; }).join("");
     return { title: title, html: "<h1>" + esc(title) + "</h1><div><div class='ph' id='" + id + "'><canvas role='img' aria-label='" + esc(title) + "'></canvas><div class='ph-cap' aria-live='polite'></div><div class='ph-bt'><button type='button' class='ph-snd' aria-label='" + L("Tiếng pháo", "Sound", "声音") + "'>🔇</button><button type='button' class='ph-full' aria-label='" + L("Toàn màn hình", "Full screen", "全屏") + "'>⛶</button></div></div>" +
-      "<p class='muted'>" + esc(list.length ? L("Chạm lên trời để bắn pháo. Chạm một tên dưới đây để mừng riêng người đó.", "Tap the sky to launch. Tap a name below to celebrate.", "轻触天空放烟花，点名字单独庆祝。") : L("30 ngày tới chưa có sinh nhật hay ngày lễ nào. Bạn vẫn có thể chạm lên trời để bắn pháo.", "No birthdays or holidays in the next 30 days. You can still tap the sky.", "未来30天暂无喜事，仍可轻触天空放烟花。")) + "</p>" + make + "<div class='ph-list'>" + items + "</div>" + (list.length ? "<p><a class='btn' href='#thiep'>" + L("Làm thiệp gửi lời chúc", "Make a card", "制作贺卡") + "</a></p>" : "") + "</div>" };
+      "<p class='muted'>" + esc(list.length ? L("Chạm lên trời để bắn pháo. Chạm một tên dưới đây để mừng riêng người đó.", "Tap the sky to launch. Tap a name below to celebrate.", "轻触天空放烟花，点名字单独庆祝。") : L("30 ngày tới chưa có sinh nhật hay ngày lễ nào. Bạn vẫn có thể chạm lên trời để bắn pháo.", "No birthdays or holidays in the next 30 days. You can still tap the sky.", "未来30天暂无喜事，仍可轻触天空放烟花。")) + "</p>" + make + "<div class='card ph-make'><h2>" + L("Màn chào ngày lễ", "Holiday welcome screen", "节日欢迎画面") + "</h2><p class='muted'>" + L("Tự hiện khi mở trang đúng ngày lễ, mỗi máy một lần trong ngày.", "Shows once a day on holidays.", "节日当天首次打开时显示。") + "</p><label>" + L("Chọn dịp để xem thử", "Pick a holiday", "选择节日") + "<select class='inp'>" + Object.keys(LE).map(function (k) { return "<option value='" + k + "'>" + esc(LE[k](new Date().getFullYear())[1]) + "</option>"; }).join("") + "</select></label><button type='button' class='btn ph-try'>" + L("Xem thử màn chào", "Preview", "预览") + "</button></div>" + "<div class='ph-list'>" + items + "</div>" + (list.length ? "<p><a class='btn' href='#thiep'>" + L("Làm thiệp gửi lời chúc", "Make a card", "制作贺卡") + "</a></p>" : "") + "</div>" };
   };
-  // Màn chào pháo hoa khi mở trang đúng ngày Tết (mỗi máy một lần trong ngày)
-  function greet() {
-    var today = joys().filter(function (j) { return j.tet && j.left === 0; }); if (!today.length) return;
-    var d = new Date(), key = d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
-    try { if (localStorage.getItem("gp.phaohoa.chao") === key) return; localStorage.setItem("gp.phaohoa.chao", key); } catch (e) {}
-    if (location.hash === "#phao-hoa") return;
-    var w = document.createElement("div"); w.className = "ph-hello"; w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.setAttribute("aria-label", today[0].head);
+  // Màn chào pháo hoa khi mở trang đúng dịp lễ vui (mỗi máy một lần trong ngày). Ngày giỗ, Vu Lan, Thanh minh không bắn pháo.
+  // khoa: [tiêu đề nhỏ, chữ lớn trên trời, lời chúc]
+  var LE = {
+    tet_duong: function (y) { return [L("Chúc mừng năm mới", "Happy New Year", "新年快乐"), L("Năm Mới " + y, "Happy " + y, "新年快乐"), OCC[4][1]()]; },
+    giao_thua: function () { return [L("Đêm giao thừa", "New Year's Eve", "除夕"), L("Giao Thừa", "Lunar Eve", "除夕夜"), L("Tiễn năm cũ, đón năm mới bình an, sum vầy.", "Farewell to the old year, welcome the new.", "辞旧迎新，阖家团圆。")]; },
+    tet1: function () { return [L("Chúc mừng năm mới", "Happy New Year", "新年快乐"), L("Xuân Mới", "Lunar New Year", "春节"), OCC[4][1]()]; },
+    ram_gieng: function () { return [L("Vui đón", "Celebrating", "喜迎"), L("Nguyên Tiêu", "Lanterns", "元宵节"), L("Rằm tháng Giêng an lành, cả nhà hòa thuận.", "Peace and harmony to the family.", "元宵安康，阖家和睦。")]; },
+    gio_to: function () { return [L("Mùng 10 tháng 3, nhớ ơn Vua Hùng", "Hùng Kings' Day", "雄王祭"), L("Giỗ Tổ", "Hùng Kings", "雄王祭"), L("Uống nước nhớ nguồn, đời đời ghi nhớ công ơn tổ tiên.", "Remember the source of the water we drink.", "饮水思源，铭记祖恩。")]; },
+    giai_phong: function () { return [L("Mừng ngày lễ", "Holiday", "节日快乐"), L("30 tháng 4", "April 30", "4月30日"), L("Đất nước thống nhất, gia đình sum họp.", "A united country, a family together.", "山河统一，阖家团聚。")]; },
+    lao_dong: function () { return [L("Mừng ngày lễ", "Holiday", "节日快乐"), L("Mùng 1/5", "May 1", "5月1日"), L("Chúc cả nhà nghỉ lễ vui vẻ, mạnh khỏe.", "Enjoy the holiday.", "节日愉快，身体健康。")]; },
+    quoc_khanh: function () { return [L("Mừng ngày lễ", "Holiday", "节日快乐"), L("Quốc Khánh", "September 2", "国庆节"), L("Mừng Tết Độc lập, chúc cả nhà bình an, hạnh phúc.", "Happy Independence Day.", "国庆快乐，阖家幸福。")]; },
+    trung_thu: function () { return [L("Vui đón", "Celebrating", "喜迎"), L("Trung Thu", "Mid-Autumn", "中秋节"), L("Trăng rằm sum vầy, chúc các cháu vui khỏe, ngoan ngoãn.", "A bright moon and a warm reunion.", "月圆人团圆。")]; }
+  };
+  function leHomNay() {
+    try {
+      var d = new Date(), dm = [d.getDate(), d.getMonth() + 1, d.getFullYear()];
+      var e = GP.io.upcoming(U.view().list, dm, dm).filter(function (x) { return x.loai === "le" && LE[x.khoa]; })[0];
+      return e ? e.khoa : null;
+    } catch (er) { if (root.console) console.warn(er); return null; }
+  }
+  function hello(khoa) {
+    var t = LE[khoa](new Date().getFullYear()), j = { tet: true, left: 0, head: t[0], say: t[1], title: t[1], wish: t[2], sub: "" };
+    var w = document.createElement("div"); w.className = "ph-hello"; w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.setAttribute("aria-label", t[0] + " " + t[1]);
     w.innerHTML = "<div class='ph full'><canvas></canvas><div class='ph-cap'></div><div class='ph-bt'><button type='button' class='ph-snd' aria-label='" + L("Tiếng pháo", "Sound", "声音") + "'>🔇</button><button type='button' class='ph-full' hidden></button></div><button type='button' class='ph-go'>" + L("Vào trang gia phả", "Enter", "进入族谱") + "</button></div>";
     document.body.appendChild(w); var go = w.querySelector(".ph-go"); go.onclick = function () { w.remove(); }; go.focus();
     w.addEventListener("keydown", function (e) { if (e.key === "Escape") w.remove(); });
-    today[0].wish = OCC[4][1](); start(w.querySelector(".ph"), today.slice(0, 1));
+    start(w.querySelector(".ph"), [j]);
+  }
+  function greet() {
+    var khoa = leHomNay(); if (!khoa) return;
+    var d = new Date(), key = d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+    try { if (localStorage.getItem("gp.phaohoa.chao") === key) return; localStorage.setItem("gp.phaohoa.chao", key); } catch (e) {}
+    if (location.hash !== "#phao-hoa") hello(khoa);
   }
   root.setTimeout(greet, 2500);
+  // Nút "Xem thử màn chào" trên trang pháo hoa
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest(".ph-try"); if (!b) return;
+    var s = b.parentNode.querySelector("select"); hello(s.value);
+  });
   var g = U.GROUPS.filter(function (x) { return x[0] === "lich"; })[0];
   if (g && !g[2].some(function (x) { return x[0] === "phao-hoa"; })) g[2].splice(2, 0, ["phao-hoa", "nav.phao_hoa"]);
 })(typeof window !== "undefined" ? window : globalThis);
