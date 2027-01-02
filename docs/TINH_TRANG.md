@@ -366,3 +366,4 @@
 - v1.375.0: Dòng chảy 3D: ẩn/hiện tên áp dụng cả khi chọn người và xem Tổ tiên; tên không đè, không nháy; nút Chạy lại; chặn phóng to khi chạm đúp. Lỗi chữ nút bảng màu "tụt lên" khi toàn màn hình chưa tái hiện được.
 - v1.376.0: chân màn pháo hoa: "Sinh nhật · N tuổi · còn X ngày (dd/mm/yyyy)" trong khung viền vàng.
 - v1.377.0: Dòng chảy 3D nền sáng: thân nhánh đặc to dần về gốc, đốm người viền trắng, trời đậm hơn.
+- v1.378.0: Dòng chảy 3D nền sáng: thẻ tên nhỏ và trong hơn.
