@@ -362,3 +362,4 @@
 - v1.371.0: màn chào pháo hoa cho các dịp lễ vui (Tết DL, giao thừa, Tết ÂL, Nguyên tiêu, Giỗ Tổ, 30/4, 1/5, 2/9, Trung thu); nút xem thử trên trang Pháo hoa.
 - v1.372.0: pháo hoa: ô tìm người (không dấu) thay danh sách; chữ vẽ sẵn, cỡ đồng đều, hết giật; dịp lễ/Tết trang mở đầu dùng pháo hoa mới.
 - v1.373.0: trang mở đầu giữ nền cũ, pháo hoa mới bắn chồng lên (thay video); bỏ màn chào riêng.
+- v1.374.0: pháo hoa: dòng chân trang "Tròn … tuổi · ngày …" (tự điền khi chọn người có ngày sinh, sửa được).
