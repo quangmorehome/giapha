@@ -37,7 +37,7 @@
     var seq2 = 0, flash = null, W = 0, H = 0, D = 1, rockets = [], dots = [], letters = [], cur = null, idx = 0, auto = 0, ac = null, sound = false;
     var bg = document.createElement("canvas"), stars = [];
     function size() {
-      var r = box.getBoundingClientRect(); W = Math.round(r.width); H = Math.round(r.height); D = box.classList.contains("rec") ? 720 / W : Math.min(root.devicePixelRatio || 1, 3); cv.width = W * D; cv.height = H * D; c.setTransform(D, 0, 0, D, 0, 0);
+      var r = box.getBoundingClientRect(); W = Math.round(r.width); H = Math.round(r.height); D = box.classList.contains("rec") ? 720 / W : Math.min(root.devicePixelRatio || 1, 2); cv.width = W * D; cv.height = H * D; c.setTransform(D, 0, 0, D, 0, 0);
       bg.width = W; bg.height = H; var g = bg.getContext("2d"), s = g.createLinearGradient(0, 0, 0, H); s.addColorStop(0, "#04061a"); s.addColorStop(.75, "#1a1440"); s.addColorStop(1, "#3b1c3c"); g.fillStyle = s; g.fillRect(0, 0, W, H);
       stars = []; for (var i = 0; i < 90; i++) { g.fillStyle = "rgba(255,255,255," + (.2 + Math.random() * .6) + ")"; g.fillRect(Math.random() * W, Math.random() * H * .6, 1.2, 1.2); }
       // làng quê: mái đình, nhà và luỹ tre
@@ -118,35 +118,42 @@
       if (line) lines.push(line); return lines;
     }
     function write(j) {
-      var u = W / 390, max = W - 52 * u, rows = [], g = c;
-      function block(text, font, size, lh, color, gap, delay, maxLines) {
-        var lines; do { g.font = font.replace("#", Math.round(size * u)); lines = wrap(g, text, max); size -= 2; } while ((lines.length > maxLines || lines.some(function (l) { return g.measureText(l).width > max; })) && size > 11);
-        lines.forEach(function (l, i) { rows.push({ text: l, chars: Array.from(l.normalize("NFC")), font: g.font, h: (size + 2) * lh * u, gap: i ? 0 : gap * u, color: color, delay: delay + i * 250, size: (size + 2) * u }); });
+      var u = Math.min(1.5, W / 390), max = W - 40 * u, rows = [], g = c;
+      function block(text, font, size, min, lh, color, gap, delay, maxLines) {
+        var lines; for (;;) { g.font = font.replace("#", Math.round(size * u)); lines = wrap(g, text, max); if (size <= min || (lines.length <= maxLines && !lines.some(function (l) { return g.measureText(l).width > max; }))) break; size -= 1; }
+        var fs = Math.round(size * u);
+        lines.forEach(function (l, i) { rows.push({ text: l, font: g.font, fs: fs, h: fs * lh, gap: i ? 0 : gap * u, color: color, delay: delay + i * 180 }); });
       }
-      block(j.head, "300 #px " + HEAD, 17, 1.5, "#e9e2d4", 0, 0, 2);
-      block(j.title, "600 #px " + NAME, 48, 1.22, "name", 12, 450, 2);
-      rows.push({ line: true, h: 1, gap: 18 * u, delay: 1300 });
-      if (j.wish) block(j.wish, "italic 600 #px " + WISH, 18, 1.55, "#f6efe0", 20, 1600, 4);
-      if (j.sub) block(j.sub, "400 #px " + HEAD, 13, 1.5, "rgba(233,226,212,.72)", 14, 2200, 2);
+      block(j.head, "500 #px " + HEAD, 18, 16, 1.5, "#e9e2d4", 0, 0, 2);
+      block(j.title, "700 #px " + NAME, 42, 30, 1.25, "name", 10, 350, 3);
+      rows.push({ line: true, h: 1, gap: 16 * u, delay: 900 });
+      if (j.wish) block(j.wish, "500 #px " + WISH, 20, 17, 1.5, "#f8f2e4", 18, 1100, 5);
+      if (j.sub) block(j.sub, "500 #px " + HEAD, 16, 15, 1.5, "#d9d2c2", 12, 1500, 2);
       var total = rows.reduce(function (n, r) { return n + r.h + r.gap; }, 0), y = H * .46 - total / 2;
       rows.forEach(function (r) { y += r.gap; r.y = y + r.h / 2; y += r.h; });
-      txt = { rows: rows, t0: performance.now(), mid: H * .46, half: total / 2 + 60 * u };
+      txt = { rows: rows, u: u, t0: performance.now(), mid: H * .46, half: total / 2 + 60 * u };
+    }
+    // mỗi dòng vẽ sẵn một lần thành ảnh; khi chạy chỉ dịch và làm rõ dần nên không giật
+    function bake(r) {
+      var o = document.createElement("canvas"), g = o.getContext("2d"); g.font = r.font;
+      var tw = Math.ceil(g.measureText(r.text).width), pad = 16, w = tw + pad * 2, h = Math.ceil(r.h) + pad * 2;
+      o.width = w * D; o.height = h * D; g.setTransform(D, 0, 0, D, 0, 0); g.font = r.font; g.textBaseline = "middle"; g.textAlign = "center";
+      var fill = r.color; if (fill === "name") { fill = g.createLinearGradient(pad, 0, pad + tw, h); fill.addColorStop(0, "#f3dfb2"); fill.addColorStop(.5, "#fffaf0"); fill.addColorStop(1, "#e8c98a"); }
+      g.shadowColor = "rgba(0,0,0,.65)"; g.shadowBlur = 8 * D; g.shadowOffsetY = 2 * D; g.fillStyle = fill; g.fillText(r.text, w / 2, h / 2);
+      r.img = o; r.w = w; r.bh = h; r.D = D;
     }
     function drawText(ts) {
-      if (!txt) return; var el = ts - txt.t0, u = W / 390, fade = Math.min(1, el / 900);
-      c.save(); c.globalCompositeOperation = "source-over"; c.textBaseline = "middle"; c.textAlign = "left";
+      if (!txt) return; var el = ts - txt.t0, u = txt.u, fade = Math.min(1, el / 900);
+      c.save(); c.globalCompositeOperation = "source-over";
       c.translate(W / 2, txt.mid); c.scale(1, txt.half / (W * .62));
       var sc = c.createRadialGradient(0, 0, 0, 0, 0, W * .66); sc.addColorStop(0, "rgba(6,6,22," + .62 * fade + ")"); sc.addColorStop(.6, "rgba(6,6,22," + .36 * fade + ")"); sc.addColorStop(1, "rgba(6,6,22,0)");
       c.fillStyle = sc; c.fillRect(-W, -W, W * 2, W * 2); c.restore();
-      c.save(); c.globalCompositeOperation = "source-over"; c.textBaseline = "middle"; c.textAlign = "left";
+      c.save(); c.globalCompositeOperation = "source-over";
       txt.rows.forEach(function (r) {
-        if (r.line) { var k = Math.max(0, Math.min(1, (el - r.delay) / 800)), w = 120 * u * (1 - Math.pow(1 - k, 3)); if (!w) return; var lg = c.createLinearGradient(W / 2 - w / 2, 0, W / 2 + w / 2, 0); lg.addColorStop(0, "rgba(232,201,138,0)"); lg.addColorStop(.5, "rgba(232,201,138,.95)"); lg.addColorStop(1, "rgba(232,201,138,0)"); c.globalAlpha = 1; c.fillStyle = lg; c.fillRect(W / 2 - w / 2, r.y, w, Math.max(1, u)); return; }
-        c.font = r.font; var full = c.measureText(r.text).width, x0 = W / 2 - full / 2, pre = "", step = Math.min(55, 900 / r.chars.length), fill = r.color;
-        if (r.color === "name") { fill = c.createLinearGradient(x0, r.y - r.size / 2, x0 + full, r.y + r.size / 2); var p = ((el / 4200) % 1.6) - .3; fill.addColorStop(0, "#f3dfb2"); [[p - .18, "#f3dfb2"], [p, "#ffffff"], [p + .18, "#f3dfb2"]].forEach(function (q) { if (q[0] > 0 && q[0] < 1) fill.addColorStop(q[0], q[1]); }); fill.addColorStop(1, "#e8c98a"); }
-        r.chars.forEach(function (ch, i) {
-          var k = Math.max(0, Math.min(1, (el - r.delay - i * step) / 650)), e = 1 - Math.pow(1 - k, 3), x = x0 + c.measureText(pre).width; pre += ch; if (!k) return;
-          c.globalAlpha = e; c.shadowColor = "rgba(0,0,0,.55)"; c.shadowBlur = 10 * D; c.shadowOffsetY = 2 * D; c.fillStyle = fill; c.fillText(ch, x, r.y + (1 - e) * 14 * u);
-        });
+        var k = Math.max(0, Math.min(1, (el - r.delay) / 900)); if (!k) return; var e = 1 - Math.pow(1 - k, 3);
+        if (r.line) { var w = 120 * u * e, lg = c.createLinearGradient(W / 2 - w / 2, 0, W / 2 + w / 2, 0); lg.addColorStop(0, "rgba(232,201,138,0)"); lg.addColorStop(.5, "rgba(232,201,138,.95)"); lg.addColorStop(1, "rgba(232,201,138,0)"); c.globalAlpha = 1; c.fillStyle = lg; c.fillRect(W / 2 - w / 2, r.y, w, Math.max(1, u)); return; }
+        if (!r.img || r.D !== D) bake(r);
+        c.globalAlpha = e; c.drawImage(r.img, (W - r.w) / 2, r.y - r.bh / 2 + (1 - e) * 12 * u, r.w, r.bh);
       });
       c.restore();
     }
@@ -240,9 +247,32 @@
     var chips = box.parentNode.querySelectorAll(".ph-list button"); Array.prototype.forEach.call(chips, function (b) { b.onclick = function () { idx = +b.getAttribute("data-i"); celebrate(list[idx]); box.scrollIntoView({ block: "center", behavior: "smooth" }); }; });
     var wrapEl = box.parentNode, form = wrapEl.querySelector(".ph-make");
     if (form) {
-      var q = function (k) { return form.querySelector(k); }, who = q(".ph-who"), occ = q(".ph-occ"), name = q(".ph-name"), wish = q(".ph-wish");
+      var q = function (k) { return form.querySelector(k); }, find = q(".ph-find"), res = q(".ph-res"), occ = q(".ph-occ"), name = q(".ph-name"), wish = q(".ph-wish");
       var make = function () { var o = OCC[+occ.value]; return { left: 99, head: o[0](), title: name.value.trim() || L("Cả nhà thân yêu", "Dear family", "亲爱的家人"), wish: wish.value.trim() || o[1](), sub: "" }; };
-      who.onchange = function () { if (who.value) name.value = who.options[who.selectedIndex].getAttribute("data-n"); };
+      var people = null;
+      function norm(v) { return String(v || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase().trim(); }
+      function load() {
+        var list2 = U.view().list, byId = {}; list2.forEach(function (p) { byId[p.id] = p; });
+        people = list2.filter(function (p) { return p.con_song !== false; }).map(function (p) {
+          var n = U.nameOf(p.id), up = byId[p.cha_id] || byId[p.me_id];
+          return { n: n, k: norm(n), info: [p.sinh && p.sinh.nam ? L("sinh " + p.sinh.nam, "born " + p.sinh.nam, p.sinh.nam + " 年生") : "", up ? L("con " + U.nameOf(up.id), "child of " + U.nameOf(up.id), U.nameOf(up.id) + " 之子女") : ""].filter(Boolean).join(" · ") };
+        }).sort(function (a, b) { return a.n.localeCompare(b.n, "vi"); });
+      }
+      find.oninput = function () {
+        if (!people) load();
+        var words = norm(find.value).split(/\s+/).filter(Boolean); res.innerHTML = ""; if (!words.length) return;
+        var hit = people.filter(function (p) { return words.every(function (w) { return (p.k + " " + norm(p.info)).indexOf(w) >= 0; }); });
+        // người có tên gọi (chữ cuối) trùng từ vừa gõ được xếp lên đầu
+        var last = words[words.length - 1], rank = function (p) { var g = p.k.split(/\s+/).pop(); return g === last ? 0 : g.indexOf(last) === 0 ? 1 : p.k.indexOf(words.join(" ")) >= 0 ? 2 : 3; };
+        hit.sort(function (a, b) { return rank(a) - rank(b); });
+        hit.slice(0, 20).forEach(function (p) {
+          var b = document.createElement("button"); b.type = "button"; b.innerHTML = "<b>" + esc(p.n) + "</b><small>" + esc(p.info) + "</small>";
+          b.onclick = function () { name.value = p.n; find.value = p.n; res.innerHTML = ""; };
+          res.appendChild(b);
+        });
+        var note = !hit.length ? L("Không tìm thấy. Bạn có thể tự gõ tên ở ô dưới.", "No match. Type the name below.", "未找到，请在下方输入。") : hit.length > 20 ? L("Còn " + (hit.length - 20) + " người nữa, hãy gõ thêm họ đệm, năm sinh hoặc tên cha.", (hit.length - 20) + " more, keep typing.", "还有 " + (hit.length - 20) + " 人，请继续输入。") : "";
+        if (note) { var m = document.createElement("p"); m.className = "muted"; m.textContent = note; res.appendChild(m); }
+      };
       occ.onchange = function () { wish.value = OCC[+occ.value][1](); };
       q(".ph-go2").onclick = function () { auto = 0; celebrate(make()); auto = 0; box.scrollIntoView({ block: "center", behavior: "smooth" }); };
       q(".ph-rec").onclick = function () { var j = make(); if (name.value.trim()) cur = j; record(this, wrapEl.querySelector(".ph-out")); };
@@ -257,9 +287,8 @@
     var id = "ph-" + (++seq), list = joys(), title = L("Pháo hoa ngày vui", "Fireworks", "喜庆烟花");
     var tries = 0; (function wait() { var el = document.getElementById(id); if (el) return start(el, list); if (++tries < 60) root.setTimeout(wait, 30); })();
     list.forEach(function (j) { if (j.wish === undefined) j.wish = j.tet ? OCC[4][1]() : j.left === 99 ? L("Chúc bé hay ăn chóng lớn.", "Grow up healthy.", "健康成长。") : j.sub.indexOf(L("Sinh nhật", "Birthday", "生日")) === 0 ? OCC[0][1]() : ""; });
-    var people = U.view().list.filter(function (p) { return p.con_song !== false; }).map(function (p) { return { id: p.id, n: U.nameOf(p.id) }; }).sort(function (a, b) { return a.n.localeCompare(b.n, "vi"); });
     var make = "<div class='card ph-make'><h2>" + L("Tự làm lời chúc", "Make your own", "自定义祝福") + "</h2>" +
-      "<label>" + L("Chọn người trong dòng họ", "Pick a relative", "选择族人") + "<select class='inp ph-who'><option value=''>" + L("— Không chọn, tự gõ tên —", "— Type a name —", "— 手动输入 —") + "</option>" + people.map(function (p) { return "<option value='" + esc(p.id) + "' data-n='" + esc(p.n) + "'>" + esc(p.n) + "</option>"; }).join("") + "</select></label>" +
+      "<label>" + L("Tìm người trong dòng họ", "Find a relative", "查找族人") + "<input class='inp ph-find' type='search' autocomplete='off' placeholder='" + L("Gõ tên, năm sinh hoặc tên cha", "Name, birth year or parent", "姓名、出生年或父名") + "'></label><div class='ph-res'></div>" +
       "<label>" + L("Tên hiện trên trời", "Name in the sky", "天空中的名字") + "<input class='inp ph-name' maxlength='40'></label>" +
       "<label>" + L("Dịp", "Occasion", "场合") + "<select class='inp ph-occ'>" + OCC.map(function (o, i) { return "<option value='" + i + "'>" + esc(o[0]()) + "</option>"; }).join("") + "</select></label>" +
       "<label>" + L("Lời chúc", "Message", "祝福语") + "<textarea class='inp ph-wish' rows='3' maxlength='120'>" + esc(OCC[0][1]()) + "</textarea></label>" +
@@ -289,11 +318,11 @@
       return e ? e.khoa : null;
     } catch (er) { if (root.console) console.warn(er); return null; }
   }
-  function hello(khoa) {
-    var t = LE[khoa](new Date().getFullYear()), j = { tet: true, left: 0, head: t[0], say: t[1], title: t[1], wish: t[2], sub: "" };
+  function hello(khoa, mo) {
+    var now = new Date(), t = LE[khoa](now.getFullYear() + (khoa === "tet_duong" && now.getMonth() === 11 ? 1 : 0)), j = { tet: true, left: 0, head: t[0], say: t[1], title: t[1], wish: t[2], sub: "" };
     var w = document.createElement("div"); w.className = "ph-hello"; w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.setAttribute("aria-label", t[0] + " " + t[1]);
-    w.innerHTML = "<div class='ph full'><canvas></canvas><div class='ph-cap'></div><div class='ph-bt'><button type='button' class='ph-snd' aria-label='" + L("Tiếng pháo", "Sound", "声音") + "'>🔇</button><button type='button' class='ph-full' hidden></button></div><button type='button' class='ph-go'>" + L("Vào trang gia phả", "Enter", "进入族谱") + "</button></div>";
-    document.body.appendChild(w); var go = w.querySelector(".ph-go"); go.onclick = function () { w.remove(); }; go.focus();
+    w.innerHTML = "<div class='ph full'><canvas></canvas><div class='ph-cap'></div><div class='ph-bt'><button type='button' class='ph-snd' aria-label='" + L("Tiếng pháo", "Sound", "声音") + "'>🔇</button><button type='button' class='ph-full' hidden></button></div><button type='button' class='ph-go'>" + (mo ? L("Chạm để vào trang", "Tap to enter", "点击进入") : L("Vào trang gia phả", "Enter", "进入族谱")) + "</button></div>";
+    document.body.appendChild(w); var go = w.querySelector(".ph-go"); go.onclick = function () { w.remove(); if (mo && U.startChime) { try { if (localStorage.getItem("gp.snd.start") !== "0") U.startChime(); } catch (e) {} } }; go.focus();
     w.addEventListener("keydown", function (e) { if (e.key === "Escape") w.remove(); });
     start(w.querySelector(".ph"), [j]);
   }
@@ -303,7 +332,15 @@
     try { if (localStorage.getItem("gp.phaohoa.chao") === key) return; localStorage.setItem("gp.phaohoa.chao", key); } catch (e) {}
     if (location.hash !== "#phao-hoa") hello(khoa);
   }
-  root.setTimeout(greet, 2500);
+  // Trang mở đầu trong dịp lễ, Tết: thay video pháo hoa cũ bằng màn chào mới
+  function moDau() {
+    var el = document.getElementById("splash"); if (!el) { root.setTimeout(greet, 2500); return; }
+    var s = GP.season && GP.season(new Date(), root.location.search), khoa = leHomNay() || (s && s.k === "tet-duong" ? "tet_duong" : s && s.k === "tet-am" ? "tet1" : null);
+    if (!khoa) return;
+    el.remove(); var d = new Date(); try { localStorage.setItem("gp.phaohoa.chao", d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate()); } catch (e) {}
+    hello(khoa, true);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { root.setTimeout(moDau, 0); }); else root.setTimeout(moDau, 0);
   // Nút "Xem thử màn chào" trên trang pháo hoa
   document.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest(".ph-try"); if (!b) return;

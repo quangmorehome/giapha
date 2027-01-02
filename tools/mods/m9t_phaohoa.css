@@ -21,4 +21,9 @@
 .ph-out{margin:0 0 14px}.ph-out[hidden]{display:none}
 .ph-out video{display:block;width:min(100%,300px);margin:0 auto 10px;border-radius:14px}
 .ph-row{display:flex;gap:8px;justify-content:center}
+.ph-res{display:grid;gap:6px;max-height:320px;overflow:auto;margin:0 0 8px}
+.ph-res:empty{display:none}
+.ph-res button{display:block;width:100%;text-align:left;padding:10px 12px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:inherit;cursor:pointer}
+.ph-res button b{display:block}
+.ph-res button small{display:block;color:var(--muted)}
 /*ENDCSS:phaohoa*/
