@@ -11,4 +11,8 @@
 .saodc-card ul{list-style:none;margin:8px 0 0;padding:0}
 .saodc-card li{padding:6px 0;border-top:1px solid rgba(255,255,255,.1)}
 .saodc-card a{color:#f6eeda}
+.saodc canvas{touch-action:none}
+.saodc-bt{flex-direction:column}
+.saodc-bt button[hidden]{display:none}
+.saodc.full .saodc-bt{top:calc(10px + env(safe-area-inset-top))}
 /*ENDCSS:saodicu*/
