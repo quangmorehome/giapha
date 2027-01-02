@@ -45,7 +45,7 @@
     var bg = document.createElement("canvas"), stars = [];
     function size() {
       var r = box.getBoundingClientRect(); W = Math.round(r.width); H = Math.round(r.height); D = box.classList.contains("rec") ? 720 / W : Math.min(root.devicePixelRatio || 1, 2); cv.width = W * D; cv.height = H * D; c.setTransform(D, 0, 0, D, 0, 0);
-      bg.width = W; bg.height = H; var g = bg.getContext("2d"); if (box.classList.contains("nen")) { g.fillStyle = "#000"; g.fillRect(0, 0, W, H); c.drawImage(bg, 0, 0, W, H); return; } var s = g.createLinearGradient(0, 0, 0, H); s.addColorStop(0, "#04061a"); s.addColorStop(.75, "#1a1440"); s.addColorStop(1, "#3b1c3c"); g.fillStyle = s; g.fillRect(0, 0, W, H);
+      bg.width = W; bg.height = H; var g = bg.getContext("2d"); if (box.classList.contains("nen")) { c.clearRect(0, 0, W, H); return; } var s = g.createLinearGradient(0, 0, 0, H); s.addColorStop(0, "#04061a"); s.addColorStop(.75, "#1a1440"); s.addColorStop(1, "#3b1c3c"); g.fillStyle = s; g.fillRect(0, 0, W, H);
       stars = []; for (var i = 0; i < 90; i++) { g.fillStyle = "rgba(255,255,255," + (.2 + Math.random() * .6) + ")"; g.fillRect(Math.random() * W, Math.random() * H * .6, 1.2, 1.2); }
       // làng quê: mái đình, nhà và luỹ tre
       g.fillStyle = "#0a0716"; var base = H - 74, x = 0, i2 = 0;
@@ -249,7 +249,7 @@
       born.forEach(function (p) { for (var i = 0; i < 3; i++) add(p.x, p.y, Math.random() * 6.283, .6 + Math.random() * 1.4, { dk: .06, g: .02, h: GOLD, sz: 5, tw: 1 }); });
       f.globalAlpha = 1;
       // ghép: trời, quầng loé, pháo, bóng nước, chữ
-      c.globalCompositeOperation = "source-over"; c.globalAlpha = 1; c.drawImage(bg, 0, 0, W, H); c.globalCompositeOperation = "lighter";
+      c.globalCompositeOperation = "source-over"; c.globalAlpha = 1; if (box.classList.contains("nen")) { c.clearRect(0, 0, W, H); flashes = []; smoke = []; } else c.drawImage(bg, 0, 0, W, H); c.globalCompositeOperation = "lighter";
       flashes = flashes.filter(function (p) { var R = 190 * unit(), g = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, R); g.addColorStop(0, "hsla(" + p.h + ",100%,72%," + .12 * p.a + ")"); g.addColorStop(1, "hsla(" + p.h + ",100%,55%,0)"); c.fillStyle = g; c.fillRect(p.x - R, p.y - R, R * 2, R * 2); p.a -= .04 * dt; return p.a > 0; });
       c.globalCompositeOperation = "source-over"; smoke = smoke.filter(function (m) { m.r += .5 * dt; m.x += .14 * dt; m.a -= .0007 * dt; if (m.a <= 0) return false; var g = c.createRadialGradient(m.x, m.y, 0, m.x, m.y, m.r * 1.8); g.addColorStop(0, "rgba(150,140,170," + m.a + ")"); g.addColorStop(1, "rgba(150,140,170,0)"); c.fillStyle = g; c.fillRect(m.x - m.r * 2, m.y - m.r * 2, m.r * 4, m.r * 4); return true; }); c.globalCompositeOperation = "lighter";
       c.drawImage(fx, 0, 0, W, H);
