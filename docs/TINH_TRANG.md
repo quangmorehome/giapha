@@ -356,3 +356,4 @@
 - v1.365.0: pháo hoa liên hoàn (pháo mẹ nở pháo con, tách bốn, đổi màu, cây cọ, rắn lửa, chớp trắng, pháo phụt, khói) theo kịch bản mở màn – cao trào – kết.
 - v1.366.0: pháo hoa nét hơn (lõi sắc, tia mảnh, bớt quầng và khói), bỏ hình trái tim.
 - v1.367.0: pháo hoa — chữ kiểu mới vẽ trong cảnh, tự chọn người/gõ lời chúc, quay video 12 giây (720×1280) để gửi hoặc tải về.
+- v1.368.0: trang Bản đồ sao di cư (#sao-di-cu, nhóm Nơi chốn): đọc tỉnh/thành từ Nơi sinh/địa chỉ (m9v_saodicu).
